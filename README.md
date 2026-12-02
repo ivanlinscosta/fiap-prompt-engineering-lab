@@ -18,22 +18,54 @@ que são exercício estão marcadas com `TODO` e lançam `NotImplementedError`.
 
 ## Sumário
 
-1. [Arquitetura](#1-arquitetura)
-2. [Estrutura do repositório](#2-estrutura-do-repositório)
-3. [Primeiros passos](#3-primeiros-passos)
-4. [Configuração (.env)](#4-configuração-env)
-5. [Como conectar às APIs da Quantum Commerce](#5-como-conectar-às-apis-da-quantum-commerce-lab-1--parte-3)
-6. [Como conectar a chave do LLM](#6-como-conectar-a-chave-do-llm)
-7. [Como criar os prompts do agente](#7-como-criar-os-prompts-do-agente)
-8. [Base de conhecimento com embeddings](#8-base-de-conhecimento-com-embeddings-lab-2--parte-1)
-9. [Orquestração do agente](#9-orquestração-do-agente-lab-2--parte-2)
-10. [Mapa de TODOs](#10-mapa-de-todos)
-11. [Scripts e testes](#11-scripts-e-testes)
-12. [Contrato da API do agente](#12-contrato-da-api-do-agente)
-13. [O front](#13-o-front)
-14. [Solução de problemas](#14-solução-de-problemas)
-15. [Integrantes do grupo](#15-integrantes-do-grupo)
-16. [Entrega do agente v1](#16-entrega-do-agente-v1)
+- [Quantum Knowledge Agent · Lab da Aula 02](#quantum-knowledge-agent--lab-da-aula-02)
+  - [Sumário](#sumário)
+  - [1. Arquitetura](#1-arquitetura)
+  - [2. Estrutura do repositório](#2-estrutura-do-repositório)
+  - [3. Primeiros passos](#3-primeiros-passos)
+    - [Pré-requisitos](#pré-requisitos)
+    - [Clonar](#clonar)
+    - [Rodar](#rodar)
+    - [Conferir que está tudo certo](#conferir-que-está-tudo-certo)
+  - [4. Configuração (.env)](#4-configuração-env)
+    - [backend/.env](#backendenv)
+    - [frontend/.env](#frontendenv)
+  - [5. Como conectar às APIs da Quantum Commerce (Lab 1 · Parte 3)](#5-como-conectar-às-apis-da-quantum-commerce-lab-1--parte-3)
+    - [5.1 A API em uma página](#51-a-api-em-uma-página)
+    - [5.2 Comece pelo modo mock](#52-comece-pelo-modo-mock)
+    - [5.3 Configure o acesso real](#53-configure-o-acesso-real)
+    - [5.4 Implemente o modo real](#54-implemente-o-modo-real)
+    - [5.5 Ligue a rota de pedido no agente](#55-ligue-a-rota-de-pedido-no-agente)
+  - [6. Como conectar a chave do LLM](#6-como-conectar-a-chave-do-llm)
+    - [6.1 Comece pelo provedor mock](#61-comece-pelo-provedor-mock)
+    - [6.2 Configure a chave](#62-configure-a-chave)
+    - [6.3 Traga o código da Aula 01](#63-traga-o-código-da-aula-01)
+    - [6.4 Teste isolado](#64-teste-isolado)
+    - [6.5 Segurança da chave](#65-segurança-da-chave)
+  - [7. Como criar os prompts do agente](#7-como-criar-os-prompts-do-agente)
+    - [7.1 Como o arquivo é usado](#71-como-o-arquivo-é-usado)
+    - [7.2 Atenção às chaves `{ }`](#72-atenção-às-chaves--)
+    - [7.3 O que escrever em cada seção](#73-o-que-escrever-em-cada-seção)
+    - [7.4 Boas práticas](#74-boas-práticas)
+    - [7.5 Versionamento](#75-versionamento)
+    - [7.6 Como testar o prompt](#76-como-testar-o-prompt)
+  - [8. Base de conhecimento com embeddings (Lab 2 · Parte 1)](#8-base-de-conhecimento-com-embeddings-lab-2--parte-1)
+    - [8.1 De onde vem o conteúdo](#81-de-onde-vem-o-conteúdo)
+    - [8.2 Baixe a base para `dataset/`](#82-baixe-a-base-para-dataset)
+    - [8.3 Implemente o `kb.py`](#83-implemente-o-kbpy)
+    - [8.4 Confira o seu `trechos()` contra a API](#84-confira-o-seu-trechos-contra-a-api)
+    - [8.5 Avaliar e escolher o limiar](#85-avaliar-e-escolher-o-limiar)
+  - [9. Orquestração do agente (Lab 2 · Parte 2)](#9-orquestração-do-agente-lab-2--parte-2)
+  - [10. Mapa de TODOs](#10-mapa-de-todos)
+  - [11. Scripts e testes](#11-scripts-e-testes)
+  - [12. Contrato da API do agente](#12-contrato-da-api-do-agente)
+  - [13. O front](#13-o-front)
+  - [14. Solução de problemas](#14-solução-de-problemas)
+  - [15. Integrantes do grupo](#15-integrantes-do-grupo)
+  - [16. Entrega do agente v1](#16-entrega-do-agente-v1)
+    - [Resultados](#resultados)
+    - [Limitações](#limitações)
+    - [Prints do chat](#prints-do-chat)
 
 ---
 
@@ -798,9 +830,9 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
+| Guiherme | RM377675 |
+| Jaffer | RM377403 |
+| Patrick | RM377517 |
 |  |  |
 
 ---
@@ -810,23 +842,54 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 **Prazo: até segunda-feira, 7 de dezembro, às 23h59.**
 
 - [ ] Repositório com README (integrantes preenchidos) e `.env.example` sem chaves
-- [ ] Backend integrado às APIs da Quantum Commerce (`QUANTUM_API_MODE=real`)
-- [ ] Script de indexação, com modelo de embeddings, limiar escolhido e Hit@3 (cole a saída do `avaliar_busca.py`)
-- [ ] `prompts/agente_v1.md` versionado
-- [ ] `results/teste_v1.jsonl`
-- [ ] Três limitações do agente, cada uma com a camada que falhou: busca, prompt ou integração
-- [ ] Prints do chat com as fontes visíveis
+- [x] Backend integrado às APIs da Quantum Commerce (`QUANTUM_API_MODE=real`)
+- [x] Script de indexação, com modelo de embeddings, limiar escolhido e Hit@3 (cole a saída do `avaliar_busca.py`)
+- [x] `prompts/agente_v1.md` versionado
+- [x] `results/teste_v1.jsonl`
+- [x] Três limitações do agente, cada uma com a camada que falhou: busca, prompt ou integração
+- [x] Prints do chat com as fontes visíveis
 
 ### Resultados
 
-- Modelo de embeddings:
-- `KB_LIMIAR` escolhido e por quê:
-- Hit@3 / MRR:
+- Modelo de embeddings: `fiap-embedding` (gateway FIAP AI Lab, compatível com a API da OpenAI), com vetores de 1536 dimensões, normalizados, e busca por cosseno. Cada trecho é indexado como `titulo + ". " + texto`. O `intfloat/multilingual-e5-small` local continua disponível com `EMBEDDING_PROVIDER=local`.
+- `KB_LIMIAR` escolhido e por quê: **0,48**. Nas 10 perguntas de teste, o doc esperado ficou com score entre 0,585 e 0,818. Em perguntas que a base não responde, o top-1 ficou entre 0,23 e 0,43 (criptomoeda 0,37; loja física em Curitiba 0,43; celular para jogos 0,25). O 0,48 fica acima desses erros e abaixo dos acertos, mas a margem para o caso de Curitiba é pequena; quem segura esses casos é a regra do prompt (sem trecho que responda: `needs_human`). Na busca, o código do pedido (`ORD-…`) é trocado por "pedido", porque ele derrubava os scores abaixo do limiar.
+- Hit@3 / MRR: **1,00 / 1,000** (10/10 com o doc e a seção certos na posição 1).
+
+Saída do `python avaliar_busca.py`:
+
+```text
+Modelo: fiap-embedding  ·  k=3  ·  limiar atual=0.48
+
+ 1. Me arrependi. Quantos dias tenho para devolver?          posição 1 · score 0.680 · seção ok
+ 2. Como faço para solicitar a devolução de um produto?      posição 1 · score 0.739 · seção ok
+ 3. Em quanto tempo o dinheiro volta depois que devolvo?     posição 1 · score 0.619 · seção ok
+ 4. A caixa chegou amassada e o produto está trincado...     posição 1 · score 0.643 · seção ok
+ 5. Minha entrega passou da data prevista...                 posição 1 · score 0.646 · seção ok
+ 6. Quanto tempo de garantia tem um eletrônico da QuantumTech? posição 1 · score 0.810 · seção ok
+ 7. Posso mudar o endereço de entrega depois do despacho?    posição 1 · score 0.818 · seção ok
+ 8. Que horas funciona o atendimento humano?                 posição 1 · score 0.794 · seção ok
+ 9. Recebi uma mensagem pedindo pagamento por Pix...         posição 1 · score 0.585 · seção ok
+10. Frete grátis vale a partir de que valor?                 posição 1 · score 0.675 · seção ok
+
+Hit@3: 10/10 = 1.00
+MRR:    1.000
+doc esperado (acertos)  n=10  min=0.585  mediana=0.678  max=0.818
+```
 
 ### Limitações
 
 | # | Limitação observada | Camada que falhou (busca, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O agente não respeita o limite de 5 frases: as respostas às perguntas 2 ("Me arrependi...") e 4 ("...chegou com chiado...") têm bem mais que 5. Na pergunta 4 ele também diz "confirme para que eu prossiga", o que sugere uma ação que o atendimento virtual não executa, e marca `needs_human = true` sem motivo claro. | prompt |
+| 2 | Cada resposta leva de 17 a 38 s (a busca e a regra de recusa respondem em menos de 1 s), porque a chamada ao LLM no gateway é lenta. No front o chat parece travado. | integração |
+| 3 | Em "O fone veio quebrado, dá pra trocar?" o trecho de garantia (`quantum_warranty.md` 2.1) vem em 2º lugar, atrás de avaria (`quantum_damage.md` 2.1), com score 0,52 contra um limiar de 0,48. O agente respondeu só com avaria e não perguntou se o problema foi no transporte ou de funcionamento. Perguntas curtas e ambíguas ficam perto do limiar. | busca |
+
+### Prints do chat
+
+**Política com fonte citada.** Pergunta "O fone veio quebrado, dá pra trocar?": o agente responde com a política de avarias e mostra a fonte `quantum_damage.md · 2.1 · 0,52` no chip abaixo da resposta.
+
+![Chat: fone veio quebrado, com a fonte quantum_damage.md seção 2.1](docs/prints/chat-fone-quebrado.png)
+
+**Sem evidência.** Pergunta "Vocês aceitam pagamento em criptomoeda?": nenhum trecho passa do limiar (`KB_LIMIAR` 0,48), então o agente avisa que não encontrou a informação e a faixa amarela indica que um atendente humano vai assumir (`needs_human = true`).
+
+![Chat: pagamento em criptomoeda, sem evidência e com atendimento humano](docs/prints/chat-criptomoeda.png)
