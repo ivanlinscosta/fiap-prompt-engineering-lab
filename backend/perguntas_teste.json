@@ -4,13 +4,49 @@
     "doc_esperado": "quantum_returns.md",
     "secao_esperada": "3.1"
   },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" }
+  {
+    "pergunta": "A caixa chegou amassada e o notebook está com a tela trincada. O que eu faço?",
+    "doc_esperado": "quantum_damage.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Meu fone parou de funcionar depois de 4 meses de uso. A garantia cobre?",
+    "doc_esperado": "quantum_warranty.md",
+    "secao_esperada": "2.2"
+  },
+  {
+    "pergunta": "Em quanto tempo o dinheiro volta para o meu cartão depois da devolução?",
+    "doc_esperado": "quantum_returns.md",
+    "secao_esperada": "5.1"
+  },
+  {
+    "pergunta": "Como faço para cancelar uma compra que acabei de fazer?",
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.1"
+  },
+  {
+    "pergunta": "A partir de qual valor o frete sai de graça?",
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "1.3"
+  },
+  {
+    "pergunta": "Posso mudar o endereço de entrega depois que o pedido foi feito?",
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "3.2"
+  },
+  {
+    "pergunta": "A transportadora perdeu minha encomenda. E agora?",
+    "doc_esperado": "quantum_damage.md",
+    "secao_esperada": "3.1"
+  },
+  {
+    "pergunta": "Recebi uma mensagem pedindo meu código de verificação para liberar o reembolso. É da Quantum?",
+    "doc_esperado": "quantum_security.md",
+    "secao_esperada": "1.1"
+  },
+  {
+    "pergunta": "Onde consigo a segunda via da nota fiscal?",
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.2"
+  }
 ]

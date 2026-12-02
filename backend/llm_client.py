@@ -37,11 +37,29 @@ def _gerar_mock(prompt: str) -> str:
     return json.dumps(resposta, ensure_ascii=False)
 
 
-# TODO [Lab 2 · Parte 2] Substitua pelo llm_client.py da Aula 01.
-# Dica: mantenha a assinatura gerar(prompt) -> str, use config.LLM_API_KEY e config.LLM_MODEL e peça JSON
-# (temperature baixa). Se o modelo cercar o JSON com ```json, remova as cercas antes de devolver.
+_CERCAS = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.IGNORECASE)
+
+
+def _sem_cercas(texto: str) -> str:
+    """Remove cercas ```json ... ``` que alguns modelos colocam em volta do JSON."""
+    return _CERCAS.sub("", texto).strip()
+
+
 def _gerar_openai(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (openai)")
+    from openai import OpenAI
+
+    if not config.LLM_API_KEY:
+        raise RuntimeError("LLM_API_KEY vazio no backend/.env")
+    if not config.LLM_MODEL:
+        raise RuntimeError("LLM_MODEL vazio no backend/.env")
+
+    cliente = OpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL, timeout=60)
+    resposta = cliente.chat.completions.create(
+        model=config.LLM_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.1,
+    )
+    return _sem_cercas(resposta.choices[0].message.content or "")
 
 
 def _gerar_anthropic(prompt: str) -> str:

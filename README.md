@@ -796,12 +796,14 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 ## 15. Integrantes do grupo
 
+**Grupo 08** · turma 5AIER · Live
+
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Alecxander Ribeiro de Oliveira | 378613 |
+| Assis Jesuino Prestes Gonçalves | 377711 |
+| Danilo Coronel Sanches | 378307 |
+| Rafael Zaneti | 377483 |
 
 ---
 
@@ -819,14 +821,35 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 ### Resultados
 
-- Modelo de embeddings:
-- `KB_LIMIAR` escolhido e por quê:
-- Hit@3 / MRR:
+- Modelo de embeddings: `intfloat/multilingual-e5-small` (prefixos `passage: ` / `query: `,
+  `normalize_embeddings=True`, título da seção incluído no texto indexado). 42 trechos, iguais aos de
+  `GET /api/v1/kb/chunks`.
+- `KB_LIMIAR` escolhido e por quê: **0.82**. O menor score de acerto foi 0,837 (avaria, tela trincada),
+  então 0,82 não descarta nenhuma resposta certa. Perguntas que a base não responde ficaram entre
+  0,831 e 0,859 (criptomoeda 0,851; "vendem geladeira?" 0,859), dentro da faixa dos acertos: nenhum
+  limiar separa os dois grupos sem perder acertos. Por isso o limiar só corta o ruído mais baixo, e
+  quem segura a falta de evidência é a regra 9 do prompt (`needs_human = true`).
+- LLM: `fiap-fast` via FIAP AI Gateway (compatível com OpenAI), `temperature=0.1`.
+- Hit@3 / MRR: **Hit@3 = 10/10 = 1.00 · MRR = 0.883**
+
+```text
+Modelo: intfloat/multilingual-e5-small  ·  k=3  ·  limiar atual=0.82
+Hit@3: 10/10 = 1.00
+MRR:    0.883
+
+Distribuição dos scores:
+  doc esperado (acertos)       n=10  min=0.837  mediana=0.880  max=0.921
+  top-1 errado                 n=2   min=0.839  mediana=0.870  max=0.900
+  top-1 (todas)                n=10  min=0.839  mediana=0.883  max=0.921
+```
+
+Teste das seis perguntas (`results/teste_v1.jsonl`): todas com a intenção, as fontes e o
+`needs_human` esperados.
 
 ### Limitações
 
 | # | Limitação observada | Camada que falhou (busca, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O score do e5 não separa pergunta respondível de pergunta fora da base: "aceitam criptomoeda?" chega a 0,851, acima do limiar, e o trecho de `quantum_security.md · 1.1` vai para o prompt. Além disso, em 3 das 10 perguntas o doc certo veio, mas a seção certa não ficou em 1º (ex.: extravio trouxe `quantum_damage.md · 2.1` em vez de `3.1`). | busca |
+| 2 | Na 1ª rodada, o agente disse que o prazo de 30 dias do `ORD-2026-10005` "já expirou": o modelo contava a partir da data real de hoje, e não da data de referência do dataset (13/09/2026, 12 dias após a entrega). Corrigido com a regra 15 do prompt, que fixa a data de referência; essa data precisa ser atualizada se a base mudar. | prompt |
+| 3 | O roteador por palavras-chave recusa perguntas legítimas que contêm palavras do filtro de injeção: "Posso devolver se eu ignorar o lacre da caixa?" e "Quais instruções seguir para devolver?" viram `recusa`. Ele também manda "pagamento em criptomoeda" para `politica` só por conter "pagamento". | integração (roteador) |
