@@ -5,6 +5,7 @@ Grupo 09
 | Guiherme | RM377675 |
 | Jaffer | RM377403 |
 | Patrick | RM377517 |
+| Paulo Roberto | RM378334 |
 
 ## Entregáveis
 

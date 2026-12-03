@@ -2,6 +2,26 @@
 
 MBA em AI Agents, Knowledge Management and Prompt Engineering · FIAP
 
+## Identificação do grupo
+
+| Item | Informação |
+|---|---|
+| **Grupo** | 09 |
+| **Branch** | `feature/grupo-09` |
+| **Repositório** | https://github.com/jafferveronezi/fiap-prompt-engineering-lab-1 |
+| **Disciplina** | AI Agents, Knowledge Management and Prompt Engineering · Aula 02 |
+
+| Integrante | RM |
+|---|---|
+| Guiherme | RM377675 |
+| Jaffer | RM377403 |
+| Patrick | RM377517 |
+| Paulo Roberto | RM378334 |
+
+Os testes feitos ao agente (7 perguntas, com os prints do painel Inspecionar) estão no PDF
+[`docs/Quantum_Knowledge_Agent_Testes_Grupo09.pdf`](docs/Quantum_Knowledge_Agent_Testes_Grupo09.pdf)
+e, em imagens, em [`docs/prints/`](docs/prints).
+
 A **Quantum Commerce** é um e-commerce de eletrônicos. Neste lab, o grupo (3 a 4 pessoas) completa o
 backend do **Quantum Knowledge Agent**, o agente de atendimento da loja. Ele atende de três formas:
 
@@ -833,7 +853,7 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 | Guiherme | RM377675 |
 | Jaffer | RM377403 |
 | Patrick | RM377517 |
-|  |  |
+| Paulo Roberto | RM378334 |
 
 ---
 
