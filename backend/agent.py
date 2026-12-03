@@ -8,12 +8,19 @@ Fluxo completo (o que vocês vão construir):
     4. gerar     -> monta o prompt de prompts/agente_v1.md e chama llm_client.gerar(prompt)
     5. validar   -> confere o JSON do LLM contra o ChatResponse antes de devolver ao front
 
-No estado inicial, responder() só devolve "Backend no ar." para provar a integração com o front.
 """
 
+import json
+from html import escape
 from pathlib import Path
 
+import httpx
+
 import config
+import kb
+import llm_client
+import quantum_client
+import router
 from schemas import ChatRequest, ChatResponse
 
 # Score mínimo de similaridade para aceitar um trecho como evidência (Lab 2 · Parte 1 ajuda a escolher).
@@ -44,9 +51,15 @@ def como_xml(trechos: list[dict]) -> str:
 
     Score com 2 casas decimais. Lista vazia vira string vazia.
     """
-    # TODO [Lab 2 · Parte 2] Gere uma tag <doc> por trecho e junte com "\n".
-    # Dica: use t["doc"], t["secao"], t["score"] e t["texto"]; formate o score com f"{score:.2f}".
-    raise NotImplementedError("Lab 2 · Parte 2: implemente como_xml(trechos) em agent.py")
+    return "\n".join(
+        '<doc id="{doc}" secao="{secao}" score="{score:.2f}">{texto}</doc>'.format(
+            doc=escape(str(trecho["doc"]), quote=True),
+            secao=escape(str(trecho["secao"]), quote=True),
+            score=float(trecho["score"]),
+            texto=escape(str(trecho["texto"])),
+        )
+        for trecho in trechos
+    )
 
 
 def responder(req: ChatRequest) -> ChatResponse:
@@ -54,23 +67,80 @@ def responder(req: ChatRequest) -> ChatResponse:
 
     Qualquer exceção lançada aqui é capturada em main.py e vira needs_human = true.
     """
-    # TODO [Lab 2 · Parte 2] Etapa 1 · ROTEAR
-    # Dica: intent = router.rotear(req.message). Se for "recusa", devolva RECUSA com intent="recusa".
+    intent = router.rotear(req.message)
+    if intent == "recusa":
+        return ChatResponse(answer=RECUSA, intent="recusa")
+    if intent == "outros":
+        return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
 
-    # TODO [Lab 2 · Parte 2] Etapa 2 · BUSCAR
-    # Dica: para "politica" ou "ambos", trechos = kb.buscar(req.message, k=3)
-    # e descarte os que tiverem score < LIMIAR. Sem trechos: devolva CONFIRMAR com needs_human=True.
+    trechos = []
+    if intent in {"politica", "ambos"}:
+        trechos = [
+            trecho
+            for trecho in kb.buscar(req.message, k=3)
+            if trecho["score"] >= LIMIAR
+        ]
+        if not trechos:
+            return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
 
-    # TODO [Lab 1 · Parte 3] Etapa 3 · CONSULTAR (rota de pedido)
-    # Dica: para "pedido" ou "ambos", extraia o número com router.PEDIDO.search(req.message) e chame
-    # quantum_client.consultar_pedido(numero) e consultar_envio(numero). Trate httpx.HTTPError e LookupError.
+    pedido = None
+    envio = None
+    if intent in {"pedido", "ambos"}:
+        match = router.PEDIDO.search(req.message)
+        if match is None:
+            return ChatResponse(
+                answer="Para consultar seu pedido, informe o número no formato ORD-AAAA-NNNNN.",
+                intent=intent,
+            )
 
-    # TODO [Lab 2 · Parte 2] Etapa 4 · GERAR
-    # Dica: PROMPT_PATH.read_text(encoding="utf-8").format(documentos=como_xml(trechos),
-    # dados_pedido=json.dumps(pedido, ensure_ascii=False), pergunta=req.message) e llm_client.gerar(prompt).
+        numero = match.group(0)
+        try:
+            pedido = quantum_client.consultar_pedido(numero)
+            if _pergunta_sobre_entrega(req.message):
+                envio = quantum_client.consultar_envio(numero)
+        except quantum_client.PedidoNaoEncontrado:
+            return ChatResponse(
+                answer=f"Não encontrei o pedido {numero}. Confira o número e tente novamente.",
+                needs_human=intent == "ambos",
+                intent=intent,
+            )
+        except quantum_client.EnvioNaoEncontrado:
+            status = pedido.get("status")
+            if status and intent == "pedido":
+                answer = f"O pedido {numero} está com status '{status}' e ainda não foi enviado."
+                return ChatResponse(answer=answer, intent=intent)
+            return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
+        except httpx.HTTPError:
+            return ChatResponse(
+                answer=(
+                    f"Não foi possível consultar o pedido {numero} agora. "
+                    "Não consigo confirmar o status; um atendente humano vai ajudar."
+                ),
+                needs_human=True,
+                intent=intent,
+            )
 
-    # TODO [Lab 2 · Parte 2] Etapa 5 · VALIDAR
-    # Dica: ChatResponse.model_validate_json(saida_do_llm). Confira se cada fonte citada
-    # veio da busca (doc + secao) e use o score real do kb, nunca o que o LLM escreveu.
+    dados_pedido = json.dumps({"pedido": pedido, "envio": envio}, ensure_ascii=False)
+    prompt = PROMPT_PATH.read_text(encoding="utf-8").format(
+        documentos=como_xml(trechos),
+        dados_pedido=dados_pedido,
+        pergunta=req.message,
+    )
+    resposta = ChatResponse.model_validate_json(llm_client.gerar(prompt))
+    fontes_validas = {(trecho["doc"], trecho["secao"]): trecho["score"] for trecho in trechos}
+    fontes = []
+    for fonte in resposta.sources:
+        score = fontes_validas.get((fonte.doc, fonte.secao))
+        if score is None:
+            return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
+        fontes.append(fonte.model_copy(update={"score": score}))
 
-    return ChatResponse(answer="Backend no ar.", intent="desconhecida")
+    if trechos and not fontes:
+        return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
+    return resposta.model_copy(update={"intent": intent, "sources": fontes})
+
+
+def _pergunta_sobre_entrega(mensagem: str) -> bool:
+    texto = router._normalizar(mensagem)
+    termos = ("entrega", "envio", "rastreio", "rastrear", "transportadora", "status", "chegou")
+    return any(termo in texto for termo in termos)
