@@ -16,7 +16,7 @@ Grupo 09
 | 4 | Prompt v1 | `backend/prompts/agente_v1.md`: papel, contexto, tarefa, 15 regras, `<documentos>`, `<dados_pedido>`, incerteza, formato e 6 exemplos |
 | 5 | Teste das seis perguntas | `backend/results/teste_v1.jsonl`, gerado com o LLM real |
 | 6 | Três limitações | README, seção 16, com a camada de cada uma |
-| — | Prints do chat | `docs/prints/` (6 prints, com o painel Inspecionar aberto) |
+| — | Prints do chat | `docs/prints/` (7 prints; os seis primeiros com o painel Inspecionar aberto) |
 
 ## Resultado das seis perguntas
 
@@ -46,7 +46,7 @@ Grupo 09
 
 | # | Limitação | Camada |
 |---|---|---|
-| 1 | Respostas acima do limite de 4 frases do prompt (de 7 a 8 nos prints 1 e 6) e redação ambígua no print 3 | prompt |
+| 1 | Respostas acima do limite de 4 frases do prompt (de 7 a 8 nos prints 1 e 6) e redação ambígua no print 3. No print 7 (cancelamento do pedido ORD-2026-10031), o modelo copia uma frase interna dos dados e usa um trecho de devolução para indicar o canal de cancelamento | prompt |
 | 2 | De 17 a 52 s por resposta com o LLM, por causa do gateway, e limite de chamadas por minuto (429) | integração |
 | 3 | Scores próximos do limiar em perguntas ambíguas (garantia do print 1 com 0,49 contra 0,48) e uma pergunta fora do escopo com 0,553 | busca |
 

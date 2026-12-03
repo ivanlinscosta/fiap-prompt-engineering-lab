@@ -882,7 +882,7 @@ Observadas nos prints da seção "Prints do chat" e nas rodadas de teste com o p
 
 | # | Limitação observada | Camada que falhou (busca, prompt ou integração) |
 |---|---|---|
-| 1 | O agente não respeita o limite de 4 frases do prompt: as respostas dos prints 1 ("fone veio quebrado") e 6 ("chegou com chiado") têm de 7 a 8 frases. O conteúdo está correto, mas o texto é longo para um chat. No print 3, a redação mistura status e transportadora ("status entregue pela Quantum Logistics") e mostra a data de referência da base (2026-09-13) na conta dos dias, o que soa estranho para um cliente. O modelo `fiap-fast` segue regras de forma e tamanho com pouca consistência. | prompt |
+| 1 | O agente não respeita o limite de 4 frases do prompt: as respostas dos prints 1 ("fone veio quebrado") e 6 ("chegou com chiado") têm de 7 a 8 frases. O conteúdo está correto, mas o texto é longo para um chat. No print 3, a redação mistura status e transportadora ("status entregue pela Quantum Logistics") e mostra a data de referência da base (2026-09-13) na conta dos dias, o que soa estranho para um cliente. No print 7, o modelo copia para a resposta a frase interna que o código coloca nos dados quando o pedido não tem envio ("Este pedido ainda não foi enviado (sem rastreio)") e usa o trecho de devolução (`quantum_returns.md` · 3.2) para dizer como cancelar, apesar da regra 14: o FAQ 1.1 diz que o cancelamento é possível, mas não diz o canal. O modelo `fiap-fast` segue regras de forma e tamanho com pouca consistência. | prompt |
 | 2 | Cada resposta que chama o LLM leva de 17 a 52 s (20,3 s, 17,5 s, 31,6 s e 51,9 s nos prints 1, 2, 3 e 6), porque o gateway é lento. As respostas que não chamam o LLM (sem evidência e recusa) levam menos de 1 s. No front, o chat parece travado. O gateway também limita as chamadas por minuto (erro 429). | integração |
 | 3 | A busca por similaridade não separa bem perguntas ambíguas ou vizinhas do assunto: o trecho de garantia do print 1 chega com score 0,49, a 0,01 do `KB_LIMIAR` (0,48), e uma pergunta fora do escopo ("Tem vaga de emprego na Quantum?") atinge 0,553, acima de vários acertos. Nenhum limiar separa os dois grupos; quem segura o segundo caso é a regra do prompt (sem trecho que responda: `needs_human`). | busca |
 
@@ -890,7 +890,7 @@ Limitações da versão anterior que foram corrigidas no prompt: o agente assumi
 
 ### Prints do chat
 
-Os prints estão em [`docs/prints/`](docs/prints). Todos foram tirados com o painel **Inspecionar** aberto, que mostra o JSON bruto, o status HTTP e o tempo de resposta.
+Os prints estão em [`docs/prints/`](docs/prints). Os prints 1 a 6 foram tirados com o painel **Inspecionar** aberto, que mostra o JSON bruto, o status HTTP e o tempo de resposta.
 
 **1. Política com duas fontes: "O fone veio quebrado, dá pra trocar?"** O agente apresenta as duas regras possíveis (avaria no transporte e defeito de funcionamento) e pergunta qual aconteceu. Cita `quantum_damage.md · 2.1 · 0,52` e `quantum_warranty.md · 2.1 · 0,49`. Os dois scores estão acima do `KB_LIMIAR` de 0,48. Resposta em 20,3 s.
 
@@ -915,3 +915,7 @@ Os prints estão em [`docs/prints/`](docs/prints). Todos foram tirados com o pai
 **6. Pedido e política juntos: "O ORD-2026-10005 chegou com chiado. Posso trocar?"** A intenção é `ambos`: o agente usa os dados do pedido (entregue em 2026-09-01, há 12 dias) e as políticas (`quantum_damage.md · 2.1 · 0,56` e `quantum_warranty.md · 2.1 · 0,51`). Como o chiado pode ser dano no transporte ou defeito de funcionamento, ele apresenta as duas regras com o prazo de cada uma: avaria em até 7 dias, que já passou, e defeito em até 30 dias, que ainda vale com troca direta. Em seguida pergunta se o chiado já existia na entrega. Resposta em 51,9 s.
 
 ![Chat: pedido ORD-2026-10005 com chiado, combinando dados do pedido e as políticas de avaria e garantia](docs/prints/06-pedido-e-politica-chiado.png)
+
+**7. Pedido ainda não enviado e regra de cancelamento: "Ainda dá para cancelar o pedido ORD-2026-10031?"** A intenção é `ambos`. Os dados da API mostram um pedido confirmado e sem envio, e o FAQ (`quantum_faq.md · 1.1 · 0,73`) diz que o cancelamento é gratuito enquanto o pedido está pendente ou confirmado. A resposta está correta nesse ponto. Há dois defeitos, descritos na limitação 1: a frase interna copiada dos dados e os canais de atendimento tirados de `quantum_returns.md · 3.2 · 0,50`, que trata de devolução e não de cancelamento.
+
+![Chat: pedido ORD-2026-10031 ainda não enviado, com a regra de cancelamento do FAQ](docs/prints/07-pedido-e-politica-cancelamento.png)
