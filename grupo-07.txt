@@ -1,0 +1,7 @@
+FIAP AI Lab - grupo-07
+Gateway: https://fiap-ai-gateway-production.up.railway.app
+OpenAI-compatible Base URL: https://fiap-ai-gateway-production.up.railway.app/v1
+API Key: sk-rj20zxOdZNd2qlFDSOoc_Q
+Modelo padrão: fiap-fast
+Modelo avançado: fiap-standard
+Embedding: fiap-embedding

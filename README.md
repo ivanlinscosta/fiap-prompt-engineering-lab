@@ -1,3 +1,11 @@
+Grupo 7
+Branch name:
+Marcos Borges Merces
+Pedro Rodrigues Vieira Netto
+Alvin Lauro Beskow
+Caio Sousa
+
+
 # Quantum Knowledge Agent · Lab da Aula 02
 
 MBA em AI Agents, Knowledge Management and Prompt Engineering · FIAP

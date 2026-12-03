@@ -12,6 +12,7 @@ import json
 import re
 
 import config
+import httpx
 
 # Lê as tags <doc ...> que como_xml() coloca no prompt, para o mock citar uma fonte de verdade.
 _DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>[\d.]+)">')
@@ -37,19 +38,70 @@ def _gerar_mock(prompt: str) -> str:
     return json.dumps(resposta, ensure_ascii=False)
 
 
-# TODO [Lab 2 · Parte 2] Substitua pelo llm_client.py da Aula 01.
-# Dica: mantenha a assinatura gerar(prompt) -> str, use config.LLM_API_KEY e config.LLM_MODEL e peça JSON
-# (temperature baixa). Se o modelo cercar o JSON com ```json, remova as cercas antes de devolver.
+def _configurar() -> tuple[str, str]:
+    if not config.LLM_API_KEY:
+        raise ValueError("LLM_API_KEY não está configurada")
+    if not config.LLM_MODEL:
+        raise ValueError("LLM_MODEL não está configurado")
+    return config.LLM_API_KEY, config.LLM_MODEL
+
+
+def _limpar_json(texto: str) -> str:
+    texto = texto.strip()
+    texto = re.sub(r"^```(?:json)?\s*", "", texto, flags=re.IGNORECASE)
+    texto = re.sub(r"\s*```$", "", texto)
+    return texto.strip()
+
+
 def _gerar_openai(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (openai)")
+    chave, modelo = _configurar()
+    resp = httpx.post(
+        "https://api.openai.com/v1/chat/completions",
+        headers={"Authorization": f"Bearer {chave}"},
+        json={
+            "model": modelo,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.1,
+            "response_format": {"type": "json_object"},
+        },
+        timeout=60.0,
+    )
+    resp.raise_for_status()
+    return _limpar_json(resp.json()["choices"][0]["message"]["content"])
 
 
 def _gerar_anthropic(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (anthropic)")
+    chave, modelo = _configurar()
+    resp = httpx.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={"x-api-key": chave, "anthropic-version": "2023-06-01"},
+        json={
+            "model": modelo,
+            "max_tokens": 2048,
+            "temperature": 0.1,
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        timeout=60.0,
+    )
+    resp.raise_for_status()
+    texto = "".join(bloco.get("text", "") for bloco in resp.json().get("content", []))
+    return _limpar_json(texto)
 
 
 def _gerar_gemini(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (gemini)")
+    chave, modelo = _configurar()
+    resp = httpx.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+        headers={"x-goog-api-key": chave},
+        json={
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+        },
+        timeout=60.0,
+    )
+    resp.raise_for_status()
+    partes = resp.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    return _limpar_json("".join(p.get("text", "") for p in partes))
 
 
 _PROVEDORES = {
