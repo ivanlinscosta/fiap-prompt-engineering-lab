@@ -100,11 +100,12 @@ def responder(req: ChatRequest) -> ChatResponse:
                 try:
                     dados["envio"] = quantum_client.consultar_envio(numero)
                 except quantum_client.EnvioNaoEncontrado:
-                    dados["envio"] = "Este pedido ainda não foi enviado (sem rastreio)."
+                    dados["envio"] = None
+                    dados["situacao_envio"] = "sem_envio"
                 dados_pedido = json.dumps(dados, ensure_ascii=False)
             except quantum_client.PedidoNaoEncontrado:
                 dados_pedido = json.dumps(
-                    {"erro": f"Pedido {numero} não encontrado na Quantum Commerce."}, ensure_ascii=False
+                    {"erro": "pedido_nao_encontrado", "numero": numero}, ensure_ascii=False
                 )
             except httpx.HTTPError:
                 logger.exception("Falha ao consultar a API da Quantum (pedido %s)", numero)
