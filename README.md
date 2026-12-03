@@ -890,7 +890,7 @@ Limitações da versão anterior que foram corrigidas no prompt: o agente assumi
 
 ### Prints do chat
 
-Os prints estão em [`docs/prints/`](docs/prints). Os prints 1 a 6 foram tirados com o painel **Inspecionar** aberto, que mostra o JSON bruto, o status HTTP e o tempo de resposta.
+Os prints estão em [`docs/prints/`](docs/prints). Todos os prints foram tirados com o painel **Inspecionar** aberto, que mostra o JSON bruto, o status HTTP e o tempo de resposta.
 
 **1. Política com duas fontes: "O fone veio quebrado, dá pra trocar?"** O agente apresenta as duas regras possíveis (avaria no transporte e defeito de funcionamento) e pergunta qual aconteceu. Cita `quantum_damage.md · 2.1 · 0,52` e `quantum_warranty.md · 2.1 · 0,49`. Os dois scores estão acima do `KB_LIMIAR` de 0,48. Resposta em 20,3 s.
 
@@ -916,6 +916,6 @@ Os prints estão em [`docs/prints/`](docs/prints). Os prints 1 a 6 foram tirados
 
 ![Chat: pedido ORD-2026-10005 com chiado, combinando dados do pedido e as políticas de avaria e garantia](docs/prints/06-pedido-e-politica-chiado.png)
 
-**7. Pedido ainda não enviado e regra de cancelamento: "Ainda dá para cancelar o pedido ORD-2026-10031?"** A intenção é `ambos`. Os dados da API mostram um pedido confirmado e sem envio, e o FAQ (`quantum_faq.md · 1.1 · 0,73`) diz que o cancelamento é gratuito enquanto o pedido está pendente ou confirmado. A resposta está correta nesse ponto. Há dois defeitos, descritos na limitação 1: a frase interna copiada dos dados e os canais de atendimento tirados de `quantum_returns.md · 3.2 · 0,50`, que trata de devolução e não de cancelamento.
+**7. Pedido ainda não enviado e regra de cancelamento: "Ainda dá para cancelar o pedido ORD-2026-10031?"** A intenção é `ambos`. Os dados da API mostram um pedido confirmado e sem envio, e o FAQ (`quantum_faq.md · 1.1 · 0,73`) diz que o cancelamento é gratuito enquanto o pedido está pendente ou confirmado. A resposta está correta nesse ponto. Há dois defeitos, descritos na limitação 1: a frase interna copiada dos dados e os canais de atendimento tirados de `quantum_returns.md · 3.2 · 0,50`, que trata de devolução e não de cancelamento. Resposta em 27,6 s.
 
 ![Chat: pedido ORD-2026-10031 ainda não enviado, com a regra de cancelamento do FAQ](docs/prints/07-pedido-e-politica-cancelamento.png)

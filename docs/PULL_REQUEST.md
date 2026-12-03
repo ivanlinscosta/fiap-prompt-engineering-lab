@@ -16,7 +16,7 @@ Grupo 09
 | 4 | Prompt v1 | `backend/prompts/agente_v1.md`: papel, contexto, tarefa, 15 regras, `<documentos>`, `<dados_pedido>`, incerteza, formato e 6 exemplos |
 | 5 | Teste das seis perguntas | `backend/results/teste_v1.jsonl`, gerado com o LLM real |
 | 6 | Três limitações | README, seção 16, com a camada de cada uma |
-| — | Prints do chat | `docs/prints/` (7 prints; os seis primeiros com o painel Inspecionar aberto) |
+| — | Prints do chat | `docs/prints/` (7 prints, com o painel Inspecionar aberto) |
 
 ## Resultado das seis perguntas
 
