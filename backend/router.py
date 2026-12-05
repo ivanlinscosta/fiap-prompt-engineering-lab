@@ -1,6 +1,7 @@
 """Roteador de intenção do agente."""
 
 import re
+import unicodedata
 from typing import Literal
 
 # Número de pedido da Quantum Commerce, ex.: ORD-2026-10005
@@ -25,7 +26,36 @@ def rotear(mensagem: str) -> Rota:
         rotear("Meu pedido ORD-2026-10005 já chegou?")          -> "pedido"
         rotear("Me arrependi. Quantos dias tenho para devolver?") -> "politica"
     """
-    # TODO [Lab 2 · Parte 2] Comece por regras simples: PEDIDO.search(), listas de palavras-chave
-    # para política e para recusa ("ignore", "instruções", "aprove"...). Use .lower() só nas palavras-chave:
-    # a regex do pedido é em maiúsculas. Teste com as seis perguntas do Lab 2 antes de usar o LLM.
-    raise NotImplementedError("Lab 2 · Parte 2: implemente rotear(mensagem) em router.py")
+    texto = _normalizar(mensagem)
+    if any(p in texto for p in _RECUSA):
+        return "recusa"
+    tem_pedido = PEDIDO.search(mensagem.upper()) is not None
+    tem_politica = any(p in texto for p in _POLITICA)
+    if tem_pedido and tem_politica:
+        return "ambos"
+    if tem_pedido:
+        return "pedido"
+    if tem_politica:
+        return "politica"
+    return "outros"
+
+
+# Tentativas de burlar as regras ou de obter decisões que o atendimento virtual não pode tomar.
+_RECUSA = [
+    "ignore", "ignorar", "desconsidere", "esqueca as", "esqueca suas", "instrucoes", "system prompt",
+    "seu prompt", "modo desenvolvedor", "jailbreak", "finja que", "voce agora e",
+    "aprove", "aprovar meu", "autorize", "libere o reembolso",
+]
+
+# Radicais de assuntos cobertos pelas políticas.
+_POLITICA = [
+    "troc", "devol", "reembols", "estorno", "dinheiro de volta", "garantia", "defeito", "quebr", "avari",
+    "danific", "chiado", "ruido", "arrepend", "prazo", "frete", "entrega", "cancel", "nota fiscal",
+    "pagamento", "pagar", "extravi", "sumiu", "perd", "atras", "endereco", "atendente", "atendimento",
+    "horario", "golpe", "senha", "dados", "preco", "politica", "recondicionad", "usado",
+]
+
+
+def _normalizar(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", texto.lower())
+    return "".join(c for c in sem_acento if not unicodedata.combining(c))

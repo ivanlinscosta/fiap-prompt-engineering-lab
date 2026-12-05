@@ -4,13 +4,49 @@
     "doc_esperado": "quantum_returns.md",
     "secao_esperada": "3.1"
   },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" }
+  {
+    "pergunta": "O que preciso fazer para trocar meu produto por outro?",
+    "doc_esperado": "quantum_returns.md",
+    "secao_esperada": "4.1"
+  },
+  {
+    "pergunta": "Em quanto tempo o valor da devolução aparece no meu cartão?",
+    "doc_esperado": "quantum_returns.md",
+    "secao_esperada": "5.1"
+  },
+  {
+    "pergunta": "Meu reembolso precisa de aprovação manual?",
+    "doc_esperado": "quantum_returns.md",
+    "secao_esperada": "5.2"
+  },
+  {
+    "pergunta": "Meu fone apresentou defeito 20 dias depois da entrega; como funciona a garantia?",
+    "doc_esperado": "quantum_warranty.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Como acompanho o rastreamento do pedido e vejo o status?",
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Onde encontro a nota fiscal eletrônica da compra?",
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.2"
+  },
+  {
+    "pergunta": "Recebi a caixa danificada; o que devo fazer?",
+    "doc_esperado": "quantum_damage.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Como identifico um golpe se alguém pedir minha senha ou código?",
+    "doc_esperado": "quantum_security.md",
+    "secao_esperada": "3.1"
+  },
+  {
+    "pergunta": "Como cancelo um pedido que ainda não foi enviado?",
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.1"
+  }
 ]

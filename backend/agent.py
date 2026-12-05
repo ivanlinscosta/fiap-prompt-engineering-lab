@@ -8,13 +8,21 @@ Fluxo completo (o que vocês vão construir):
     4. gerar     -> monta o prompt de prompts/agente_v1.md e chama llm_client.gerar(prompt)
     5. validar   -> confere o JSON do LLM contra o ChatResponse antes de devolver ao front
 
-No estado inicial, responder() só devolve "Backend no ar." para provar a integração com o front.
 """
 
+import json
 from pathlib import Path
+from xml.sax.saxutils import escape, quoteattr
+
+import httpx
+from pydantic import ValidationError
 
 import config
-from schemas import ChatRequest, ChatResponse
+import kb
+import llm_client
+import quantum_client
+import router
+from schemas import ChatRequest, ChatResponse, Fonte
 
 # Score mínimo de similaridade para aceitar um trecho como evidência (Lab 2 · Parte 1 ajuda a escolher).
 LIMIAR = config.KB_LIMIAR
@@ -44,9 +52,15 @@ def como_xml(trechos: list[dict]) -> str:
 
     Score com 2 casas decimais. Lista vazia vira string vazia.
     """
-    # TODO [Lab 2 · Parte 2] Gere uma tag <doc> por trecho e junte com "\n".
-    # Dica: use t["doc"], t["secao"], t["score"] e t["texto"]; formate o score com f"{score:.2f}".
-    raise NotImplementedError("Lab 2 · Parte 2: implemente como_xml(trechos) em agent.py")
+    return "\n".join(
+        (
+            f"<doc id={quoteattr(str(t['doc']))} "
+            f"secao={quoteattr(str(t['secao']))} "
+            f"score=\"{float(t['score']):.2f}\">"
+            f"{escape(str(t['texto']))}</doc>"
+        )
+        for t in trechos
+    )
 
 
 def responder(req: ChatRequest) -> ChatResponse:
@@ -54,23 +68,83 @@ def responder(req: ChatRequest) -> ChatResponse:
 
     Qualquer exceção lançada aqui é capturada em main.py e vira needs_human = true.
     """
-    # TODO [Lab 2 · Parte 2] Etapa 1 · ROTEAR
-    # Dica: intent = router.rotear(req.message). Se for "recusa", devolva RECUSA com intent="recusa".
+    intent = router.rotear(req.message)
+    if intent == "recusa":
+        return ChatResponse(answer=RECUSA, intent="recusa")
 
-    # TODO [Lab 2 · Parte 2] Etapa 2 · BUSCAR
-    # Dica: para "politica" ou "ambos", trechos = kb.buscar(req.message, k=3)
-    # e descarte os que tiverem score < LIMIAR. Sem trechos: devolva CONFIRMAR com needs_human=True.
+    trechos: list[dict] = []
+    if intent in {"politica", "ambos"}:
+        trechos = [
+            trecho
+            for trecho in kb.buscar(req.message, k=3)
+            if float(trecho["score"]) >= LIMIAR
+        ]
+        if not trechos:
+            return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
 
-    # TODO [Lab 1 · Parte 3] Etapa 3 · CONSULTAR (rota de pedido)
-    # Dica: para "pedido" ou "ambos", extraia o número com router.PEDIDO.search(req.message) e chame
-    # quantum_client.consultar_pedido(numero) e consultar_envio(numero). Trate httpx.HTTPError e LookupError.
+    dados_pedido: dict = {}
+    if intent in {"pedido", "ambos"}:
+        match = router.PEDIDO.search(req.message.upper())
+        if match is None:
+            return ChatResponse(
+                answer="Informe o número do pedido no formato ORD-AAAA-NNNNN para eu consultar.",
+                intent=intent,
+            )
 
-    # TODO [Lab 2 · Parte 2] Etapa 4 · GERAR
-    # Dica: PROMPT_PATH.read_text(encoding="utf-8").format(documentos=como_xml(trechos),
-    # dados_pedido=json.dumps(pedido, ensure_ascii=False), pergunta=req.message) e llm_client.gerar(prompt).
+        numero = match.group(0)
+        try:
+            pedido = quantum_client.consultar_pedido(numero)
+            try:
+                envio = quantum_client.consultar_envio(numero)
+            except quantum_client.EnvioNaoEncontrado:
+                envio = {"status": "O pedido ainda não tem envio registrado."}
+        except quantum_client.PedidoNaoEncontrado:
+            return ChatResponse(
+                answer=f"Não encontrei o pedido {numero}. Confira o número e tente novamente.",
+                intent=intent,
+            )
+        except httpx.HTTPError:
+            return ChatResponse(
+                answer="Não consegui consultar o pedido agora. Vou encaminhar você para um atendente humano.",
+                needs_human=True,
+                intent=intent,
+            )
 
-    # TODO [Lab 2 · Parte 2] Etapa 5 · VALIDAR
-    # Dica: ChatResponse.model_validate_json(saida_do_llm). Confira se cada fonte citada
-    # veio da busca (doc + secao) e use o score real do kb, nunca o que o LLM escreveu.
+        dados_pedido = {"pedido": pedido, "envio": envio}
 
-    return ChatResponse(answer="Backend no ar.", intent="desconhecida")
+    modelo = PROMPT_PATH.read_text(encoding="utf-8")
+    prompt = modelo.format(
+        documentos=como_xml(trechos),
+        dados_pedido=json.dumps(dados_pedido, ensure_ascii=False),
+        pergunta=escape(req.message),
+    )
+    saida = llm_client.gerar(prompt)
+
+    try:
+        resposta = ChatResponse.model_validate_json(saida)
+    except ValidationError:
+        return ChatResponse(
+            answer="Tive um problema para interpretar a resposta. Vou encaminhar você para um atendente humano.",
+            needs_human=True,
+            intent=intent,
+        )
+
+    trechos_por_fonte = {(t["doc"], t["secao"]): t for t in trechos}
+    fontes: list[Fonte] = []
+    for fonte in resposta.sources:
+        trecho = trechos_por_fonte.get((fonte.doc, fonte.secao))
+        if trecho is not None:
+            fontes.append(
+                Fonte(
+                    doc=fonte.doc,
+                    secao=fonte.secao,
+                    score=float(trecho["score"]),
+                )
+            )
+
+    return ChatResponse(
+        answer=resposta.answer,
+        sources=fontes,
+        needs_human=resposta.needs_human,
+        intent=intent,
+    )
