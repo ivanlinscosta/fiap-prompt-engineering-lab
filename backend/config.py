@@ -43,6 +43,10 @@ KB_SCORE_MINIMO = float(_ler("KB_SCORE_MINIMO", "0.15"))
 # Cupons emitidos pelo agente (a API da Quantum não tem coleção de cupons)
 CUPONS_PATH = BASE_DIR / "data" / "cupons.json"
 
+# Aprovações humanas abertas pela tool de cupom (espelho local de POST /approvals) e prazo para decidir
+APROVACOES_PATH = BASE_DIR / "data" / "aprovacoes.json"
+APROVACAO_PRAZO_MINUTOS = int(_ler("APROVACAO_PRAZO_MINUTOS", "1440"))
+
 if LLM_PROVIDER not in {"mock", "openai", "anthropic", "gemini"}:
     raise ValueError(
         f"LLM_PROVIDER inválido: {LLM_PROVIDER!r}. Use 'mock', 'openai', 'anthropic' ou 'gemini'."
