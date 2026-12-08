@@ -5,7 +5,8 @@ no formato ChatResponse (o formato é pedido na seção # FORMATO de prompts/age
 
 Provedores (LLM_PROVIDER no .env):
   - mock: já funciona, sem chave. Devolve um JSON válido para testar o fluxo de ponta a ponta.
-  - openai | anthropic | gemini: substitua pelo llm_client.py da Aula 01.
+  - openai: OpenAI ou API compatível (FIAP AI Gateway, via LLM_BASE_URL).
+  - anthropic | gemini: não usados pelo grupo 01.
 """
 
 import json
@@ -37,11 +38,33 @@ def _gerar_mock(prompt: str) -> str:
     return json.dumps(resposta, ensure_ascii=False)
 
 
-# TODO [Lab 2 · Parte 2] Substitua pelo llm_client.py da Aula 01.
-# Dica: mantenha a assinatura gerar(prompt) -> str, use config.LLM_API_KEY e config.LLM_MODEL e peça JSON
-# (temperature baixa). Se o modelo cercar o JSON com ```json, remova as cercas antes de devolver.
+_CERCA = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+
+# Modelos de raciocínio (como o fiap-fast) levam ~30 s por resposta com o esforço padrão.
+_ESFORCO = "low"
+
+
+def _sem_cercas(texto: str) -> str:
+    return _CERCA.sub("", texto.strip())
+
+
 def _gerar_openai(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (openai)")
+    # Serve para a OpenAI e para qualquer API compatível, como o FIAP AI Gateway (LLM_BASE_URL).
+    from openai import BadRequestError, OpenAI
+
+    cliente = OpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL or None, timeout=45.0)
+    pedido = {
+        "model": config.LLM_MODEL,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0,
+        "response_format": {"type": "json_object"},
+    }
+    try:
+        resp = cliente.chat.completions.create(**pedido, reasoning_effort=_ESFORCO)
+    except BadRequestError:
+        # Modelo sem suporte a reasoning_effort: repete a chamada sem o parâmetro.
+        resp = cliente.chat.completions.create(**pedido)
+    return _sem_cercas(resp.choices[0].message.content or "")
 
 
 def _gerar_anthropic(prompt: str) -> str:
