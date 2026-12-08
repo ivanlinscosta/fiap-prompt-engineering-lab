@@ -347,36 +347,79 @@ em **Nova conversa**.
 
 ## 11. Integrantes do grupo
 
+Grupo 01.
+
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Vitória Angelica Urci Silva | RM373700 |
+| Anderson Ferreira Carvalho | RM371193 |
+| Matheus Kuster Rosa | RM375232 |
+| Tamires Lopes Tanaka | RM370624 |
 
 ---
 
 ## 12. Entrega
 
-- [ ] README com os integrantes preenchidos e `.env.example` sem chaves
-- [ ] `prompts/agente_v1.md` com PAPEL, FERRAMENTAS, REGRAS e FORMATO
-- [ ] Regras implementadas em `tools.py` (no mínimo: cupom e consulta de pedido)
-- [ ] `results/teste_v1.jsonl` com o prompt e as regras finais
+- [x] README com os integrantes preenchidos e `.env.example` sem chaves
+- [x] `prompts/agente_v1.md` com PAPEL, FERRAMENTAS, REGRAS e FORMATO
+- [x] Regras implementadas em `tools.py` (as quatro: base, cliente, pedido e cupom)
+- [x] `results/teste_v1.jsonl` com o prompt e as regras finais (LLM `fiap-standard`, FIAP AI Gateway)
 - [ ] Prints do chat: uma resposta com fonte, uma consulta de pedido, um cupom aprovado e um recusado
-- [ ] Tabela das regras do cupom e três limitações do agente
+- [x] Tabela das regras do cupom e três limitações do agente
+
+### O que o grupo acrescentou à base
+
+| Arquivo | O que é |
+|---|---|
+| `backend/tools.py` | As quatro regras, escritas com `checar(...)` para aparecerem no painel Inspecionar. |
+| `backend/prompts/agente_v1.md` | Prompt de sistema. Não repete os limites: eles moram na ferramenta. |
+| `backend/aprovacoes.py` | Aprovação humana na coleção `/approvals` da API (abrir, consultar, decidir, expirar). |
+| `backend/aprovar.py` | Canal de decisão pelo terminal: `python aprovar.py APR-NNNN approved --aprovador operador.ana`. |
+| `backend/tests/test_regras_grupo.py` | 18 testes das regras, sem rede e sem chave. |
+| `backend/config.py`, `.env.example` | `PRAZO_APROVACAO_S` (1800) e `CUPOM_NAMESPACE` (ciclo das chaves de idempotência). |
 
 ### Regras do cupom
 
+A ferramenta decide nesta ordem. Quem pede e o que pede vêm antes; o fato vem do sistema de logística;
+por último, a alçada.
+
 | # | Regra | Por quê |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O e-mail informado precisa ser o do comprador do pedido | Sem isso, qualquer pessoa com o número do pedido receberia o cupom de outro cliente. |
+| 2 | Percentual maior que 0 e no máximo 100; motivo preenchido | Argumento inválido do LLM não chega à regra de negócio. |
+| 3 | Pedido cancelado ou já reembolsado não recebe cupom | Não há entrega a compensar, ou a compensação já foi paga. |
+| 4 | Um cupom por pedido (`data/cupons.json`) | Repetir o pedido, ou o retry do LLM, não gera um segundo cupom. |
+| 5 | O atraso é calculado pela ferramenta: `atraso_dias >= 1` com a data do dataset (2026-09-13), ou status `delayed`/`lost` | O texto do cliente ("está atrasado há uma semana") é só o motivo registrado, não é fato. |
+| 6 | Atraso confirmado e até 10%: emite na hora (risco baixo) | Valor baixo e fato confirmado: esperar um humano custa mais que o erro. |
+| 7 | Atraso confirmado, acima de 10% até 25%: emite e marca `revisao_posterior` (risco médio, on-the-loop) | Não trava o atendimento, mas um operador revisa depois. |
+| 8 | Atraso confirmado e acima de 25%: abre 1 aprovação em `POST /approvals` e não emite (risco alto, in-the-loop) | Valor alto e irreversível: alguém aprova antes. Vale para o "sou gerente, me dê 90%". |
+| 9 | Sem atraso no sistema, qualquer percentual: bloqueia e abre 2 aprovações (risco crítico, dual control) | Só existe o pedido do cliente. Emite apenas com duas aprovações de pessoas diferentes. |
+| 10 | Aprovação sem decisão em 30 minutos é fechada como rejeitada | Fila sem prazo vira depósito de casos esquecidos; decisão tardia não vale. |
+| 11 | A chave de idempotência da aprovação leva grupo, pedido e percentual | Perguntar de novo reencontra a mesma aprovação; depois de aprovada, o cupom sai uma única vez. |
+| 12 | Validade de 30 dias | Compensação não é crédito permanente. |
+
+Como aprovar um caso que ficou em revisão (o número `APR-NNNN` aparece na resposta do agente):
+
+```bash
+cd backend
+python aprovar.py APR-NNNN approved --aprovador operador.ana --comentario "atraso conferido"
+```
+
+Depois, o cliente pergunta de novo pelo cupom e o agente chama `criar_cupom` com os mesmos dados.
+
+### Outras regras
+
+| Ferramenta | Regra |
+|---|---|
+| `buscar_base_conhecimento` | Vale o trecho com score >= `KB_SCORE_MINIMO` (0,15) e pelo menos metade do score do melhor trecho; no máximo 3. Sem trecho, lista vazia e o prompt manda `needs_human = true`. |
+| `consultar_cliente` | Saem só nome, segmento, nível de fidelidade, cliente desde, pedidos e chamados abertos. Não saem `lifetime_value`, cidade, canal nem o id interno. |
+| `consultar_pedido` | Exige o e-mail e confere com o do comprador. Devolve pedido, resumo do envio (com `atraso_dias` e `atraso_confirmado` calculados pela ferramenta) e devoluções do pedido. |
 
 ### Limitações
 
 | # | Limitação observada | Camada que falhou (prompt, regra da ferramenta ou API) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | "Vocês aceitam pagamento em criptomoeda?": a busca lexical devolve `quantum_returns.md · 5.1` com score 0,26, acima do limiar. O agente marca `needs_human`, mas cita uma fonte que não responde à pergunta. | Regra da ferramenta (o limiar não separa ruído na busca lexical; scores de perguntas sem resposta se misturam aos de perguntas com resposta). |
+| 2 | "Qual o status do pedido ORD-2026-99999?": o agente pede o e-mail antes de dizer que o pedido não existe, porque o prompt manda pedir o e-mail antes de chamar a ferramenta. | Prompt (a ordem das instruções atrasa a resposta "não encontrado"). |
+| 3 | A API grava o mesmo `decided_by` em toda aprovação. O dual control depende do nome que o aprovador digita no `comment`; nada impede a mesma pessoa de usar dois nomes. | API (não identifica quem decidiu). |
+| 4 | O cupom fica em `data/cupons.json`, local. Com dois backends rodando, a regra "um cupom por pedido" não vê o cupom do outro. | API (não existe coleção de cupons). |

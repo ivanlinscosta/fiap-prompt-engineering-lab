@@ -40,6 +40,10 @@ AGENTE_MAX_PASSOS = int(_ler("AGENTE_MAX_PASSOS", "6"))
 # Base de conhecimento: score mínimo (0 a 1) para um trecho valer como evidência
 KB_SCORE_MINIMO = float(_ler("KB_SCORE_MINIMO", "0.15"))
 
+# Aprovação humana do cupom (Grupo 01): prazo para decidir e ciclo das chaves de idempotência
+PRAZO_APROVACAO_S = int(_ler("PRAZO_APROVACAO_S", "1800"))  # 30 min; passou, o cupom não sai
+CUPOM_NAMESPACE = _ler("CUPOM_NAMESPACE", "v1")  # troque para repetir uma demonstração do zero
+
 # Cupons emitidos pelo agente (a API da Quantum não tem coleção de cupons)
 CUPONS_PATH = BASE_DIR / "data" / "cupons.json"
 

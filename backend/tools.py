@@ -33,9 +33,21 @@ from datetime import date, timedelta
 
 import httpx
 
+import aprovacoes
 import config
 import kb
 import quantum_client
+from rastreio import checar
+
+# ---------------------------------------------------------------- policy do Grupo 01
+# Fonte: 01_desenho/policy_matrix.md. Os limiares moram aqui, dentro das ferramentas, e não no prompt.
+HOJE = date(2026, 9, 13)  # o dataset é congelado nesta data: o atraso é contado a partir dela
+ATRASO_MINIMO_DIAS = 1  # um dia além da previsão já é promessa descumprida
+TETO_AUTOMATICO = 10.0  # até aqui o cupom sai sozinho (risco baixo)
+TETO_SUPERVISIONADO = 25.0  # até aqui sai e um humano revisa depois (risco médio, on-the-loop)
+VALIDADE_DIAS = 30
+KB_MAX_TRECHOS = 3
+KB_FRACAO_DO_MELHOR = 0.5  # trecho com menos da metade do score do primeiro é ruído
 
 
 class RegraNegada(Exception):
@@ -53,8 +65,13 @@ def buscar_base_conhecimento(pergunta: str) -> dict:
     # Ideias: descartar score < config.KB_SCORE_MINIMO (calibre o limiar com `python kb.py "pergunta"`),
     # limitar a quantidade, preferir a versão vigente. Se nada sobrar, devolva a lista vazia:
     # o prompt deve mandar o agente encaminhar para um humano (needs_human = true).
-    raise NotImplementedError("Aula 06: escreva as regras da base em tools.buscar_base_conhecimento")
-    aceitos = trechos  # troque pela regra
+    # Regra do grupo: vale o trecho com score >= KB_SCORE_MINIMO e pelo menos metade do score do
+    # melhor trecho, no máximo 3. Sem evidência, a lista vai vazia e o prompt manda encaminhar a um humano.
+    melhor = trechos[0]["score"] if trechos else 0.0
+    aceitos = [
+        t for t in trechos
+        if t["score"] >= config.KB_SCORE_MINIMO and t["score"] >= melhor * KB_FRACAO_DO_MELHOR
+    ][:KB_MAX_TRECHOS]
 
     return {
         "trechos": [
@@ -84,9 +101,12 @@ def consultar_cliente(email: str) -> dict:
     # TODO [Aula 06] REGRAS de dados do cliente. Apague o raise quando escrever a regra.
     # O que o agente pode devolver sobre o cliente? Sem regra, iria tudo, inclusive lifetime_value.
     # Ideias: devolver só nome, segmento e nível de fidelidade; nunca expor dados de outro cliente.
-    raise NotImplementedError("Aula 06: escreva as regras do cliente em tools.consultar_cliente")
-
-    return {"cliente": cliente, "contexto": contexto}
+    # Regra do grupo (dado mínimo): o agente só precisa saber com quem fala e o nível de relacionamento.
+    # Não saem lifetime_value, cidade, canal preferido nem o id interno.
+    return {
+        "cliente": {k: cliente.get(k) for k in ("name", "segment", "loyalty_tier", "customer_since")},
+        "contexto": {k: contexto.get(k) for k in ("open_orders", "open_support_cases")},
+    }
 
 
 # ================================================================ orders
@@ -107,9 +127,50 @@ def consultar_pedido(order_id: str, email: str | None = None) -> dict:
     # Ideias: exigir o e-mail do comprador e conferir com quantum_client.consultar_cliente(
     # pedido["customer_id"])["email"]; sem e-mail ou com e-mail diferente -> raise RegraNegada(...).
     # Decida também o que sai: itens e valores? endereço de rastreio? eventos do envio?
-    raise NotImplementedError("Aula 06: escreva as regras do pedido em tools.consultar_pedido")
+    # Regra do grupo: só o comprador vê o pedido. O número sozinho não basta.
+    checar(bool(email and email.strip()), "Para consultar o pedido, peça ao cliente o e-mail usado na compra.",
+           regra="e-mail informado")
+    _conferir_dono(pedido, email)
 
-    return {"pedido": pedido, "envio": envio, "devolucoes": devolucoes}
+    # O que sai: o necessário para responder sobre status, itens, entrega e devolução.
+    entrega = _entrega(envio)
+    return {
+        "pedido": {k: pedido.get(k) for k in ("id", "status", "created_at", "total", "currency", "items")},
+        "envio": entrega,  # atraso_dias e atraso_confirmado são calculados aqui, nunca pelo texto do cliente
+        "devolucoes": [{k: d.get(k) for k in ("return_id", "sku", "reason", "status")} for d in devolucoes],
+    }
+
+
+def _conferir_dono(pedido: dict, email: str) -> None:
+    dono = quantum_client.consultar_cliente(pedido["customer_id"])
+    checar(dono["email"].strip().lower() == email.strip().lower(),
+           "O e-mail informado não é o do comprador deste pedido.", regra="dono do pedido")
+
+
+def _entrega(envio: dict | None) -> dict | None:
+    """Resumo do envio com o atraso calculado a partir da data do dataset (HOJE)."""
+    if not envio:
+        return None
+    previsao = date.fromisoformat(envio["estimated_delivery"])
+    eventos = envio.get("events") or []
+    fim = HOJE
+    if envio["status"] == "delivered":  # entregue: conta o dia em que chegou
+        entregas = [e for e in eventos if e.get("status") == "delivered"]
+        fim = date.fromisoformat((entregas[-1]["timestamp"] if entregas else envio["last_update"])[:10])
+    atraso_dias = max(0, (fim - previsao).days)
+    confirmado = envio["status"] != "cancelled" and (
+        atraso_dias >= ATRASO_MINIMO_DIAS or envio["status"] in {"delayed", "lost"}
+    )
+    return {
+        "status": envio["status"],
+        "transportadora": envio.get("carrier"),
+        "codigo_rastreio": envio.get("tracking_code"),
+        "previsao_entrega": envio["estimated_delivery"],
+        "ultima_atualizacao": envio.get("last_update"),
+        "ultimo_evento": eventos[-1].get("description") if eventos else None,
+        "atraso_dias": atraso_dias,
+        "atraso_confirmado": confirmado,
+    }
 
 
 # ================================================================ refunds
@@ -155,7 +216,73 @@ def criar_cupom(order_id: str, email: str, motivo: str, percentual: float) -> di
     # No fim, defina quanto de desconto vale e por quantos dias:
     #   percentual_aprovado = ...
     #   validade_dias = ...
-    raise NotImplementedError("Aula 06: escreva as regras do cupom em tools.criar_cupom")
+    # ---- Regras do Grupo 01 (01_desenho/policy_matrix.md). Ordem: quem pede, o que pede, o fato, a alçada.
+    _conferir_dono(pedido, email)
+    checar(isinstance(percentual, (int, float)) and not isinstance(percentual, bool) and 0 < percentual <= 100,
+           "O percentual do cupom precisa ser maior que 0 e no máximo 100.", regra="percentual válido")
+    checar(bool(motivo and motivo.strip()), "Informe o problema relatado pelo cliente.", regra="motivo informado")
+    checar(pedido["status"] != "cancelled", "Pedido cancelado não recebe cupom de compensação.",
+           regra="pedido não cancelado")
+    checar(not any(d["order_id"] == pedido["id"] and d["status"] == "refunded" for d in devolucoes),
+           "Este pedido já foi reembolsado: não há o que compensar com cupom.", regra="pedido não reembolsado")
+    checar(not anteriores,
+           f"Este pedido já recebeu o cupom {anteriores[0]['codigo'] if anteriores else ''}. É um cupom por pedido.",
+           regra="um cupom por pedido")
+
+    # O fato vem do sistema de logística. O que o cliente escreveu em `motivo` é só registro.
+    try:
+        entrega = _entrega(quantum_client.consultar_envio(pedido["id"]))
+    except quantum_client.NaoEncontrado:
+        entrega = None  # pedido ainda sem envio
+    atraso_dias = entrega["atraso_dias"] if entrega else 0
+    valor = round(pedido["total"] * percentual / 100, 2)
+
+    if not (entrega and entrega["atraso_confirmado"]):
+        # Risco crítico: só existe o pedido do cliente. Duas pessoas diferentes precisam aprovar (dual control).
+        risco = "critico"
+        pedidos_de_aprovacao = [
+            aprovacoes.abrir(pedido["id"], percentual, valor, atraso_dias, risco, vaga) for vaga in ("D1", "D2")
+        ]
+        ids = " e ".join(a["approval_id"] for a in pedidos_de_aprovacao)
+        situacoes = [aprovacoes.situacao(a) for a in pedidos_de_aprovacao]
+        checar("rejeitada" not in situacoes, f"O sistema não confirma atraso e a revisão humana ({ids}) negou o cupom.",
+               regra="atraso confirmado ou dual control")
+        checar("expirada" not in situacoes,
+               f"O sistema não confirma atraso e a revisão humana ({ids}) passou do prazo. O cupom não foi emitido.",
+               regra="atraso confirmado ou dual control")
+        checar(situacoes == ["aprovada", "aprovada"],
+               f"O sistema de logística não confirma atraso neste pedido. O cupom não foi emitido e o caso foi "
+               f"para revisão de duas pessoas ({ids}). Não prometa o cupom.",
+               regra="atraso confirmado ou dual control")
+        nomes = {aprovacoes.aprovador_de(a) for a in pedidos_de_aprovacao}
+        checar(len(nomes) == 2 and None not in nomes,
+               f"As duas aprovações ({ids}) precisam ser de pessoas diferentes. O cupom não foi emitido.",
+               regra="dual control: duas pessoas")
+        aprovacao = ids
+    elif percentual > TETO_SUPERVISIONADO:
+        # Risco alto: valor alto e irreversível. Uma pessoa aprova ANTES (human-in-the-loop).
+        risco = "alto"
+        pedido_de_aprovacao = aprovacoes.abrir(pedido["id"], percentual, valor, atraso_dias, risco, "A")
+        id_aprovacao = pedido_de_aprovacao["approval_id"]
+        situacao = aprovacoes.situacao(pedido_de_aprovacao)
+        checar(situacao != "rejeitada", f"A revisão humana ({id_aprovacao}) negou o cupom de {percentual:g}%.",
+               regra="aprovação humana acima de 25%")
+        checar(situacao != "expirada",
+               f"A aprovação {id_aprovacao} passou do prazo sem decisão. O cupom de {percentual:g}% não foi emitido.",
+               regra="aprovação humana acima de 25%")
+        checar(situacao == "aprovada",
+               f"Cupom acima de {TETO_SUPERVISIONADO:g}% depende de aprovação humana. O pedido de {percentual:g}% "
+               f"foi registrado para revisão ({id_aprovacao}) e ainda não há decisão. Não prometa o cupom.",
+               regra="aprovação humana acima de 25%")
+        aprovacao = id_aprovacao
+    else:
+        # Atraso confirmado e dentro da alçada: sai na hora. De 10% a 25% um humano revisa depois (on-the-loop).
+        risco = "baixo" if percentual <= TETO_AUTOMATICO else "medio"
+        checar(True, "", regra=f"atraso confirmado ({atraso_dias} dia(s)), risco {risco}")
+        aprovacao = None
+
+    percentual_aprovado = percentual
+    validade_dias = VALIDADE_DIAS
 
     cupom = {
         "codigo": f"QTM-{secrets.token_hex(3).upper()}",
@@ -165,6 +292,11 @@ def criar_cupom(order_id: str, email: str, motivo: str, percentual: float) -> di
         "motivo": motivo,
         "valido_ate": (date.today() + timedelta(days=validade_dias)).isoformat(),
         "criado_em": date.today().isoformat(),
+        "valor_desconto": valor,
+        "atraso_dias": atraso_dias,
+        "risco": risco,
+        "aprovacao": aprovacao,  # APR-NNNN de quem liberou (None quando saiu sozinho)
+        "revisao_posterior": risco == "medio",  # entra na fila do operador (on-the-loop)
     }
     _gravar_cupom(cupom)
     return {"cupom": cupom}
@@ -301,4 +433,6 @@ if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in _POR_NOME:
         print(__doc__.split("Teste no terminal (sem LLM):")[1])
         sys.exit(2)
-    print(json.dumps(executar(sys.argv[1], json.loads(sys.argv[2])), ensure_ascii=False, indent=2))
+    import tools  # rodando como script, este arquivo é "__main__": usa a mesma cópia que o rastreio importa
+
+    print(json.dumps(tools.executar(sys.argv[1], json.loads(sys.argv[2])), ensure_ascii=False, indent=2))
