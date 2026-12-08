@@ -5,7 +5,9 @@ Documentação da API: Swagger em https://tool-automation-fiap-production.up.rai
 Coleções cobertas:
   customers   -> buscar_clientes, consultar_cliente, contexto_cliente, pedidos_do_cliente,
                  devolucoes_do_cliente
-  orders      -> consultar_pedido, consultar_envio
+  orders      -> consultar_pedido, consultar_envio, consultar_envio_por_id
+  approvals   -> solicitar_aprovacao, consultar_aprovacao, decidir_aprovacao
+  auditoria   -> registrar_interacao, listar_eventos
   policies    -> listar_politicas, buscar_politicas, consultar_politica
   refunds     -> consultar_reembolso, criar_reembolso
   kb          -> info_kb, documentos_kb, chunks_kb, secao_kb
@@ -97,11 +99,13 @@ def _get(caminho: str, **params):
     return _tratar(resp)
 
 
-def _post(caminho: str, corpo: dict):
+def _post(caminho: str, corpo: dict, idempotency_key: str | None = None):
+    cabecalhos = _cabecalhos()
+    if idempotency_key:
+        # Mesma chave = mesmo recurso (replay devolve 200 com o registro original, sem duplicar).
+        cabecalhos["Idempotency-Key"] = idempotency_key
     try:
-        resp = httpx.post(
-            f"{config.QUANTUM_API_URL}{caminho}", json=corpo, headers=_cabecalhos(), timeout=TIMEOUT_S
-        )
+        resp = httpx.post(f"{config.QUANTUM_API_URL}{caminho}", json=corpo, headers=cabecalhos, timeout=TIMEOUT_S)
     except httpx.HTTPError:
         anotar("POST", caminho, "sem resposta")
         raise
@@ -151,6 +155,67 @@ def consultar_envio(order_id: str) -> dict:
     404 com detail "Order not found" ou "Shipment not found" (pedido ainda sem envio).
     """
     return _get(f"/orders/{order_id}/shipment")
+
+
+def consultar_envio_por_id(shipment_id: str) -> dict:
+    """Mesmo objeto de consultar_envio, a partir do shipment_id (ex.: SHP-90045). 404 "Shipment not found"."""
+    return _get(f"/shipments/{shipment_id}")
+
+
+# ---------------------------------------------------------------- approvals (human-in-the-loop)
+# Escopo estrito por X-Lab-Group: só o grupo que criou a aprovação consegue ler ou decidir.
+
+
+def solicitar_aprovacao(
+    tipo: str,
+    reference_id: str,
+    motivo: str,
+    valor: float = 0,
+    solicitante: str = "ai-agent",
+    idempotency_key: str | None = None,
+) -> dict:
+    """Abre uma aprovação humana com status pending. Devolve approval_id e status.
+
+    tipo: goodwill (cupom), refund, return_override ou fraud_review. reference_id: normalmente o order_id.
+    Atenção: escreve na API. Use uma Idempotency-Key por operação (ex.: grupo + order_id + percentual)
+    para o retry não abrir duas aprovações.
+    """
+    corpo = {
+        "type": tipo,
+        "reference_id": reference_id,
+        "reason": motivo,
+        "amount": valor,
+        "requested_by": solicitante,
+    }
+    return _post("/approvals", corpo, idempotency_key=idempotency_key)
+
+
+def consultar_aprovacao(approval_id: str) -> dict:
+    """status (pending, approved, rejected), decision, comment, decided_by, created_at e decided_at."""
+    return _get(f"/approvals/{approval_id}")
+
+
+def decidir_aprovacao(approval_id: str, decisao: str, comentario: str = "") -> dict:
+    """Grava a decisão humana. decisao: só "approved" ou "rejected" (a API aceita qualquer texto e trava
+    a aprovação). 409 se já decidida. Atenção: escreve na API."""
+    if decisao not in ("approved", "rejected"):
+        raise ValueError('decisao deve ser "approved" ou "rejected"')
+    return _post(f"/approvals/{approval_id}/decision", {"decision": decisao, "comment": comentario})
+
+
+# ---------------------------------------------------------------- auditoria
+
+
+def registrar_interacao(customer_id: str, mensagem: str, resposta: str, canal: str = "chat") -> dict:
+    """Registra a conversa (mensagem do cliente e resposta dada). Devolve interaction_id.
+    Sem idempotência: cada chamada cria um registro novo."""
+    corpo = {"customer_id": customer_id, "channel": canal, "message": mensagem, "response": resposta, "source": "ai-agent"}
+    return _post("/interactions", corpo)
+
+
+def listar_eventos(order_id: str | None = None, tipo: str | None = None, limite: int = 100) -> list[dict]:
+    """Trilha de auditoria do grupo. metadata_json vem como string: use json.loads()."""
+    return _get("/events", order_id=order_id, type=tipo, limit=limite)
 
 
 # ---------------------------------------------------------------- policies
@@ -228,6 +293,11 @@ if __name__ == "__main__":
     comandos = {
         "pedido": consultar_pedido,
         "envio": consultar_envio,
+        "shipment": consultar_envio_por_id,
+        "aprovacao": consultar_aprovacao,
+        "eventos": lambda order_id=None: listar_eventos(order_id=order_id),
+        # python quantum_client.py decidir APR-XXXX approved operador.ana  (o nome vai no comentário)
+        "decidir": decidir_aprovacao,
         "cliente": consultar_cliente,
         "email": lambda email: buscar_clientes(email=email),
         "politicas": listar_politicas,
