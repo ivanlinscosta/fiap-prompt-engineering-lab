@@ -213,11 +213,13 @@ def structural(max_palavras: int = 120, pastas: list[Path] | None = None) -> lis
         "Política de Trocas e Devoluções › 3.3 Produtos que não podem ser devolvidos...\\n<texto>";
       - seção com mais de max_palavras vira vários chunks, todos começando pelo mesmo caminho.
     """
-    # TODO [Aula 03 · Lab 2 · Parte 2] Para cada s em secoes(pastas):
-    #   - divida s["texto"] em pedaços com agrupar_frases(s["texto"], max_palavras);
-    #   - para cada pedaço, gere {**s, "texto": f'{s["caminho"]}\n{pedaco}'} (caminho + quebra de linha + pedaço).
-    # Devolva a lista. Teste: python chunkers.py teste
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 2: implemente structural() em chunkers.py")
+    # Cada seção é dividida em pedaços de até max_palavras sem cortar frases, e todo pedaço leva
+    # o caminho de títulos (documento › seção) na primeira linha: nenhum chunk fica sem assunto.
+    return [
+        {**s, "texto": f'{s["caminho"]}\n{pedaco}'}
+        for s in secoes(pastas)
+        for pedaco in agrupar_frases(s["texto"], max_palavras)
+    ]
 
 
 def parent_child(max_filho: int = 40, pastas: list[Path] | None = None) -> list[dict]:

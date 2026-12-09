@@ -128,9 +128,16 @@ export function PainelCalibracao({ colecoes, padrao }: { colecoes: Colecao[] | n
                   {bins.map((b, i) => {
                     const x = M.esq + i * larg;
                     const w = (larg - 6) / 2;
+                    // Ajuste do grupo 01: calibrando o limiar, notei que o gráfico me enganava. Cada faixa junta
+                    // os scores pelas 2 primeiras casas e a barra "com resposta" ficava sempre à esquerda. Na
+                    // faixa 0,85, as nossas duas perguntas com resposta (0,856) apareciam antes da sem resposta
+                    // (0,851), e com o limiar em 0,855 parecia que eu cortava as com resposta, quando na verdade
+                    // cortava a sem resposta. Mudei para vir primeiro a barra do grupo com o menor score da faixa.
+                    const menor = (g: 'com' | 'sem') => Math.min(...b[g].map((it) => it.score));
+                    const ordem: ('com' | 'sem')[] = menor('sem') < menor('com') ? ['sem', 'com'] : ['com', 'sem'];
                     return (
                       <g key={i}>
-                        {(['com', 'sem'] as const).map((g, j) =>
+                        {ordem.map((g, j) =>
                           b[g].length ? (
                             <g
                               key={g}

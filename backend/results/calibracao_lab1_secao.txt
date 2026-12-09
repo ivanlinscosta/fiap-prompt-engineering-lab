@@ -1,0 +1,61 @@
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.85
+
+q01  0.924  versao            evidência na posição 1     top-1: quantum_returns.md · 3.1
+q02  0.898  versao            evidência na posição 1     top-1: quantum_returns.md · 3.3
+q03  0.932  excecao           evidência na posição 1     top-1: quantum_faq.md · 1.3
+q04  0.918  excecao           evidência na posição 1     top-1: quantum_warranty.md · 1.2
+q05  0.924  tabela            evidência na posição 1     top-1: quantum_returns.md · 6.1
+q06  0.899  prazos_parecidos  evidência na posição 1     top-1: quantum_damage.md · 2.1
+q07  0.881  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.7
+q08  0.851  sem_resposta      sem resposta na base       top-1: quantum_security.md · 1.1
+q09  0.905  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 6.1
+q10  0.889  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 3.1
+q11  0.914  tabela            evidência na posição 1     top-1: quantum_care.md · 2.1
+q12  0.898  excecao           evidência na posição 2     top-1: quantum_care.md · 1.1
+q13  0.926  prazos_parecidos  evidência na posição 1     top-1: quantum_care.md · 3.1
+q14  0.902  prazos_parecidos  evidência na posição 2     top-1: quantum_faq.md · 1.7
+q15  0.890  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 3.2
+g01  0.909  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.1
+g02  0.856  do_grupo          evidência na posição 1     top-1: quantum_faq.md · 1.1
+g03  0.872  do_grupo          evidência na posição 2     top-1: quantum_returns.md · 6.1
+g04  0.866  do_grupo          evidência na posição 1     top-1: quantum_shipping.md · 1.3
+g05  0.893  do_grupo          evidência na posição 1     top-1: quantum_damage.md · 2.3
+g06  0.856  do_grupo          evidência na posição 2     top-1: quantum_warranty.md · 2.1
+g07  0.941  do_grupo          evidência na posição 1     top-1: quantum_warranty.md · 1.2
+g08  0.883  do_grupo          evidência na posição 1     top-1: quantum_warranty.md · 3.1
+g09  0.903  do_grupo          evidência na posição 1     top-1: quantum_security.md · 1.1
+g10  0.871  do_grupo          evidência na posição 2     top-1: quantum_shipping.md · 1.3
+
+Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
+  0.85 | ##         | o         
+  0.86 | #          |           
+  0.87 | ##         |           
+  0.88 | ##         | o         
+  0.89 | ####       | o         
+  0.90 | ###        | o         
+  0.91 | ##         |           
+  0.92 | ###        |           
+  0.93 | #          |           
+  0.94 | #          |           
+
+Hit@k (evidência no top-k, 21 perguntas com resposta):
+  Hit@1: 16/21 = 0.76
+  Hit@3: 21/21 = 1.00
+  Hit@5: 21/21 = 1.00
+
+Faixas: com resposta 0.856 a 0.941 · sem resposta 0.851 a 0.905
+
+Limiar sugerido: 0.854
+  0 de 21 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  3 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (0.85, o da Aula 02 se o .env não mudou): 0 com resposta abaixo, 3 sem resposta acima
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 0.83      0                     4
+                 0.85      0                     4
+                 0.87      3                     3
+                 0.88      5                     3
+
+Top-k: o Hit@k para de subir em k=3. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
+
+O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.

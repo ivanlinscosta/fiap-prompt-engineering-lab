@@ -82,24 +82,42 @@ def _cabecalhos() -> dict:
     return {"X-Lab-Group": config.QUANTUM_LAB_GROUP}
 
 
+def _get(caminho: str, **params) -> httpx.Response:
+    url = f"{config.QUANTUM_API_URL}{caminho}"
+    return httpx.get(url, params=params or None, headers=_cabecalhos(), timeout=TIMEOUT_S)
+
+
+def _detalhe(resp: httpx.Response) -> str:
+    try:
+        corpo = resp.json()
+    except ValueError:
+        return resp.text
+    return str(corpo.get("detail", "")) if isinstance(corpo, dict) else str(corpo)
+
+
 def _consultar_pedido_real(numero: str) -> dict:
-    # TODO [Lab 1 · Parte 3] GET {config.QUANTUM_API_URL}/orders/{numero} com httpx,
-    # headers=_cabecalhos() e timeout=TIMEOUT_S. 404 -> raise PedidoNaoEncontrado;
-    # outros erros -> resp.raise_for_status(). Devolva resp.json().
-    raise NotImplementedError("Lab 1 · Parte 3: implemente _consultar_pedido_real em quantum_client.py")
+    resp = _get(f"/orders/{numero}")
+    if resp.status_code == 404:
+        raise PedidoNaoEncontrado(f"Pedido {numero} não encontrado")
+    resp.raise_for_status()
+    return resp.json()
 
 
 def _consultar_envio_real(numero: str) -> dict:
-    # TODO [Lab 1 · Parte 3] GET {config.QUANTUM_API_URL}/orders/{numero}/shipment.
-    # A API devolve 404 nos dois casos: leia resp.json()["detail"] para diferenciar
-    # "Order not found" (PedidoNaoEncontrado) de "Shipment not found" (EnvioNaoEncontrado).
-    raise NotImplementedError("Lab 1 · Parte 3: implemente _consultar_envio_real em quantum_client.py")
+    resp = _get(f"/orders/{numero}/shipment")
+    if resp.status_code == 404:
+        # A API usa 404 para os dois casos; o "detail" diz qual deles.
+        if "shipment" in _detalhe(resp).lower():
+            raise EnvioNaoEncontrado(f"Pedido {numero} ainda não tem envio")
+        raise PedidoNaoEncontrado(f"Pedido {numero} não encontrado")
+    resp.raise_for_status()
+    return resp.json()
 
 
 def _buscar_produto_real(termo: str) -> list[dict]:
-    # TODO [Lab 1 · Parte 3] GET {config.QUANTUM_API_URL}/products/search com params={"q": termo},
-    # headers=_cabecalhos() e timeout=TIMEOUT_S. A API devolve a lista direto (sem paginação).
-    raise NotImplementedError("Lab 1 · Parte 3: implemente _buscar_produto_real em quantum_client.py")
+    resp = _get("/products/search", q=termo)
+    resp.raise_for_status()
+    return resp.json()
 
 
 # ---------------------------------------------------------------- interface pública
