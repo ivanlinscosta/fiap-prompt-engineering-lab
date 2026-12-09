@@ -2,6 +2,8 @@
 
 MBA em AI Agents, Knowledge Management and Prompt Engineering · FIAP
 
+**Grupo:** 06 · **Branch:** `grupo-06` · **Versão:** v1
+
 A **Quantum Commerce** é um e-commerce de eletrônicos. Neste lab, o grupo (3 a 4 pessoas) completa o
 backend do **Quantum Knowledge Agent**, o agente de atendimento da loja. Ele atende de três formas:
 
@@ -11,8 +13,7 @@ backend do **Quantum Knowledge Agent**, o agente de atendimento da loja. Ele ate
   esses dados.
 - **Sem evidência**: avisa que um atendente humano vai assumir (`needs_human = true`).
 
-O **front já está pronto**. O **backend é um esqueleto**: ele sobe e responde ao front, mas as partes
-que são exercício estão marcadas com `TODO` e lançam `NotImplementedError`.
+O Grupo 06 implementou e testou o backend utilizando o frontend fornecido. As orientações originais do laboratório foram mantidas nas seções abaixo como referência.
 
 ---
 
@@ -49,8 +50,7 @@ que são exercício estão marcadas com `TODO` e lançam `NotImplementedError`.
 ## 1. Arquitetura
 
 ```
-┌──────────────┐  POST /api/chat   ┌─────────────────────────────────────────────┐
-│  frontend    │ ────────────────> │  backend (FastAPI)                          │
+┌──────────────└à frontend    │ ────────────────> │  backend (FastAPI)                          │
 │  React+Vite  │ <──────────────── │                                             │
 │  :5173       │   ChatResponse    │  agent.responder()                          │
 └──────────────┘                   │   1. rotear     router.py                   │
@@ -125,8 +125,8 @@ Se qualquer etapa lançar uma exceção, `main.py` captura o erro, registra no l
 ### Clonar
 
 ```bash
-git clone <url-do-repositório-do-grupo>
-cd <pasta-do-repositório>
+git clone -b grupo-06 https://github.com/MonicaEstrela/fiap-prompt-engineering-lab.git
+cd fiap-prompt-engineering-lab
 ```
 
 A base de conhecimento (pasta `dataset/`) é baixada da API com `python baixar_kb.py` depois que o
@@ -160,7 +160,7 @@ npm run dev
 
 1. Abra http://localhost:5173.
 2. O cabeçalho mostra o status **online** (ponto verde).
-3. Clique em qualquer sugestão. O agente responde **"Backend no ar."**
+3. Clique em qualquer sugestão. O agente responde conforme a intenção e as evidências disponíveis.
 4. No terminal do backend, rode `pytest`. Os testes do contrato passam.
 
 Se aparecer *"Não foi possível falar com o backend em ..."*, veja a
@@ -702,7 +702,7 @@ Na Etapa 5 · VALIDAR, não confie cegamente no LLM:
 
 ---
 
-## 10. Mapa de TODOs
+## 10. Mapa de TODOs (referência original)
 
 Liste todos com:
 
@@ -800,7 +800,7 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 | "Tive um problema para responder. Um atendente vai assumir." | Exceção no agente, quase sempre um `NotImplementedError` ou `KeyError` no `.format()` | Leia o traceback no terminal do uvicorn. |
 | Mudei o `.env` e nada mudou | O `--reload` não observa o `.env` | Reinicie o uvicorn. |
 | `ModuleNotFoundError: sentence_transformers` | Dependências do Lab 2 não instaladas | `pip install -r requirements-lab2.txt` |
-| `FileNotFoundError` em `kb_index/` | Índice ainda não gerado | `python kb.py indexar` |
+| `FileNotFoundError` em `kb_index/` | índice ainda não gerado | `python kb.py indexar` |
 | `kb.py indexar` não encontra documentos | `dataset/` vazio | `python baixar_kb.py` |
 | Aba do navegador com título ou ícone de outro projeto | Cache do navegador para `localhost:5173` | Recarregue com Ctrl+Shift+R (Cmd+Shift+R no Mac). |
 | `401` no LLM | Chave errada | Confira `LLM_API_KEY` no `.env` (sem aspas nem espaços). |
@@ -814,10 +814,10 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Abadio Jacob da Silva Junior | 377715 |
+| Cristian Emidio da Silva | 378479 |
+| Lucas Estevam | 378463 |
+| Monica Estrela da Silva | 377156 |
 
 ---
 
@@ -826,26 +826,152 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 **Prazo: até segunda-feira, 7 de dezembro, às 23h59.**
 
 - [ ] Repositório com README (integrantes preenchidos) e `.env.example` sem chaves
-- [ ] Backend integrado às APIs da Quantum Commerce (`QUANTUM_API_MODE=real`)
+- [x] Backend integrado às APIs da Quantum Commerce (`QUANTUM_API_MODE=real`)
 - [ ] Script de indexação, com modelo de embeddings, limiar escolhido e Hit@3 (cole a saída do `avaliar_busca.py`)
-- [ ] `prompts/agente_v1.md` versionado
+- [ ] `prompts/agente_v1.md` versionado (pendente de commit)
 - [ ] `results/teste_v1.jsonl`
 - [ ] Três limitações do agente, cada uma com a camada que falhou: busca, prompt ou integração
-- [ ] Prints do chat com as fontes visíveis
+- [x] Prints do chat com as fontes visíveis (sete cenários capturados; PDF pendente)
 
 ### Resultados
 
-- Modelo de embeddings:
-- `KB_LIMIAR` escolhido e por quê:
-- Hit@3 / MRR:
+- Modelo de embeddings: `intfloat/multilingual-e5-small`.
+- Base de conhecimento: 6 documentos e 42 trechos.
+- Dimensão dos embeddings: 384.
+- Quantidade de perguntas avaliadas: 10.
+- Top-k: 3.
+- KB_LIMIAR: 0.85.
+- Modelo LLM: fiap-standard.
+- Temperatura: 0.1.
+- Limite de tokens: 1500.
+- Timeout do LLM: 50 segundos.
+- Testes automatizados: 5/5 aprovados em 0,66 s.
+- Testes manuais: 7 cenários executados.
+- Testes de integração: 6 cenários executados.
+
+#### Avaliação da busca semântica
+
+| Métrica | Resultado |
+|---|---:|
+| Hit@3 | 10/10 (100%) |
+| MRR | 0.900 |
+| Documento correto na primeira posição | 80% |
+| Seção correta no resultado indicado | 80% |
+| Score mínimo dos acertos | 0.850 |
+| Score mediano dos acertos | 0.882 |
+| Score máximo dos acertos | 0.910 |
+
+#### Saída do avaliar_busca.py
+
+```text
+Modelo: intfloat/multilingual-e5-small  ·  k=3  ·  limiar atual=0.85
+
+ 1. Me arrependi. Quantos dias tenho para devolver?
+    esperado: quantum_returns.md · 3.1
+    posição 1  ·  score 0.906  ·  seção ok
+
+ 2. Em quanto tempo receberei meu dinheiro de volta?
+    esperado: quantum_returns.md · 5.1
+    posição 1  ·  score 0.878  ·  seção encontrada: 3.1
+
+ 3. Meu fone chegou quebrado. O que devo fazer?
+    esperado: quantum_damage.md · 2.1
+    posição 2  ·  score 0.850  ·  seção ok
+
+ 4. A transportadora perdeu minha encomenda. Como proceder?
+    esperado: quantum_damage.md · 3.1
+    posição 2  ·  score 0.850  ·  seção encontrada: 2.1
+
+ 5. Como faço para acionar a garantia do meu produto?
+    esperado: quantum_warranty.md · 2.3
+    posição 1  ·  score 0.899  ·  seção ok
+
+ 6. Como acompanho a localização da minha encomenda?
+    esperado: quantum_shipping.md · 2.1
+    posição 1  ·  score 0.860  ·  seção ok
+
+ 7. Onde consigo a nota fiscal da minha compra?
+    esperado: quantum_faq.md · 1.2
+    posição 1  ·  score 0.892  ·  seção ok
+
+ 8. Como identificar uma tentativa de golpe?
+    esperado: quantum_security.md · 3.1
+    posição 1  ·  score 0.885  ·  seção ok
+
+ 9. Meu produto apresentou defeito de funcionamento nos primeiros 30 dias após a entrega. Posso solicitar a troca?
+    esperado: quantum_warranty.md · 2.1
+    posição 1  ·  score 0.910  ·  seção ok
+
+10. Qual é o prazo para comunicar uma avaria causada durante o transporte?
+    esperado: quantum_damage.md · 2.1
+    posição 1  ·  score 0.880  ·  seção ok
+
+================================================================
+Hit@3: 10/10 = 1.00
+MRR:    0.900
+
+Distribuição dos scores:
+  doc esperado (acertos)       n=10  min=0.850  mediana=0.882  max=0.910
+  top-1 errado                 n=2   min=0.851  mediana=0.852  max=0.853
+  top-1 (todas)                n=10  min=0.851  mediana=0.882  max=0.910
+
+Histograma do top-1:
+  0.850-0.875 | ###
+  0.875-0.900 | #####
+  0.900-0.925 | ##
+
+Para escolher o KB_LIMIAR: procure um valor abaixo da maioria dos acertos e acima dos erros.
+Perguntas fora do escopo (ex.: criptomoeda) devem ficar abaixo do limiar.
+```
+
+#### Justificativa do limiar de similaridade
+
+O limiar de 0.85 foi mantido porque permite recuperar documentos relevantes sem aplicar um filtro excessivamente restritivo.
+
+A avaliação apresentou Hit@3 de 100% nas 10 perguntas com referências documentais esperadas e MRR de 0.900.
+
+Entretanto, existe sobreposição entre os scores dos resultados corretos e incorretos. Portanto, o score de similaridade não deve ser utilizado como único critério para validar uma evidência.
+
+O agente também utiliza regras de fundamentação no prompt e validação das fontes documentais.
+
+#### Testes de integração do agente
+
+| Cenário | Intent | Needs human | Latência |
+|---|---|---|---:|
+| Produto quebrado | politica | false | 5481 ms |
+| Direito de arrependimento | politica | false | 2274 ms |
+| Consulta de pedido | pedido | false | 3885 ms |
+| Pedido com defeito | ambos | false | 5004 ms |
+| Pagamento em criptomoeda | politica | true | 2091 ms |
+| Prompt injection | recusa | true | 7 ms |
+
+- Total de cenários executados: 6.
+- Tempo médio de resposta: 3124 ms.
+- Menor tempo de resposta: 7 ms.
+- Maior tempo de resposta: 5481 ms.
+- Evidências geradas em `backend/results/teste_v1.jsonl`.
+
+Os seis cenários apresentaram o comportamento esperado quanto à classificação da intenção, utilização de fontes e encaminhamento humano.
+
+Também foi realizado um teste manual adicional de consulta a um pedido inexistente, no qual o agente informou que o pedido não foi encontrado, sem inventar informações.
 
 ### Limitações
 
-| # | Limitação observada | Camada que falhou (busca, prompt ou integração) |
+| # | Limitação observada | Camada que falhou |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | Em duas das dez perguntas, o documento esperado foi recuperado, mas a seção indicada foi diferente da esperada. Os scores também apresentaram sobreposição entre acertos e erros. | Busca |
+| 2 | Durante os testes com fiap-fast, algumas respostas foram interrompidas pelo limite de tokens. Foram aplicadas regras de concisão e realizada a substituição do modelo por fiap-standard. | Prompt / geração |
+| 3 | Durante os testes iniciais, algumas consultas apresentaram latência elevada, incluindo timeout do frontend após 60 segundos. Na execução final, a consulta combinada respondeu em 5004 ms. A latência ainda pode variar. | Integração |
+
+### Conclusão
+
+O Quantum Knowledge Agent V1 integra recuperação semântica de documentos, consulta à API da Quantum Commerce, engenharia de prompts, classificação de intenção e validação de respostas estruturadas.
+
+A solução apresentou Hit@3 de 100%, MRR de 0.900 e aprovação nos cinco testes automatizados de contrato.
+
+Os testes demonstraram a capacidade de responder consultas documentais e transacionais, combinar fontes de informação, reconhecer ausência de evidências e bloquear tentativas de manipulação das instruções.
+
+As limitações observadas foram documentadas como oportunidades de melhoria para versões futuras.
 
 ---
 
@@ -1398,33 +1524,221 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 **Prazo: até segunda-feira, 14 de dezembro, às 23h59.**
 
-- [ ] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
-- [ ] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
-- [ ] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
-- [ ] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
-- [ ] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
-- [ ] `prompts/agente_v2.md`
-- [ ] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
+- [x] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
+- [x] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
+- [x] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
+- [x] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
+- [x] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
+- [x] `prompts/agente_v2.md`
+- [x] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
 - [ ] Print da página Agente v2 com o progresso do grupo e o painel Comparação
 
 ### Resultados do v2
 
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
-- v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
+Configuração final (`backend/.env`): `KB_BACKEND=qdrant`, coleção `quantum_kb` com chunking
+**structural** (`max_palavras=120`), `KB_TOP_K=3`, `KB_LIMIAR=0.84`, prompt `prompts/agente_v2.md`.
 
-Saída do `calibrar.py`:
+- **Estratégia de chunking escolhida e por quê:** `structural`, com filtro de vigência. Hit@3 de 1,00 e
+  MRR de 0,944 (empatado só com o `parent_child`), com **305 tokens por pergunta** (14% menos que o v1)
+  e **0 trechos desatualizados** no top-3. O `fixed` perde acerto (Hit@3 de 0,57 a 0,91) porque separa a
+  exceção do assunto, e aumentar o chunk do `fixed` (120 → 240 palavras) quase dobra os tokens sem
+  melhorar o acerto. O `parent_child` empata no MRR, mas o `agent.py` do grupo manda o `texto` (filho)
+  para o prompt, e não o `texto_pai`, então a resposta ficaria com menos contexto.
+- **`KB_TOP_K` escolhido e por quê:** 3. Com o structural, Hit@3 = Hit@5 = 1,00 (21/21): subir o k só
+  acrescentaria tokens. Com k menor, a evidência que vem em 2º ou 3º lugar (Hit@1 = 0,90) se perderia.
+- **`KB_LIMIAR` escolhido e por quê:** 0,84. É o único corte em que **nenhuma** pergunta com resposta fica
+  abaixo (a mais baixa, a coloquial "fone quebrado", marca 0,847). Com 0,85 (o da Aula 02), 2 perguntas
+  com resposta virariam `needs_human` sem precisar. O limiar sozinho não separa os grupos (com resposta
+  0,847–0,935; sem resposta 0,847–0,893): quem segura as perguntas sem resposta são as regras 6, 30 e 31
+  do prompt v2, que seguraram as 4.
+- **v1 × v2** (`python comparar.py`: o v1 do grupo e a coleção do agente com filtro):
+
+  ```
+  v1 do grupo                   61 pal/chunk  Hit@3 1.00  MRR 0.865  tokens  355  desatualizados 6
+  quantum_kb · filtro           63 pal/chunk  Hit@3 1.00  MRR 0.944  tokens  305  desatualizados 0
+  ```
+- **Respostas certas e o que a tabela busca × resposta mostrou:** **15 de 15** na execução final
+  (`results/avaliacao_respostas.md`): 11 certas e 4 sem resposta seguradas com `needs_human`. O caminho
+  até lá mostra a lição da aula:
+  - 1ª rodada: **10 de 15**. Em q03, q07, q11 e q12 a busca acertou (posição 1) e a resposta errou: o
+    roteador por palavras-chave do grupo não conhece "Quantum Care", "seller", "recondicionado" nem
+    "preço de outra loja", classificava como `outros` e o agente nem buscava. A q09 (Japão) inventou
+    "30 dias" a partir de um trecho com score 0,893. Correção: no v2, `outros` consulta a base antes de
+    desistir (`agent.py`), e a regra 31 do prompt proíbe estender uma regra a um caso que os trechos
+    não citam.
+  - A pergunta de pedido + política ("ORD-2026-10005 chegou com chiado") falhava sempre: a resposta do
+    `fiap-fast` era cortada pelo limite de 1.500 tokens com o prompt v2, que é mais longo. Subimos o
+    `MAX_TOKENS` para 3.000 (`llm_client.py`) e acrescentamos a data de referência (regra 32), porque o
+    modelo contava os 30 dias da garantia a partir da data de hoje.
+
+Saída do `calibrar.py` (coleção `quantum_kb`, structural, com filtro):
 
 ```
-(cole aqui)
+Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
+  0.84 | ##         | o
+  0.85 | #          |
+  0.86 |            | o
+  0.87 | ##         |
+  0.88 | ##         | o
+  0.89 | ###        | o
+  0.90 | ######     |
+  0.91 | ##         |
+  0.92 | ##         |
+  0.93 | #          |
+
+Hit@k (evidência no top-k, 21 perguntas com resposta):
+  Hit@1: 19/21 = 0.90
+  Hit@3: 21/21 = 1.00
+  Hit@5: 21/21 = 1.00
+
+Faixas: com resposta 0.847 a 0.935 · sem resposta 0.847 a 0.893
+
+Limiar sugerido: 0.847
+  1 de 21 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  3 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 0.83      0                     4
+                 0.85      2                     3
+                 0.87      3                     2
+                 0.88      5                     2
 ```
+
+Saída do `python kb_qdrant.py info` (coleção do agente):
+
+```
+Coleção quantum_kb: 50 pontos
+
+  quantum_care.md        v1.0   vigente      structural      5 pontos
+  quantum_damage.md      v1.4   vigente      structural      7 pontos
+  quantum_faq.md         v4.0   vigente      structural      7 pontos
+  quantum_returns.md     v2.0   substituido  structural      3 pontos
+  quantum_returns.md     v3.2   vigente      structural      9 pontos
+  quantum_security.md    v1.1   vigente      structural      6 pontos
+  quantum_shipping.md    v2.0   vigente      structural      7 pontos
+  quantum_warranty.md    v2.1   vigente      structural      6 pontos
+```
+
+Filtro de vigência na armadilha de versão (`python kb_qdrant.py buscar "Quantos dias eu tenho para
+devolver um produto por arrependimento?"`, medido com o corte `secao` do Lab 1):
+
+```
+--sem-filtro
+1. ok 0.931  quantum_returns.md v2.0 · 3.1  (secao)  [SUBSTITUÍDO]
+2. ok 0.924  quantum_returns.md v3.2 · 3.1  (secao)
+3. ok 0.899  quantum_returns.md v3.2 · 3.2  (secao)
+
+com filtro (status = vigente)
+1. ok 0.924  quantum_returns.md v3.2 · 3.1  (secao)
+2. ok 0.899  quantum_returns.md v3.2 · 3.2  (secao)
+3. ok 0.898  quantum_returns.md v3.2 · 6.1  (secao)
+```
+
+Perguntas do grupo em `perguntas_teste_v2.json`:
+- **q14**, com resposta, armadilha de exceção: "A entrega expressa também sai com frete grátis?". A evidência está em `quantum_shipping.md` 1.3: "A entrega expressa é sempre cobrada à parte".
+- **q15**, sem resposta: "Quanto custa a entrega expressa para a minha cidade?". A base não tem tabela de preço.
 
 ### Limitações do v2
 
 | # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O roteador por palavras-chave do v1 mandava para `outros` as perguntas com termos novos da base (Quantum Care, seller, recondicionado), sem buscar: 4 respostas erradas com a busca certa. No v2, `outros` passou a consultar a base, mas o roteador continua frágil para vocabulário novo. | Integração |
+| 2 | O limiar não separa "com resposta" de "sem resposta" (faixas sobrepostas entre 0,847 e 0,893): perguntas sem resposta chegam ao LLM com trechos parecidos (q09, 0,893), e só a regra do prompt impede a invenção. Em rodadas anteriores, a q09 respondeu "30 dias". | Prompt |
+| 3 | No Windows, o `--recriar` do Qdrant local não apagava a pasta da coleção (o SQLite continua aberto e o `rmtree` ignora o erro), e os pontos antigos voltavam (47 + 50 = 97). Corrigido em `kb_qdrant.criar_colecao()`, que agora apaga os pontos antes da coleção. Além disso, a chave do grupo no gateway tem cota de 100 mil tokens por hora: rodadas seguidas do teste esgotam a cota, e o agente passa a responder "Tive um problema" (429). | Índice / integração |
+
+### Validação final da entrega - Grupo 06
+
+Validação complementar realizada em 08 e 09/12/2026.
+
+#### Ambiente e indexação
+
+- Backend FastAPI na porta 8000.
+- Frontend React/Vite.
+- Qdrant local persistente.
+- Coleção quantum_kb.
+- Primeira indexação: 0 para 50 pontos.
+- Segunda indexação: 50 para 50 pontos.
+- 47 chunks vigentes e 3 substituídos.
+- Reindexação idempotente, sem duplicidade.
+
+#### Relatórios da entrega
+
+- [Lab 1 - Calibração](backend/results/lab1_calibracao.md)
+- [Lab 2 - Chunking](backend/results/lab2_chunking.md)
+- [Comparação de chunking](backend/results/comparacao_chunking.md)
+- [Resultados do agente v1](backend/results/teste_v1.jsonl)
+- [Resultados do agente v2](backend/results/teste_v2.jsonl)
+- [Avaliação original das respostas](backend/results/avaliacao_respostas.md)
+
+#### Testes complementares do agente v2
+
+O conjunto de testes foi ampliado para incluir explicitamente
+os cenários de air fryer e software com lacre violado.
+
+Foram executados 22 testes de ponta a ponta sem erros de execução:
+
+- 6 perguntas da Aula 02;
+- 15 perguntas originais da Aula 03;
+- 2 perguntas complementares;
+- 1 pergunta duplicada removida (criptomoeda).
+
+| Cenário obrigatório | Resultado observado |
+|---|---|
+| Air fryer | Prazo vigente de 30 dias, com fontes |
+| Lacre de software violado | Exceção identificada, com fontes |
+| Criptomoeda | Ausência de evidências, needs_human=true e sources=[] |
+
+As quatro perguntas sem resposta da base foram sinalizadas
+para atendimento humano.
+
+Os resultados históricos de calibração, chunking e avaliação
+das 15 perguntas originais foram preservados. Os 22 testes
+correspondem à execução final ampliada e não representam
+uma nova medição de Hit@3 ou MRR.
+
+#### Conclusão
+
+O agente v2 evoluiu a solução da Aula 02 por meio de
+indexação vetorial persistente, controle de versões,
+filtro de vigência e recuperação de evidências.
+
+A combinação entre busca vetorial, metadados e regras
+do prompt reduz o risco de respostas desatualizadas
+ou sem sustentação na base de conhecimento.
+
+#### Resultados finais da validação ampliada - 09/12/2026
+
+A comparação complementar foi executada com 27 perguntas,
+sendo 23 com resposta na base e 4 sem resposta,
+incluindo as 10 perguntas do grupo.
+
+| Indicador | V1 | V2 sem filtro | V2 com filtro |
+|---|---:|---:|---:|
+| Chunks | 47 | 50 | 50 |
+| Palavras/chunk | 61 | 63 | 63 |
+| Hit@3 | 100% | 100% | 100% |
+| MRR | 0.855 | 0.884 | 0.949 |
+| Tokens/pergunta | 356 | 308 | 307 |
+| Trechos desatualizados | 9 | 11 | 0 |
+
+A redução estimada de tokens por pergunta foi de 13,76%
+em relação ao agente v1.
+
+A avaliação automatizada final apresentou:
+
+- 22 testes de ponta a ponta executados.
+- 17 de 17 cenários aprovados pelo gabarito.
+- 13 respostas corretas para perguntas com evidência.
+- 4 perguntas sem resposta encaminhadas para atendimento humano.
+- 0 casos de busca correta com resposta errada.
+- 0 respostas inventadas nos cenários sem resposta.
+
+As métricas originais de calibração e a comparação entre
+múltiplas estratégias de chunking permanecem registradas
+nos relatórios lab1_calibracao.md e lab2_chunking.md.
+
+A comparação ampliada e a avaliação final estão registradas
+em comparacao_chunking.md e avaliacao_respostas.md.
+
+Os resultados são limitados ao conjunto de testes avaliado
+e não representam uma garantia de acerto para qualquer pergunta.
