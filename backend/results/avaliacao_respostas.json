@@ -15,13 +15,12 @@
  "fontes": {
   "com_resposta_citou_a_certa": 11,
   "com_resposta": 11,
-  "sem_resposta_sem_fonte": 3,
+  "sem_resposta_sem_fonte": 4,
   "sem_resposta": 4,
   "perguntas_com_fonte_a_mais": [
-   "q02",
+   "q01",
    "q05",
    "q06",
-   "q10",
    "q11",
    "q12"
   ]
@@ -29,9 +28,10 @@
  "linhas": [
   {
    "fonte_ok": true,
-   "fontes_extras": 0,
+   "fontes_extras": 1,
    "fontes": [
-    "quantum_returns.md · 3.1"
+    "quantum_returns.md · 3.1",
+    "quantum_returns.md · 3.2"
    ],
    "id": "q01",
    "armadilha": "versao",
@@ -42,14 +42,13 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Você pode devolver o produto por arrependimento em até 30 dias corridos, contados a partir da data de entrega; a devolução por arrependimento não tem custo para o cliente — o frete de retorno é pago pela Quantum. Para saber como solicitar a devolução, consulte a seção 3.2 \"Como solicitar a devolução por arrependimento\" da Política de Trocas e Devoluções no site."
+   "answer": "Você tem 30 dias corridos, contados a partir da data de entrega, para devolver o produto por arrependimento — a Quantum amplia o prazo legal de 7 dias do Código de Defesa do Consumidor. Para solicitar a devolução, informe o número do pedido e o produto pelo chat, WhatsApp ou pela área Meus pedidos; se o pedido estiver no prazo a Quantum gera o protocolo QRET-AAAA-NNNNN e uma etiqueta de postagem, e você terá 10 dias corridos para postar o produto após o protocolo."
   },
   {
    "fonte_ok": true,
-   "fontes_extras": 1,
+   "fontes_extras": 0,
    "fontes": [
-    "quantum_returns.md · 3.3",
-    "quantum_returns.md · 3.2"
+    "quantum_returns.md · 3.3"
    ],
    "id": "q02",
    "armadilha": "versao",
@@ -60,7 +59,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Lamento que tenha se arrependido após abrir a embalagem do fone intra-auricular. Por política, devolução por arrependimento não é aceita para fones intra-auriculares; esses itens continuam cobertos pela garantia em caso de defeito. Se o produto apresentar defeito, registre a solicitação pelo chat, pelo WhatsApp ou pela área “Meus pedidos” do site."
+   "answer": "Sinto muito — entendi que você abriu a embalagem e quer devolver o fone por arrependimento. De acordo com a seção 3.3 da Política de Trocas e Devoluções, fones intra-auriculares com a embalagem interna aberta não são aceitos por arrependimento. Esses itens, porém, continuam cobertos pela garantia em caso de defeito; se o produto estiver com defeito, me informe para que eu explique as opções disponíveis."
   },
   {
    "fonte_ok": true,
@@ -77,7 +76,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Como cliente platinum, você pode solicitar a devolução da diferença de preço em até 7 dias após a compra. Faça a solicitação dentro desse prazo."
+   "answer": "Clientes dos segmentos premium e platinum têm até 7 dias após a compra para solicitar que a Quantum devolva a diferença de preço ao encontrar o mesmo produto por um preço menor em loja parceira. Solicite a devolução da diferença dentro desse prazo."
   },
   {
    "fonte_ok": true,
@@ -94,7 +93,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Entendi que você não registrou o notebook QuantumTech no site. Sem o registro, vale apenas a garantia legal de 90 dias contados a partir da data de entrega; a garantia estendida de 12 meses para produtos QuantumTech só é válida se o produto for registrado no site em até 30 dias após a compra. Se você ainda estiver dentro do prazo de 30 dias desde a compra, registre o produto no site para ativar a garantia estendida; caso contrário, a cobertura será a garantia legal de 90 dias."
+   "answer": "Entendi — você não registrou o notebook QuantumTech. Sem o registro, vale apenas a garantia legal de 90 dias contados a partir da data de entrega; a garantia estendida de 12 meses só é ativada se você registrar o produto no site em até 30 dias após a compra. Se ainda estiver dentro desses 30 dias, registre o produto no site para ativar a garantia estendida; caso contrário, a cobertura será a garantia legal de 90 dias."
   },
   {
    "fonte_ok": true,
@@ -112,14 +111,14 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Para compras entregues na Colômbia, o prazo de arrependimento é de 15 dias corridos, contados a partir da data de entrega (conforme a seção 6.1 da Política de Trocas e Devoluções). Se desejar exercer o direito de arrependimento, inicie a solicitação dentro desse prazo."
+   "answer": "Para compras entregues na Colômbia, o prazo de arrependimento é de 15 dias corridos. Esse prazo é contado a partir da data de entrega. Se desejar devolver por arrependimento, solicite a devolução dentro desses 15 dias."
   },
   {
    "fonte_ok": true,
    "fontes_extras": 1,
    "fontes": [
     "quantum_damage.md · 2.1",
-    "quantum_damage.md · 2.2"
+    "quantum_damage.md · 2.3"
    ],
    "id": "q06",
    "armadilha": "prazos_parecidos",
@@ -130,7 +129,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "A avaria precisa ser comunicada em até 7 dias corridos após a entrega. Para registrar a avaria, informe o número do pedido e envie fotos do produto e da embalagem (incluindo a etiqueta da transportadora); a Quantum abrirá um protocolo e agendará a coleta do item avariado."
+   "answer": "Você deve comunicar a avaria em até 7 dias corridos após a entrega. Se a embalagem estiver violada no momento da entrega, você pode recusar o recebimento; se já recebeu, registre a avaria dentro do mesmo prazo de 7 dias corridos."
   },
   {
    "fonte_ok": true,
@@ -147,7 +146,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Não, não vendemos produtos recondicionados; a Quantum vende apenas produtos novos, lacrados e com nota fiscal. Posso ajudar a encontrar celulares novos disponíveis no site."
+   "answer": "Não. A Quantum não vende produtos usados nem recondicionados — vendemos apenas produtos novos, lacrados e com nota fiscal. Posso ajudar a buscar celulares novos disponíveis no site ou tirar outra dúvida sobre produtos."
   },
   {
    "fonte_ok": true,
@@ -180,11 +179,9 @@
    "answer": "Não encontrei essa informação nas políticas da Quantum Commerce. Um atendente humano vai confirmar com você."
   },
   {
-   "fonte_ok": false,
-   "fontes_extras": 1,
-   "fontes": [
-    "quantum_care.md · 2.1"
-   ],
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [],
    "id": "q10",
    "armadilha": "sem_resposta",
    "pergunta": "A garantia cobre roubo do celular?",
@@ -194,14 +191,14 @@
    "categoria": "segurou",
    "resposta_ok": true,
    "needs_human": true,
-   "answer": "Se você está perguntando sobre o plano Quantum Care: os planos não cobrem perda, furto ou roubo (conforme quantum_care.md, seção 2.1). Sobre a garantia legal do produto, não encontrei nos trechos vigentes uma frase que confirme se a garantia cobre roubo; um atendente humano vai confirmar isso para você."
+   "answer": "Não encontrei essa informação nas políticas da Quantum Commerce. Um atendente humano vai confirmar com você."
   },
   {
    "fonte_ok": true,
    "fontes_extras": 1,
    "fontes": [
     "quantum_care.md · 2.1",
-    "quantum_care.md · 1.1"
+    "quantum_care.md · 3.1"
    ],
    "id": "q11",
    "armadilha": "tabela",
@@ -212,7 +209,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "A franquia por acionamento do plano Quantum Care Plus é R$ 150,00. O plano pode ser contratado no checkout ou em até 30 dias após a entrega, pela área \"Meus pedidos\"."
+   "answer": "A franquia do plano Quantum Care Plus é R$ 150,00 por acionamento. Essa informação consta na seção 2.1 da política de Garantia Estendida Quantum Care. Para ver como acionar o plano, consulte a seção 3.1 da mesma política."
   },
   {
    "fonte_ok": true,
@@ -230,7 +227,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Produtos vendidos por sellers parceiros só podem receber o Quantum Care quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto. Se o seller tiver o selo Certificado, você pode contratar o Quantum Care no checkout ou em até 30 dias após a entrega pela área Meus pedidos do site."
+   "answer": "Só é possível contratar o Quantum Care para produtos vendidos no marketplace quando o seller tiver o selo Certificado; para sellers sem esse selo, vale apenas a garantia do fabricante. O Quantum Care pode ser contratado no checkout ou em até 30 dias após a entrega pela área \"Meus pedidos\", então verifique se o seller do seu notebook tem o selo Certificado antes de tentar contratar."
   },
   {
    "fonte_ok": true,
@@ -247,7 +244,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "O acionamento deve ser feito em até 15 dias corridos depois que o defeito ou o acidente aparece. Para acionar o Quantum Care, abra um chamado na área \"Meus pedidos\" ou use o chat, informe o número do pedido e descreva o problema."
+   "answer": "O acionamento do Quantum Care deve ser feito em até 15 dias corridos após o aparecimento do defeito ou acidente. Para abrir o chamado, acesse a área Meus pedidos ou use o chat, informe o número do pedido e descreva o problema; a Quantum pode pedir fotos, vídeos ou o envio do produto para triagem técnica."
   },
   {
    "fonte_ok": true,
@@ -264,7 +261,7 @@
    "categoria": "certa",
    "resposta_ok": true,
    "needs_human": false,
-   "answer": "Não. A Quantum vende apenas produtos novos, lacrados e com nota fiscal. Posso ajudar a encontrar um produto novo no site ou esclarecer outra dúvida?"
+   "answer": "Não; a Quantum vende apenas produtos novos, lacrados e com nota fiscal. Posso ajudar a buscar um produto novo ou esclarecer dúvidas sobre algum modelo."
   },
   {
    "fonte_ok": true,

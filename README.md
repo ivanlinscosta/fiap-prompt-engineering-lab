@@ -1514,7 +1514,7 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 - [x] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
 - [x] `prompts/agente_v2.md`
 - [x] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
-- [ ] Print da página Agente v2 com o progresso do grupo e o painel Comparação
+- [x] Print da página Agente v2 com o progresso do grupo e o painel Comparação (veja [Prints da página Agente v2](#prints-da-página-agente-v2))
 
 ### Resultados do v2
 
@@ -1530,7 +1530,7 @@ structural · filtro           63 pal/chunk  Hit@3 1.00  MRR 1.000  tokens  306 
 
 - Respostas certas e o que a tabela busca × resposta mostrou: **15 de 15** (11 certas e 4 em que o agente segurou e chamou um atendente). Nenhuma pergunta teve busca certa e resposta errada. Na primeira rodada foram **14 de 15**: a **q09 (prazo de arrependimento no Japão)** foi inventada. A base não tem o Japão, mas o primeiro trecho (3.1, o prazo geral de 30 dias) trouxe score 0,69, passou do limiar, e o modelo respondeu "30 dias" mesmo assim, o fato proibido da pergunta. Similaridade alta não é evidência. A correção foi no **prompt**: a regra 18 (cobertura da evidência: se o país, plano ou produto perguntado não aparece no trecho, não extrapole uma regra geral e escale para humano), mais a seção "Vigência da base" e um exemplo com um país fora da lista. Com ela, a q09 passou a escalar e o resultado foi para 15 de 15.
 
-- Fontes citadas (o `avaliar_respostas.py` agora também confere `sources`, sem mudar a contagem de respostas certas): com a regra de citação mais concreta no prompt (só cita o trecho cuja frase sustenta a resposta; ao escalar, `sources` vazio) e dois exemplos novos, o agente passou de **10/11 para 11/11** em citar a seção esperada (a q11, da franquia do Quantum Care Plus, citava a seção errada). Perguntas com fonte a mais caíram de 7 para 6 (q02, q05, q06, q10, q11 e q12); na maioria delas o segundo trecho foi realmente usado na resposta. A q10 (roubo do celular) continua citando `quantum_care.md` 2.1 ao escalar (3/4 sem resposta com `sources` vazio): o `fiap-fast` ainda não segue essa regra de forma consistente.
+- Fontes citadas (o `avaliar_respostas.py` agora também confere `sources`, sem mudar a contagem de respostas certas): com a regra de citação mais concreta no prompt (só cita o trecho cuja frase sustenta a resposta; ao escalar, `sources` vazio) e dois exemplos novos, o agente citou a seção esperada em **11/11** (antes 10/11: a q11, da franquia do Quantum Care Plus, citava a seção errada). Nas perguntas sem resposta, `sources` ficou vazio em 4/4 na última rodada (3/4 na anterior: a q10, roubo do celular, ainda citava o `quantum_care.md` 2.1 ao escalar). As perguntas com fonte a mais caíram de 7 para 5 (q01, q05, q06, q11 e q12), e na maioria o segundo trecho foi realmente usado na resposta. O resultado varia um pouco de uma rodada para outra: o `fiap-fast` não segue a regra de citação de forma consistente.
 
 Saída do `kb_qdrant.py info`:
 
@@ -1670,3 +1670,47 @@ O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: nee
 | 1 | Na primeira rodada o agente inventou a q09 ("prazo de arrependimento no Japão"): o trecho geral da 3.1 (30 dias) passou do limiar (0,69) e o modelo generalizou para um país que a base não lista. A regra 18 do prompt (cobertura da evidência) corrigiu o caso (15 de 15), mas a defesa é só do prompt: o trecho continua passando do limiar, e o `fiap-fast` ainda é irregular. Na q10 (roubo do celular) ele escalou, mas citou o `quantum_care.md` 2.1 e comentou que "os planos não cobrem roubo", um trecho de outro assunto. | prompt |
 | 2 | O limiar sozinho não separa "com resposta" de "sem resposta": as perguntas com resposta ficam entre 0,566 e 0,804 e as sem resposta entre 0,364 e 0,677 (q09 com 0,677 e q10 com 0,586 passam do limiar de 0,55). Subir o limiar para 0,57 cortaria uma pergunta que tem resposta. Quem segura os casos que passam é a regra do prompt (`needs_human`): na primeira rodada ela falhou na q09, e depois da regra 18 segurou as duas. | índice (embeddings: scores altos sem evidência) |
 | 3 | A busca vive de duas chamadas ao gateway (embedding da pergunta e geração) e o gateway limita as chamadas por minuto: `comparar.py` e `calibrar.py` chegaram a receber `429` e precisaram de retry com espera. Cada resposta leva de 4 a 25 s, e rodadas seguidas de teste esgotam o limite: o `llm_client.py` agora tenta de novo com espera (antes, o `429` virava "Tive um problema para responder" e derrubava a nota do teste sem relação com o prompt). Além disso, o Qdrant local trava a pasta `qdrant_data/` para um processo só, então o uvicorn e os scripts não rodam ao mesmo tempo. Também há uma incompatibilidade: o lab assume vetores de 384 dimensões (modelo local), mas o `fiap-embedding` devolve 1536, e o `kb_qdrant.py` precisou de um adaptador para o gateway (`EMBEDDING_DIM`). | integração |
+
+### Prints da página Agente v2
+
+Todos com o painel **Agente v2 completo** (as 7 etapas verdes: indexação, busca com filtro, prompt e agente v2, calibração, chunking estrutural, comparação e busca × resposta), `KB_BACKEND=qdrant`, top-k 3 e limiar 0,55.
+
+**Progresso do grupo e Raio-X do v1.** O v1 achou o trecho certo em 21 de 21 perguntas, mas trouxe um trecho substituído no top-3 em 9 e deixou 2 de 4 perguntas sem resposta acima do limiar.
+
+![Página Agente v2: progresso com as 7 etapas verdes e o Raio-X do v1](docs/prints/08-agente-v2-progresso-raio-x.png)
+
+**Painel Comparação.** A curva "chunk maior não é sempre melhor": o `fixed` melhora de 30 para 240 palavras enquanto os tokens quase triplicam, e o `structural` chega mais alto (Hit@3 e MRR) com poucos tokens.
+
+![Painel Comparação: Hit@3, MRR e tokens por pergunta, com o fixed, o structural e o v1](docs/prints/12-agente-v2-comparacao.png)
+
+**Embeddings.** "30 dias" × "7 dias" gera vetores quase iguais (cosseno 0,857, vetor de 1536 números do `fiap-embedding`).
+
+![Painel Embeddings: cosseno entre 30 dias e 7 dias](docs/prints/09-agente-v2-embeddings.png)
+
+**Indexar.** O `kb_qdrant.criar_colecao()` e o `indexar()` do grupo rodando dentro do servidor, com a varredura do Lab 2.
+
+![Painel Indexar no Qdrant, com os atalhos de estratégia e a varredura](docs/prints/10-agente-v2-indexar.png)
+
+**Chunking.** O mesmo termo ("platinum") nos cortes `fixed` e `structural`: o `fixed` corta a frase e deixa o chunk sem título, e o `structural` mantém o caminho e a frase inteira.
+
+![Painel Chunking: fixed sem título × structural com título, para o termo platinum](docs/prints/11-agente-v2-chunking.png)
+
+**Banco vetorial.** A coleção do agente, `quantum_kb`, com 50 pontos do corte `structural` (vetores de 1536 dimensões, distância cosseno, índices em `status`, `doc` e `categoria`, 3 pontos substituídos), ao lado das coleções da varredura do Lab 2.
+
+![Painel Banco vetorial: quantum_kb com 50 pontos structural e as coleções da varredura](docs/prints/13-agente-v2-banco-vetorial.png)
+
+**Mapa.** Os chunks em 2D: os trechos substituídos (com anel) caem ao lado da versão vigente da mesma seção, e a pergunta (losango) liga ao top-3 da busca.
+
+![Painel Mapa: chunks da quantum_returns.md, com os substituídos em anel e a pergunta projetada](docs/prints/14-agente-v2-mapa.png)
+
+**Busca ao vivo, sem filtro.** Para "Quantos dias eu tenho para devolver um produto por arrependimento?", a versão antiga (v2.0, 7 dias, 0,765) aparece em 1º lugar nas duas coleções; ligando o filtro `status = vigente`, ela some e a v3.2 (30 dias) passa a ser a primeira.
+
+![Painel Busca: quantum_kb e quantum_kb_fixed sem filtro, com a versão 2.0 substituída em 1º](docs/prints/15-agente-v2-busca.png)
+
+**Calibração.** Limiar 0,55 (sugerido 0,549): 0 de 21 perguntas com resposta ficam abaixo, 2 de 4 sem resposta ficam acima, e Hit@1, Hit@3 e Hit@5 são 21.
+
+![Painel Calibração: limiar 0,55, 0 de 21 com resposta abaixo e 2 de 4 sem resposta acima](docs/prints/16-agente-v2-calibracao.png)
+
+**Qualidade dos dados.** Os 50 chunks do `structural`: nenhum sem título, nenhum curto demais (menos de 20 palavras) e nenhum quase duplicado.
+
+![Painel Qualidade: 50 chunks, 0 sem título, 0 curtos e 0 quase duplicados](docs/prints/17-agente-v2-qualidade.png)

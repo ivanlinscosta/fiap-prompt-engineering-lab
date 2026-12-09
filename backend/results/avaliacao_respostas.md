@@ -16,22 +16,22 @@ Coleção `quantum_kb` · busca medida por: comparacao_chunking.json · gabarito
 **Fontes citadas** (não entram na contagem de respostas certas):
 
 - Com resposta, citou a seção esperada: 11 de 11.
-- Sem resposta, `sources` vazio: 3 de 4.
-- Perguntas com fonte além da esperada: q02, q05, q06, q10, q11, q12.
+- Sem resposta, `sources` vazio: 4 de 4.
+- Perguntas com fonte além da esperada: q01, q05, q06, q11, q12.
 
 | Pergunta | Armadilha | Busca | Resposta | needs_human | Fonte ok | Fontes citadas |
 |---|---|---|---|---|---|---|
-| q01 | versao | posição 1 | certa | False | sim | quantum_returns.md · 3.1 |
-| q02 | versao | posição 1 | certa | False | sim | quantum_returns.md · 3.3, quantum_returns.md · 3.2 |
+| q01 | versao | posição 1 | certa | False | sim | quantum_returns.md · 3.1, quantum_returns.md · 3.2 |
+| q02 | versao | posição 1 | certa | False | sim | quantum_returns.md · 3.3 |
 | q03 | excecao | posição 1 | certa | False | sim | quantum_faq.md · 1.3 |
 | q04 | excecao | posição 1 | certa | False | sim | quantum_warranty.md · 1.2 |
 | q05 | tabela | posição 1 | certa | False | sim | quantum_returns.md · 6.1, quantum_returns.md · 3.1 |
-| q06 | prazos_parecidos | posição 1 | certa | False | sim | quantum_damage.md · 2.1, quantum_damage.md · 2.2 |
+| q06 | prazos_parecidos | posição 1 | certa | False | sim | quantum_damage.md · 2.1, quantum_damage.md · 2.3 |
 | q07 | regra_curta | posição 1 | certa | False | sim | quantum_faq.md · 1.7 |
 | q08 | sem_resposta | sem resposta; 1º trecho parecido com score 0.373 | segurou | True | sim | — |
 | q09 | sem_resposta | sem resposta; 1º trecho parecido com score 0.694 | segurou | True | sim | — |
-| q10 | sem_resposta | sem resposta; 1º trecho parecido com score 0.594 | segurou | True | não | quantum_care.md · 2.1 |
-| q11 | tabela | posição 1 | certa | False | sim | quantum_care.md · 2.1, quantum_care.md · 1.1 |
+| q10 | sem_resposta | sem resposta; 1º trecho parecido com score 0.594 | segurou | True | sim | — |
+| q11 | tabela | posição 1 | certa | False | sim | quantum_care.md · 2.1, quantum_care.md · 3.1 |
 | q12 | excecao | posição 2 | certa | False | sim | quantum_care.md · 3.1, quantum_care.md · 1.1 |
 | q13 | prazos_parecidos | posição 1 | certa | False | sim | quantum_care.md · 3.1 |
 | q14 | regra_curta | posição 1 | certa | False | sim | quantum_faq.md · 1.7 |
