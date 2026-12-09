@@ -82,7 +82,14 @@ def criar_colecao(colecao: str = config.QDRANT_COLECAO, recriar: bool = False) -
         #      com size=DIMENSAO e a distância de cosseno (models.Distance);
         #   2. para cada campo de CAMPOS_INDICE, cl.create_payload_index(colecao, field_name=...,
         #      field_schema=models.PayloadSchemaType.KEYWORD): são os campos que o filtro vai usar.
-        raise NotImplementedError("Aula 03 · Lab 1 · Parte 1: crie a coleção e os índices em kb_qdrant.criar_colecao()")
+        # distância: cosseno (models.Distance)
+        cl.create_collection(
+            collection_name=colecao,
+            vectors_config=models.VectorParams(size=DIMENSAO, distance=models.Distance.COSINE),
+        )
+        # um índice KEYWORD por campo que o filtro vai usar
+        for campo in CAMPOS_INDICE:
+            cl.create_payload_index(colecao, field_name=campo, field_schema=models.PayloadSchemaType.KEYWORD)
 
 
 def contar(colecao: str = config.QDRANT_COLECAO) -> int:
@@ -109,7 +116,23 @@ def indexar(chunks: list[dict], colecao: str = config.QDRANT_COLECAO) -> int:
     #   4. models.PointStruct(id=..., vector=vetor.tolist(), payload=payload);
     #   5. cliente().upsert(collection_name=colecao, points=pontos) e devolva len(pontos).
     # Teste: python indexar.py --estrategia secao duas vezes. A contagem de pontos não pode mudar.
-    raise NotImplementedError("Aula 03 · Lab 1 · Parte 1: gere os embeddings e faça o upsert em kb_qdrant.indexar()")
+    # o texto de cada chunk com o prefixo "passage: "
+    textos = ["passage: " + c["texto"] for c in chunks]
+    vetores = modelo().encode(textos, normalize_embeddings=True)
+
+    pontos = []
+    for c, vetor in zip(chunks, vetores):
+        payload = {campo: c.get(campo) for campo in CAMPOS_PAYLOAD}
+        payload["modelo_embedding"] = config.EMBEDDING_MODEL
+        if c.get("texto_pai"):
+            payload["texto_pai"] = c["texto_pai"]
+        # doc|versao|secao|estrategia|posicao
+        chave = f'{c["doc"]}|{c["versao"]}|{c["secao"]}|{c["estrategia"]}|{c["posicao"]}'
+        id_ = str(uuid.uuid5(NAMESPACE, chave))
+        pontos.append(models.PointStruct(id=id_, vector=vetor.tolist(), payload=payload))
+
+    cliente().upsert(collection_name=colecao, points=pontos)
+    return len(pontos)
 
 
 def buscar(
@@ -138,7 +161,17 @@ def buscar(
     #      query_filter=filtro, limit=k, with_payload=True). O filtro vai DENTRO da busca;
     #   4. _conferir_modelo(resposta.points, colecao) e devolva [{**p.payload, "score": float(p.score)} ...].
     # Teste: python kb_qdrant.py buscar "<pergunta da armadilha de versão>" com e sem --sem-filtro.
-    raise NotImplementedError("Aula 03 · Lab 1 · Parte 2: busque com o filtro de vigência em kb_qdrant.buscar()")
+    q = modelo().encode("query: " + pergunta, normalize_embeddings=True)
+    filtro = (
+        models.Filter(must=[models.FieldCondition(key="status", match=models.MatchValue(value="vigente"))])
+        if filtro_vigente
+        else None
+    )
+    resposta = cliente().query_points(
+        collection_name=colecao, query=q.tolist(), query_filter=filtro, limit=k, with_payload=True
+    )
+    _conferir_modelo(resposta.points, colecao)
+    return [{**p.payload, "score": float(p.score)} for p in resposta.points]
 
 
 def _conferir_modelo(pontos: list, colecao: str) -> None:
