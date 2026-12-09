@@ -29,6 +29,8 @@ QUANTUM_API_MODE = _ler("QUANTUM_API_MODE", "mock").lower()  # mock | real
 
 # LLM
 LLM_PROVIDER = _ler("LLM_PROVIDER", "mock").lower()  # mock | openai | anthropic | gemini
+LLM_BASE_URL = _ler("LLM_BASE_URL")  # gateway compatível com a OpenAI; vazio usa a própria OpenAI
+LLM_REASONING_EFFORT = _ler("LLM_REASONING_EFFORT")  # minimal | low | medium | high; vazio usa o padrão do modelo
 LLM_API_KEY = _ler("LLM_API_KEY")
 LLM_MODEL = _ler("LLM_MODEL")  # ex.: o mesmo modelo usado na Aula 01
 
