@@ -10,6 +10,7 @@ Provedores (LLM_PROVIDER no .env):
 
 import json
 import re
+import time
 
 import httpx
 
@@ -46,16 +47,21 @@ _CERCA = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
 def _gerar_openai(prompt: str) -> str:
     """Chama qualquer API compatível com OpenAI (inclui o gateway da FIAP) via /chat/completions."""
     base = config.LLM_BASE_URL or "https://api.openai.com/v1"
-    resp = httpx.post(
-        f"{base}/chat/completions",
-        headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-        json={
-            "model": config.LLM_MODEL,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.1,
-        },
-        timeout=TIMEOUT_LLM_S,
-    )
+    for tentativa in range(6):  # o gateway limita as chamadas por minuto (429): espera e tenta de novo
+        resp = httpx.post(
+            f"{base}/chat/completions",
+            headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
+            json={
+                "model": config.LLM_MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.1,
+            },
+            timeout=TIMEOUT_LLM_S,
+        )
+        if resp.status_code != 429:
+            break
+        espera = resp.headers.get("retry-after", "")
+        time.sleep(min(float(espera) if espera.isdigit() else 10 * (tentativa + 1), 60))
     resp.raise_for_status()
     texto = resp.json()["choices"][0]["message"]["content"] or ""
     cercado = _CERCA.match(texto)

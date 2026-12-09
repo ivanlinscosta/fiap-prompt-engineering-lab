@@ -55,7 +55,7 @@ def main() -> int:
     session_id = f"teste-{uuid.uuid4()}"
     args.saida.parent.mkdir(parents=True, exist_ok=True)
 
-    with httpx.Client(timeout=60.0) as cliente, open(args.saida, "w", encoding="utf-8") as saida:
+    with httpx.Client(timeout=300.0) as cliente, open(args.saida, "w", encoding="utf-8") as saida:
         for i, item in enumerate(perguntas, start=1):
             pergunta = item["pergunta"]
             inicio = time.perf_counter()

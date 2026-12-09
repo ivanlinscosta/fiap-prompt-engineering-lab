@@ -65,7 +65,17 @@ def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA) -
             citou = any(f["doc"] == p["doc_esperado"] and f["secao"] == p["secao_esperada"] for f in r.get("sources", []))
             busca_ok = citou
             origem = "citou a fonte certa" if citou else "não citou a fonte certa"
+        fontes = [(f["doc"], f["secao"]) for f in r.get("sources", [])]
+        if p["tem_resposta"]:
+            esperada = (p["doc_esperado"], p["secao_esperada"])
+            fonte_ok = esperada in fontes
+            extras = len([f for f in fontes if f != esperada])
+        else:
+            # Sem resposta na base: o certo é escalar sem citar nada (sources vazio).
+            fonte_ok = not fontes
+            extras = len(fontes)
         linhas.append({
+            "fonte_ok": fonte_ok, "fontes_extras": extras, "fontes": [f"{d} · {sec}" for d, sec in fontes],
             "id": p["id"], "armadilha": p["armadilha"], "pergunta": p["pergunta"], "tem_resposta": p["tem_resposta"],
             "busca_ok": busca_ok, "busca": origem, "categoria": categoria,
             "resposta_ok": categoria in CERTAS, "needs_human": r.get("needs_human"), "answer": r.get("answer"),
@@ -82,6 +92,13 @@ def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA) -
         "respostas_certas": sum(x["resposta_ok"] for x in linhas),
         "categorias": {c: contagem.get(c, 0) for c in metricas.CATEGORIAS},
         "busca_certa_resposta_errada": divergentes,
+        "fontes": {
+            "com_resposta_citou_a_certa": sum(x["fonte_ok"] for x in linhas if x["tem_resposta"]),
+            "com_resposta": sum(x["tem_resposta"] for x in linhas),
+            "sem_resposta_sem_fonte": sum(x["fonte_ok"] for x in linhas if not x["tem_resposta"]),
+            "sem_resposta": sum(not x["tem_resposta"] for x in linhas),
+            "perguntas_com_fonte_a_mais": [x["id"] for x in linhas if x["fontes_extras"]],
+        },
         "linhas": linhas,
     }
     saida.parent.mkdir(parents=True, exist_ok=True)
@@ -103,9 +120,19 @@ def markdown(d: dict) -> str:
         "|---|---:|---|",
     ]
     md += [f"| {c} | {n} | {metricas.CATEGORIAS[c]} |" for c, n in d["categorias"].items()]
-    md += ["", "| Pergunta | Armadilha | Busca | Resposta | needs_human |", "|---|---|---|---|---|"]
+    f = d["fontes"]
+    md += [
+        "",
+        "**Fontes citadas** (não entram na contagem de respostas certas):",
+        "",
+        f"- Com resposta, citou a seção esperada: {f['com_resposta_citou_a_certa']} de {f['com_resposta']}.",
+        f"- Sem resposta, `sources` vazio: {f['sem_resposta_sem_fonte']} de {f['sem_resposta']}.",
+        f"- Perguntas com fonte além da esperada: {', '.join(f['perguntas_com_fonte_a_mais']) or 'nenhuma'}.",
+    ]
+    md += ["", "| Pergunta | Armadilha | Busca | Resposta | needs_human | Fonte ok | Fontes citadas |", "|---|---|---|---|---|---|---|"]
     for x in d["linhas"]:
-        md.append(f"| {x['id']} | {x['armadilha']} | {x['busca']} | {x['categoria']} | {x['needs_human']} |")
+        md.append(f"| {x['id']} | {x['armadilha']} | {x['busca']} | {x['categoria']} | {x['needs_human']} | "
+                  f"{'sim' if x['fonte_ok'] else 'não'} | {', '.join(x['fontes']) or '—'} |")
     md.append("")
     return "\n".join(md)
 
@@ -126,6 +153,10 @@ def main() -> int:
         if n:
             print(f"  {c:<20} {n}  {metricas.CATEGORIAS[c]}")
     print(f"\nBusca certa e resposta errada: {', '.join(d['busca_certa_resposta_errada']) or 'nenhuma'}")
+    f = d["fontes"]
+    print(f"Fontes: citou a seção esperada em {f['com_resposta_citou_a_certa']}/{f['com_resposta']}; "
+          f"sem resposta e sem fonte em {f['sem_resposta_sem_fonte']}/{f['sem_resposta']}; "
+          f"com fonte a mais: {', '.join(f['perguntas_com_fonte_a_mais']) or 'nenhuma'}")
     inventadas = [x for x in d["linhas"] if x["categoria"] == "inventou"]
     if d["busca_certa_resposta_errada"]:
         print("Achar o trecho certo não garantiu a resposta certa: leia essas respostas e decida a camada que falhou.")
