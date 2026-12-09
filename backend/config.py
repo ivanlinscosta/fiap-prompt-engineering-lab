@@ -31,6 +31,8 @@ QUANTUM_API_MODE = _ler("QUANTUM_API_MODE", "mock").lower()  # mock | real
 LLM_PROVIDER = _ler("LLM_PROVIDER", "mock").lower()  # mock | openai | anthropic | gemini
 LLM_API_KEY = _ler("LLM_API_KEY")
 LLM_MODEL = _ler("LLM_MODEL")  # ex.: o mesmo modelo usado na Aula 01
+# Base URL de um gateway compatível com OpenAI (ex.: FIAP AI Gateway). Vazio = api.openai.com
+LLM_BASE_URL = _ler("LLM_BASE_URL") or None
 
 # Base de conhecimento (Lab 2)
 EMBEDDING_MODEL = _ler("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
@@ -38,8 +40,19 @@ KB_LIMIAR = float(_ler("KB_LIMIAR", "0.80"))
 DATASET_DIR = (BASE_DIR / _ler("DATASET_DIR", "../dataset")).resolve()
 KB_INDEX_DIR = BASE_DIR / "kb_index"
 
+# Agente v2 (Aula 03): memoria = busca do v1 em kb_index/; qdrant = kb_qdrant.py
+KB_BACKEND = _ler("KB_BACKEND", "memoria").lower()
+KB_TOP_K = int(_ler("KB_TOP_K", "3"))
+QDRANT_PATH = (BASE_DIR / _ler("QDRANT_PATH", "qdrant_data")).resolve()  # modo local embutido
+QDRANT_URL = _ler("QDRANT_URL")  # opcional: servidor Qdrant (ex.: http://localhost:6333)
+QDRANT_COLECAO = _ler("QDRANT_COLECAO", "quantum_kb")
+DATASET_LAB3_DIR = (BASE_DIR / _ler("DATASET_LAB3_DIR", "../dataset_lab3")).resolve()
+
 if QUANTUM_API_MODE not in {"mock", "real"}:
     raise ValueError(f"QUANTUM_API_MODE inválido: {QUANTUM_API_MODE!r}. Use 'mock' ou 'real'.")
+
+if KB_BACKEND not in {"memoria", "qdrant"}:
+    raise ValueError(f"KB_BACKEND inválido: {KB_BACKEND!r}. Use 'memoria' ou 'qdrant'.")
 
 if LLM_PROVIDER not in {"mock", "openai", "anthropic", "gemini"}:
     raise ValueError(

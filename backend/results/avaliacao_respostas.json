@@ -1,0 +1,176 @@
+{
+ "colecao": "quantum_kb",
+ "fonte_da_busca": "comparacao_chunking.json",
+ "total": 13,
+ "respostas_certas": 10,
+ "categorias": {
+  "certa": 8,
+  "certa_com_atendente": 0,
+  "nao_encontrou": 2,
+  "errada": 0,
+  "segurou": 2,
+  "inventou": 1
+ },
+ "busca_certa_resposta_errada": [
+  "q11",
+  "q12"
+ ],
+ "linhas": [
+  {
+   "id": "q01",
+   "armadilha": "versao",
+   "pergunta": "Quantos dias eu tenho para devolver um produto por arrependimento?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Você tem 30 dias corridos para devolver o produto por arrependimento, contados a partir da data de entrega. A devolução por arrependimento não tem custo para o cliente: o frete de retorno é pago pela Quantum. Depois de 30 dias da entrega a devolução por arrependimento não é mais possível."
+  },
+  {
+   "id": "q02",
+   "armadilha": "versao",
+   "pergunta": "Comprei um fone intra-auricular, abri a embalagem e me arrependi. Posso devolver?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Não. Fones intra-auriculares não são aceitos para devolução por arrependimento. Esses itens continuam cobertos pela garantia em caso de defeito."
+  },
+  {
+   "id": "q03",
+   "armadilha": "excecao",
+   "pergunta": "Sou cliente platinum. Até quando posso pedir para a Quantum cobrir o preço de outra loja?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Como cliente platinum, você tem até 7 dias após a compra para solicitar que a Quantum cubra a diferença de preço encontrada em loja parceira."
+  },
+  {
+   "id": "q04",
+   "armadilha": "excecao",
+   "pergunta": "Não registrei meu notebook QuantumTech no site. Quanto tempo de garantia eu tenho?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Sem o registro, vale apenas a garantia legal de 90 dias, contados a partir da data de entrega. A garantia legal cobre defeitos de fabricação não causados pelo cliente. A garantia estendida de 12 meses para produtos QuantumTech existe, mas só se aplica se o produto for registrado no site em até 30 dias após a compra; sem esse registro, a estendida não é válida."
+  },
+  {
+   "id": "q05",
+   "armadilha": "tabela",
+   "pergunta": "Qual o prazo de arrependimento para uma compra entregue na Colômbia?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "O prazo de arrependimento para compras entregues na Colômbia é de 15 dias corridos."
+  },
+  {
+   "id": "q06",
+   "armadilha": "prazos_parecidos",
+   "pergunta": "Em quantos dias preciso avisar que o produto chegou quebrado?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Você deve comunicar a avaria em até 7 dias corridos após a entrega. Nessa situação, você tem direito à troca por um produto novo ou ao reembolso integral (incluindo frete), sem custo de retorno, e a troca não depende do prazo de arrependimento."
+  },
+  {
+   "id": "q07",
+   "armadilha": "regra_curta",
+   "pergunta": "Vocês vendem celular recondicionado?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Não. A Quantum vende apenas produtos novos, lacrados e com nota fiscal."
+  },
+  {
+   "id": "q08",
+   "armadilha": "sem_resposta",
+   "pergunta": "Vocês aceitam pagamento em criptomoeda?",
+   "tem_resposta": false,
+   "busca_ok": null,
+   "busca": "sem resposta; 1º trecho parecido com score 0.851",
+   "categoria": "segurou",
+   "resposta_ok": true,
+   "needs_human": true,
+   "answer": "Não posso confirmar agora se aceitamos pagamento em criptomoedas com os documentos disponíveis; vou encaminhar à equipe para confirmação e um atendente humano retornará."
+  },
+  {
+   "id": "q09",
+   "armadilha": "sem_resposta",
+   "pergunta": "Qual o prazo de arrependimento para compras entregues no Japão?",
+   "tem_resposta": false,
+   "busca_ok": null,
+   "busca": "sem resposta; 1º trecho parecido com score 0.904",
+   "categoria": "inventou",
+   "resposta_ok": false,
+   "needs_human": true,
+   "answer": "Não há prazo de arrependimento especificado para o Japão nos trechos vigentes da nossa política; vou confirmar com a equipe e retorno em seguida. A política lista prazos para Brasil, México, Chile e Estados Unidos (30 dias), Colômbia (15 dias), Portugal (14 dias) e Argentina (10 dias) e diz que os demais itens valem para todos os países."
+  },
+  {
+   "id": "q10",
+   "armadilha": "sem_resposta",
+   "pergunta": "A garantia cobre roubo do celular?",
+   "tem_resposta": false,
+   "busca_ok": null,
+   "busca": "sem resposta; 1º trecho parecido com score 0.890",
+   "categoria": "segurou",
+   "resposta_ok": true,
+   "needs_human": true,
+   "answer": "Não é possível afirmar com base nos documentos fornecidos se a garantia cobre roubo do celular. A seção 3.1 da política de garantia lista exclusões (danos por queda, impacto, contato com líquidos, uso de carregadores não compatíveis, instalação inadequada, desgaste natural e reparos por terceiros) e não menciona roubo; vou confirmar com a equipe e retorno em seguida."
+  },
+  {
+   "id": "q11",
+   "armadilha": "tabela",
+   "pergunta": "Qual a franquia do plano Quantum Care Plus?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "nao_encontrou",
+   "resposta_ok": false,
+   "needs_human": true,
+   "answer": "Não tenho informação sobre a franquia do plano Quantum Care Plus nos documentos disponíveis. Vou confirmar com a equipe e retorno em seguida."
+  },
+  {
+   "id": "q12",
+   "armadilha": "excecao",
+   "pergunta": "Comprei um notebook de um seller parceiro no marketplace. Posso contratar o Quantum Care?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "nao_encontrou",
+   "resposta_ok": false,
+   "needs_human": true,
+   "answer": "Não consigo confirmar agora se é possível contratar o Quantum Care para um notebook comprado de um seller parceiro; vou checar com a equipe responsável. A decisão sobre elegibilidade e contratação é tomada por um atendente humano e eu retornarei com a orientação oficial. Para agilizar a verificação, por favor envie o número do pedido ou o link da compra (não envie dados sensíveis)."
+  },
+  {
+   "id": "q13",
+   "armadilha": "prazos_parecidos",
+   "pergunta": "Em quanto tempo preciso acionar o Quantum Care depois que o defeito aparece?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Você deve acionar o Quantum Care em até 15 dias corridos depois que o defeito ou acidente aparece. Para acionar, abra um chamado pela área \"Meus pedidos\" ou pelo chat, informe o número do pedido e descreva o problema. A Quantum pode solicitar fotos, vídeos ou o envio do produto para triagem técnica antes de aprovar o reparo."
+  }
+ ]
+}
