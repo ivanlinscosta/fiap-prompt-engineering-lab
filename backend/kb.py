@@ -23,8 +23,11 @@ Importe numpy e sentence_transformers DENTRO das funções, para o backend subir
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
+
+import httpx
 
 import config
 
@@ -33,46 +36,116 @@ META_PATH = config.KB_INDEX_DIR / "meta.json"
 
 
 def trechos(pasta: Path | str = config.DATASET_DIR) -> list[dict]:
-    """Lê os arquivos quantum_*.md da pasta e divide cada um por seção "## ".
+    """Lê os arquivos quantum_*.md e divide cada documento por seções "## "."""
+    # Alterado GRUPO 3 — Antes: o método levantava NotImplementedError.
+    # Foi alterado: passou a ler cada quantum_*.md e dividir o conteúdo por títulos ##.
+    # Como ficou: devolve doc, secao, versao, vigencia e texto dos 42 trechos.
+    resultado: list[dict] = []
 
-    Devolve uma lista de dicionários, um por seção:
-        {
-            "doc": "quantum_returns.md",
-            "secao": "3.1",              # número/título da seção, como aparece no "## "
-            "versao": "2.0",             # do cabeçalho do documento
-            "vigencia": "2026-01-01",    # do cabeçalho do documento
-            "texto": "...conteúdo da seção...",
-        }
-    """
-    # TODO [Lab 2 · Parte 1] Percorra sorted(Path(pasta).glob("quantum_*.md")) e quebre o texto
-    # nas linhas que começam com "## ". Versão e vigência estão no cabeçalho ("- Versão: 3.2").
-    # Confira o resultado com GET /api/v1/kb/chunks: devem sair 42 trechos com os mesmos doc e secao.
-    raise NotImplementedError("Lab 2 · Parte 1: implemente trechos(pasta) em kb.py")
+    for arquivo in sorted(Path(pasta).glob("quantum_*.md")):
+        texto_arquivo = arquivo.read_text(encoding="utf-8")
+        versao = vigencia = ""
+
+        for linha in texto_arquivo.splitlines():
+            if linha.startswith("- Versão:"):
+                versao = linha.split(":", 1)[1].strip()
+            elif linha.startswith("- Vigência:"):
+                vigencia = linha.split(":", 1)[1].strip()
+
+        partes = re.split(r"(?m)^##\s+", texto_arquivo)
+        for parte in partes[1:]:
+            linhas = parte.strip().splitlines()
+            if not linhas:
+                continue
+            cabecalho = linhas[0].strip()
+            corpo = "\n".join(linhas[1:] if len(linhas) > 1 else []).strip()
+            secao = cabecalho.split(maxsplit=1)[0] if cabecalho else ""
+            if corpo:
+                resultado.append({
+                    "doc": arquivo.name,
+                    "secao": secao,
+                    "versao": versao,
+                    "vigencia": vigencia,
+                    "texto": corpo,
+                })
+
+    return resultado
 
 
 def indexar() -> None:
-    """Gera os embeddings de todos os trechos e grava o índice em kb_index/.
+    """Gera os embeddings da base com fiap-embedding e grava vetores.npy e meta.json."""
+    # Alterado GRUPO 3 — Antes: o método de indexação não estava implementado.
+    # Foi alterado: gera vetores pelo endpoint /embeddings com fiap-embedding.
+    # Como ficou: grava vetores.npy normalizados e meta.json no diretório kb_index.
 
-    Arquivos gerados:
-        kb_index/vetores.npy  -> matriz (n_trechos, dim) com embeddings normalizados
-        kb_index/meta.json    -> lista de trechos na mesma ordem das linhas da matriz
-    """
-    # TODO [Lab 2 · Parte 1] SentenceTransformer(config.EMBEDDING_MODEL).encode(
-    # ["passage: " + t["texto"] for t in ts], normalize_embeddings=True). Grave com np.save
-    # e json.dump(ensure_ascii=False). Crie a pasta com config.KB_INDEX_DIR.mkdir(exist_ok=True).
-    raise NotImplementedError("Lab 2 · Parte 1: implemente indexar() em kb.py")
+    import numpy as np
+
+    ts = trechos()
+    if not ts:
+        raise RuntimeError(f"Nenhum arquivo quantum_*.md encontrado em {config.DATASET_DIR}")
+
+    textos = ["passage: " + item["texto"] for item in ts]
+    vetores = _embed(textos)
+    vetores = vetores / np.maximum(np.linalg.norm(vetores, axis=1, keepdims=True), 1e-12)
+
+    config.KB_INDEX_DIR.mkdir(parents=True, exist_ok=True)
+    np.save(VETORES_PATH, vetores)
+    META_PATH.write_text(json.dumps(ts, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+_CACHE: tuple | None = None
+
+
+def _embed(textos: list[str]):
+    # Alterado GRUPO 3 — Antes: não havia chamada de embeddings.
+    # Foi alterado: adicionada autenticação Bearer e POST no gateway FIAP.
+    # Como ficou: envia passage/query e recebe embeddings ordenados pelo campo index.
+
+    import numpy as np
+
+    response = httpx.post(
+        f"{config.LLM_BASE_URL}/embeddings",
+        headers={
+            "Authorization": f"Bearer {config.LLM_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={"model": config.EMBEDDING_MODEL, "input": textos},
+        timeout=60.0,
+    )
+    response.raise_for_status()
+    dados = response.json()["data"]
+    dados.sort(key=lambda item: item["index"])
+    return np.asarray([item["embedding"] for item in dados], dtype=np.float32)
 
 
 def buscar(pergunta: str, k: int = 3) -> list[dict]:
-    """Devolve os k trechos mais parecidos com a pergunta, do maior para o menor score.
+    """Devolve os k trechos mais parecidos com a pergunta."""
+    # Alterado GRUPO 3 — Antes: a busca levantava NotImplementedError.
+    # Foi alterado: gera embedding da pergunta e calcula produto escalar dos vetores normalizados.
+    # Como ficou: retorna os k trechos com maior score de similaridade de cosseno.
 
-    Cada item é o dicionário de meta.json acrescido de "score" (float, cosseno de 0 a 1):
-        {"doc": "...", "secao": "...", "versao": "...", "vigencia": "...", "texto": "...", "score": 0.84}
-    """
-    # TODO [Lab 2 · Parte 1] Carregue vetores.npy e meta.json (de preferência uma vez só, em cache),
-    # gere o embedding de "query: " + pergunta com normalize_embeddings=True e calcule
-    # vetores @ q. Use np.argsort(-scores)[:k] e converta o score com float().
-    raise NotImplementedError("Lab 2 · Parte 1: implemente buscar(pergunta, k) em kb.py")
+    import numpy as np
+
+    global _CACHE
+    if _CACHE is None:
+        if not VETORES_PATH.exists() or not META_PATH.exists():
+            raise RuntimeError("Índice da base não encontrado. Execute: python kb.py indexar")
+        vetores = np.load(VETORES_PATH)
+        meta = json.loads(META_PATH.read_text(encoding="utf-8"))
+        _CACHE = (vetores, meta)
+
+    vetores, meta = _CACHE
+    query = _embed(["query: " + pergunta])[0]
+    query = query / max(np.linalg.norm(query), 1e-12)
+    scores = vetores @ query
+    indices = np.argsort(-scores)[:k]
+
+    resultado = []
+    for indice in indices:
+        item = dict(meta[int(indice)])
+        item["score"] = float(scores[int(indice)])
+        resultado.append(item)
+    return resultado
 
 
 def _cli() -> int:
