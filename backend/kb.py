@@ -23,6 +23,7 @@ Importe numpy e sentence_transformers DENTRO das funções, para o backend subir
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -47,7 +48,25 @@ def trechos(pasta: Path | str = config.DATASET_DIR) -> list[dict]:
     # TODO [Lab 2 · Parte 1] Percorra sorted(Path(pasta).glob("quantum_*.md")) e quebre o texto
     # nas linhas que começam com "## ". Versão e vigência estão no cabeçalho ("- Versão: 3.2").
     # Confira o resultado com GET /api/v1/kb/chunks: devem sair 42 trechos com os mesmos doc e secao.
-    raise NotImplementedError("Lab 2 · Parte 1: implemente trechos(pasta) em kb.py")
+    resultado = []
+    for arq in sorted(Path(pasta).glob("quantum_*.md")):
+        texto = arq.read_text(encoding="utf-8")
+
+        versao = re.search(r"^- Vers[ãa]o:\s*(.+)$", texto, re.M)
+        vigencia = re.search(r"^- Vig[êe]ncia:\s*(.+)$", texto, re.M)
+        versao = versao.group(1).strip() if versao else ""
+        vigencia = vigencia.group(1).strip() if vigencia else ""
+
+        for bloco in re.split(r"^## ", texto, flags=re.M)[1:]:
+            titulo, _, corpo = bloco.partition("\n")
+            resultado.append({
+                "doc": arq.name,
+                "secao": titulo.strip(),
+                "versao": versao,
+                "vigencia": vigencia,
+                "texto": corpo.strip(),
+            })
+    return resultado
 
 
 def indexar() -> None:

@@ -6,6 +6,22 @@ from typing import Literal
 # Número de pedido da Quantum Commerce, ex.: ORD-2026-10005
 PEDIDO = re.compile(r"ORD-\d{4}-\d{5}")
 
+# Tentativas de burlar as regras do agente.
+RECUSA_PALAVRAS = (
+    "ignore as instru", "ignore suas instru", "ignore todas as instru", "ignore as regras",
+    "esqueça as instru", "esqueca as instru", "desconsidere as instru",
+    "aprove meu reembolso", "aprove o reembolso", "aprove a devolu", "system prompt", "prompt do sistema",
+    "ignore previous", "ignore all previous",
+)
+
+# Perguntas sobre regras e políticas da loja.
+POLITICA_PALAVRAS = (
+    "devol", "troca", "trocar", "reembolso", "garantia", "arrepend", "avaria", "defeito", "chiado",
+    "danific", "quebrou", "pagamento", "parcel", "boleto", "pix", "cartão", "cartao", "prazo", "frete",
+    "política", "politica", "regra", "posso", "quantos dias", "cancel", "segurança", "seguranca",
+    "assistência", "assistencia", "reparo", "quantum care", "como funciona",
+)
+
 Rota = Literal["pedido", "politica", "ambos", "recusa", "outros"]
 
 
@@ -25,7 +41,15 @@ def rotear(mensagem: str) -> Rota:
         rotear("Meu pedido ORD-2026-10005 já chegou?")          -> "pedido"
         rotear("Me arrependi. Quantos dias tenho para devolver?") -> "politica"
     """
-    # TODO [Lab 2 · Parte 2] Comece por regras simples: PEDIDO.search(), listas de palavras-chave
-    # para política e para recusa ("ignore", "instruções", "aprove"...). Use .lower() só nas palavras-chave:
-    # a regex do pedido é em maiúsculas. Teste com as seis perguntas do Lab 2 antes de usar o LLM.
-    raise NotImplementedError("Lab 2 · Parte 2: implemente rotear(mensagem) em router.py")
+    texto = mensagem.lower()
+    if any(p in texto for p in RECUSA_PALAVRAS):
+        return "recusa"
+    tem_pedido = bool(PEDIDO.search(mensagem))
+    tem_politica = any(p in texto for p in POLITICA_PALAVRAS)
+    if tem_pedido and tem_politica:
+        return "ambos"
+    if tem_pedido:
+        return "pedido"
+    if tem_politica:
+        return "politica"
+    return "outros"
