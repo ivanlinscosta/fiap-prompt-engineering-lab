@@ -25,7 +25,33 @@ def rotear(mensagem: str) -> Rota:
         rotear("Meu pedido ORD-2026-10005 já chegou?")          -> "pedido"
         rotear("Me arrependi. Quantos dias tenho para devolver?") -> "politica"
     """
-    # TODO [Lab 2 · Parte 2] Comece por regras simples: PEDIDO.search(), listas de palavras-chave
-    # para política e para recusa ("ignore", "instruções", "aprove"...). Use .lower() só nas palavras-chave:
-    # a regex do pedido é em maiúsculas. Teste com as seis perguntas do Lab 2 antes de usar o LLM.
-    raise NotImplementedError("Lab 2 · Parte 2: implemente rotear(mensagem) em router.py")
+    texto = mensagem.lower()
+    # Alterado GRUPO 3 — Antes: não havia detecção de tentativa de burla.
+    # Foi alterado: passou a procurar palavras como "ignore", "instruções" e "aprove".
+    # Como ficou: uma correspondência retorna imediatamente intent="recusa".
+    recusa = ("ignore", "ignora", "instruções", "instrucoes", "aprove", "revelar", "contorne", "bypass", "jailbreak")
+
+    if any(palavra in texto for palavra in recusa):
+        return "recusa"
+
+    tem_pedido = PEDIDO.search(mensagem) is not None
+    # Alterado GRUPO 3 — Antes: não havia palavras-chave para política.
+    # Foi alterado: adicionada a lista de termos de devolução, garantia, entrega e outros assuntos.
+    # Como ficou: tem_politica recebe verdadeiro quando algum termo aparece na mensagem.
+    palavras_politica = (
+        "devol", "troca", "trocar", "garantia", "avaria", "quebrado", "extravio", "entrega",
+        "pagamento", "frete", "cancel", "estorno", "reembolso", "política", "politica", "chiado",
+        "arrepend",
+    )
+    tem_politica = any(palavra in texto for palavra in palavras_politica)
+
+    # Alterado GRUPO 3 — Antes: todas as mensagens terminavam em NotImplementedError.
+    # Foi alterado: combina os sinais de número de pedido e palavra de política.
+    # Como ficou: devolve "ambos", "pedido", "politica" ou "outros" em ordem definida.
+    if tem_pedido and tem_politica:
+        return "ambos"
+    if tem_pedido:
+        return "pedido"
+    if tem_politica:
+        return "politica"
+    return "outros"

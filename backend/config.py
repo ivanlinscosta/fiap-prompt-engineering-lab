@@ -31,8 +31,15 @@ QUANTUM_API_MODE = _ler("QUANTUM_API_MODE", "mock").lower()  # mock | real
 LLM_PROVIDER = _ler("LLM_PROVIDER", "mock").lower()  # mock | openai | anthropic | gemini
 LLM_API_KEY = _ler("LLM_API_KEY")
 LLM_MODEL = _ler("LLM_MODEL")  # ex.: o mesmo modelo usado na Aula 01
+# Alterado GRUPO 3 — Antes: não existia URL própria do gateway LLM.
+# Foi alterado: LLM_BASE_URL passou a ser lida do ambiente com fallback para OpenAI.
+# Como ficou: o cliente OpenAI usa https://fiap-ai-gateway-production.up.railway.app/v1.
+LLM_BASE_URL = _ler("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 
 # Base de conhecimento (Lab 2)
+# Alterado GRUPO 3 — Antes: EMBEDDING_MODEL apontava para Hugging Face e KB_LIMIAR era 0.80.
+# Foi alterado: o ambiente passou a usar fiap-embedding e limiar 0.60.
+# Como ficou: a busca aceita o score real observado de 0.669 para a pergunta de devolução.
 EMBEDDING_MODEL = _ler("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
 KB_LIMIAR = float(_ler("KB_LIMIAR", "0.80"))
 DATASET_DIR = (BASE_DIR / _ler("DATASET_DIR", "../dataset")).resolve()
