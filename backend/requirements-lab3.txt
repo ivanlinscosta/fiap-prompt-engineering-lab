@@ -1,3 +1,4 @@
 # Só para a Aula 03 (agente v2: Qdrant e chunking)
 -r requirements-lab2.txt
 qdrant-client>=1.12
+scikit-learn>=1.4          # painel Mapa (t-SNE)

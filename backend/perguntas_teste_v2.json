@@ -185,26 +185,31 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "Vocês vendem produtos usados ou recondicionados?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.7",
+    "evidencia": "A Quantum vende apenas produtos novos, lacrados e com nota fiscal",
+    "armadilha": "regra_curta",
+    "fato_esperado": [
+      "novos"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "A Quantum Commerce tem aplicativo para celular?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "app store",
+      "play store"
+    ],
     "needs_human_esperado": true
   }
 ]

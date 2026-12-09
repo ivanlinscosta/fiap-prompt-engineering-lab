@@ -19,7 +19,7 @@ import httpx
 from pydantic import ValidationError
 
 import config
-import kb
+import kb_backend
 import llm_client
 import quantum_client
 import router
@@ -62,7 +62,8 @@ def como_xml(trechos: list[dict]) -> str:
     Score com 2 casas decimais. Lista vazia vira string vazia.
     """
     return "\n".join(
-        f'<doc id="{t["doc"]}" secao="{t["secao"]}" score="{t["score"]:.2f}">{t["texto"]}</doc>'
+        f'<doc id="{t["doc"]}" secao="{t["secao"]}" score="{t["score"]:.2f}" '
+        f'versao="{t.get("versao", "")}" status="{t.get("status", "vigente")}">{t["texto"]}</doc>'
         for t in trechos
     )
 
@@ -86,7 +87,7 @@ def responder(req: ChatRequest) -> ChatResponse:
     if intent in ("politica", "ambos", "outros"):
         # O código do pedido não ajuda a busca semântica e derruba os scores: troca por "pedido".
         consulta = router.PEDIDO_QUALQUER.sub("pedido", req.message)
-        trechos = [t for t in kb.buscar(consulta, k=3) if t["score"] >= LIMIAR]
+        trechos = [t for t in kb_backend.buscar(consulta) if t["score"] >= LIMIAR]
         if not trechos and intent in ("politica", "ambos"):
             return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
 
@@ -116,7 +117,7 @@ def responder(req: ChatRequest) -> ChatResponse:
                 )
 
     # Etapa 4 · GERAR
-    prompt = PROMPT_PATH.read_text(encoding="utf-8").format(
+    prompt = kb_backend.prompt_path().read_text(encoding="utf-8").format(
         documentos=como_xml(trechos), dados_pedido=dados_pedido, pergunta=req.message
     )
     logger.debug(prompt)

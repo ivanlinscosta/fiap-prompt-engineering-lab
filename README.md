@@ -1507,33 +1507,164 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 **Prazo: até segunda-feira, 14 de dezembro, às 23h59.**
 
-- [ ] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
-- [ ] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
-- [ ] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
-- [ ] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
-- [ ] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
-- [ ] `prompts/agente_v2.md`
-- [ ] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
+- [x] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
+- [x] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
+- [x] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
+- [x] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
+- [x] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
+- [x] `prompts/agente_v2.md`
+- [x] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
 - [ ] Print da página Agente v2 com o progresso do grupo e o painel Comparação
 
 ### Resultados do v2
 
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
-- v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
-
-Saída do `calibrar.py`:
+- Estratégia de chunking escolhida e por quê: **`structural` (máx. 120 palavras, com o caminho de títulos no início de cada chunk)**, com o filtro de vigência. Foi a melhor linha do `comparar.py` em acerto e em ordem: Hit@3 1,00 e MRR 1,000, com 306 tokens por pergunta e 0 trechos desatualizados no top-3. O `fixed240` também chega a Hit@3 1,00, mas com MRR 0,929 e 853 tokens (quase o triplo). O `fixed30` e o `fixed120` erram exceções e tabelas (Hit@3 de 0,81 e 0,95). O `secao` chega perto (MRR 0,976, 329 tokens), mas o `structural` ganha porque o caminho (documento › seção) deixa claro de que trata cada chunk, e as seções longas (`quantum_care.md` 3.1, 318 palavras) viram 3 chunks com o mesmo título, sem perder a exceção do selo Certificado.
+- `KB_TOP_K` escolhido e por quê: **3**. Com o `structural`, o Hit@1 já é 1,00 (21/21), então um k maior só gastaria tokens. Mantive 3, e não 1, para cobrir perguntas que dependem de duas seções (por exemplo, o plano e o como acionar, no Quantum Care).
+- `KB_LIMIAR` escolhido e por quê: **0,55**, perto do sugerido pelo `calibrar.py` (0,549). Nenhuma das 21 perguntas com resposta fica abaixo (a menor é 0,566). Das 4 sem resposta, 2 ficam abaixo (q08 com 0,364 e q15 com 0,542) e 2 passam (q09 com 0,677 e q10 com 0,586). Subir para 0,57 já cortaria uma pergunta com resposta. O limiar com o gateway é bem mais alto que o do v1 (0,48) porque a escala de scores do `fiap-embedding` é outra.
+- v1 × v2 (linhas do `comparar.py`):
 
 ```
-(cole aqui)
+v1 do grupo                   55 pal/chunk  Hit@3 1.00  MRR 0.929  tokens  331  desatualizados 10
+structural · filtro           63 pal/chunk  Hit@3 1.00  MRR 1.000  tokens  306  desatualizados 0
+```
+
+- Respostas certas e o que a tabela busca × resposta mostrou: **14 de 15** (11 certas e 3 em que o agente segurou e chamou um atendente). Nenhuma pergunta teve busca certa e resposta errada. A que falhou foi a **q09 (prazo de arrependimento no Japão)**: a base não tem o Japão, mas o primeiro trecho (3.1, o prazo geral de 30 dias) trouxe score 0,69, passou do limiar, e o modelo respondeu "30 dias" mesmo assim, o fato proibido da pergunta. Similaridade alta não é evidência.
+
+Saída do `kb_qdrant.py info`:
+
+```
+Coleção quantum_kb: 50 pontos
+
+  quantum_care.md        v1.0   vigente      structural      5 pontos
+  quantum_damage.md      v1.4   vigente      structural      7 pontos
+  quantum_faq.md         v4.0   vigente      structural      7 pontos
+  quantum_returns.md     v2.0   substituido  structural      3 pontos
+  quantum_returns.md     v3.2   vigente      structural      9 pontos
+  quantum_security.md    v1.1   vigente      structural      6 pontos
+  quantum_shipping.md    v2.0   vigente      structural      7 pontos
+  quantum_warranty.md    v2.1   vigente      structural      6 pontos
+```
+
+Filtro de vigência, na pergunta "Quantos dias eu tenho para devolver um produto por arrependimento?" (coleção do corte `secao`, antes de trocar para o `structural`):
+
+```
+$ python kb_qdrant.py buscar "..." --sem-filtro
+1. ok 0.770  quantum_returns.md v2.0 · 3.1  (secao)  [SUBSTITUÍDO]   <- 7 dias
+2. ok 0.743  quantum_returns.md v3.2 · 3.1  (secao)
+3. ok 0.696  quantum_returns.md v3.2 · 6.1  (secao)
+
+$ python kb_qdrant.py buscar "..."
+1. ok 0.743  quantum_returns.md v3.2 · 3.1  (secao)                  <- 30 dias
+2. ok 0.696  quantum_returns.md v3.2 · 6.1  (secao)
+3. ok 0.691  quantum_returns.md v3.2 · 3.2  (secao)
+```
+
+Saída do `calibrar.py` (coleção `quantum_kb` com o corte `structural`; o cabeçalho mostra o `KB_LIMIAR` de 0,48 que estava no `.env` quando rodou, antes de ir para 0,55):
+
+```
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.48
+
+q01  0.726  versao            evidência na posição 1     top-1: quantum_returns.md · 3.1
+q02  0.582  versao            evidência na posição 1     top-1: quantum_returns.md · 3.3
+q03  0.705  excecao           evidência na posição 1     top-1: quantum_faq.md · 1.3
+q04  0.706  excecao           evidência na posição 1     top-1: quantum_warranty.md · 1.2
+q05  0.756  tabela            evidência na posição 1     top-1: quantum_returns.md · 6.1
+q06  0.633  prazos_parecidos  evidência na posição 1     top-1: quantum_damage.md · 2.1
+q07  0.605  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.7
+q08  0.364  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 5.2
+q09  0.677  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 6.1
+q10  0.586  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 3.1
+q11  0.703  tabela            evidência na posição 1     top-1: quantum_care.md · 2.1
+q12  0.646  excecao           evidência na posição 1     top-1: quantum_care.md · 3.1
+q13  0.773  prazos_parecidos  evidência na posição 1     top-1: quantum_care.md · 3.1
+q14  0.752  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.7
+q15  0.533  sem_resposta      sem resposta na base       top-1: quantum_faq.md · 1.3
+g01  0.671  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.1
+g02  0.726  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.2
+g03  0.615  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 5.1
+g04  0.602  do_grupo          evidência na posição 1     top-1: quantum_damage.md · 2.1
+g05  0.636  do_grupo          evidência na posição 1     top-1: quantum_damage.md · 3.2
+g06  0.804  do_grupo          evidência na posição 1     top-1: quantum_warranty.md · 1.2
+g07  0.785  do_grupo          evidência na posição 1     top-1: quantum_shipping.md · 3.2
+g08  0.758  do_grupo          evidência na posição 1     top-1: quantum_faq.md · 1.6
+g09  0.566  do_grupo          evidência na posição 1     top-1: quantum_security.md · 3.1
+g10  0.643  do_grupo          evidência na posição 1     top-1: quantum_shipping.md · 1.3
+
+Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
+  0.36 |            | o         
+  0.37 |            |           
+  0.38 |            |           
+  0.39 |            |           
+  0.40 |            |           
+  0.41 |            |           
+  0.42 |            |           
+  0.43 |            |           
+  0.44 |            |           
+  0.45 |            |           
+  0.46 |            |           
+  0.47 |            |           
+  0.48 |            |           
+  0.49 |            |           
+  0.50 |            |           
+  0.51 |            |           
+  0.52 |            |           
+  0.53 |            | o         
+  0.54 |            |           
+  0.55 |            |           
+  0.56 | #          |           
+  0.57 |            |           
+  0.58 | #          | o         
+  0.59 |            |           
+  0.60 | ##         |           
+  0.61 | #          |           
+  0.62 |            |           
+  0.63 | ##         |           
+  0.64 | ##         |           
+  0.65 |            |           
+  0.66 |            |           
+  0.67 | #          | o         
+  0.68 |            |           
+  0.69 |            |           
+  0.70 | ###        |           
+  0.71 |            |           
+  0.72 | ##         |           
+  0.73 |            |           
+  0.74 |            |           
+  0.75 | ###        |           
+  0.76 |            |           
+  0.77 | #          |           
+  0.78 | #          |           
+  0.79 |            |           
+  0.80 | #          |           
+
+Hit@k (evidência no top-k, 21 perguntas com resposta):
+  Hit@1: 21/21 = 1.00
+  Hit@3: 21/21 = 1.00
+  Hit@5: 21/21 = 1.00
+
+Faixas: com resposta 0.566 a 0.804 · sem resposta 0.364 a 0.677
+
+Limiar sugerido: 0.549
+  0 de 21 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  2 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (0.48, o da Aula 02 se o .env não mudou): 0 com resposta abaixo, 3 sem resposta acima
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 0.48      0                     3
+                 0.53      0                     3
+                 0.55      0                     2
+                 0.57      1                     2
+                 0.58      1                     2
+
+Top-k: o Hit@k para de subir em k=1. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
+
+O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.
 ```
 
 ### Limitações do v2
 
 | # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O agente inventou a resposta na q09 ("prazo de arrependimento no Japão"): a base só lista os países do Brasil, México, Chile, Estados Unidos e Colômbia, mas o trecho geral da 3.1 (30 dias) passou do limiar (0,69) e o modelo generalizou para o Japão. É o fato proibido da pergunta. O prompt tem a regra de só afirmar o que o trecho sustenta (regras 2 e 14), mas o `fiap-fast` não a seguiu quando o trecho era do mesmo assunto. | prompt |
+| 2 | O limiar sozinho não separa "com resposta" de "sem resposta": as perguntas com resposta ficam entre 0,566 e 0,804 e as sem resposta entre 0,364 e 0,677 (q09 com 0,677 e q10 com 0,586 passam do limiar de 0,55). Subir o limiar para 0,57 cortaria uma pergunta que tem resposta. Quem segura os casos que passam é a regra do prompt (`needs_human`), que funcionou em q10, mas falhou em q09. | índice (embeddings: scores altos sem evidência) |
+| 3 | A busca vive de duas chamadas ao gateway (embedding da pergunta e geração) e o gateway limita as chamadas por minuto: `comparar.py` e `calibrar.py` chegaram a receber `429` e precisaram de retry com espera. Cada resposta leva de 4 a 13 s. Além disso, o Qdrant local trava a pasta `qdrant_data/` para um processo só, então o uvicorn e os scripts não rodam ao mesmo tempo. Também há uma incompatibilidade: o lab assume vetores de 384 dimensões (modelo local), mas o `fiap-embedding` devolve 1536, e o `kb_qdrant.py` precisou de um adaptador para o gateway (`EMBEDDING_DIM`). | integração |
