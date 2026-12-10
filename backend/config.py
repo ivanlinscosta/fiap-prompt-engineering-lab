@@ -31,6 +31,7 @@ QUANTUM_API_MODE = _ler("QUANTUM_API_MODE", "mock").lower()  # mock | real
 LLM_PROVIDER = _ler("LLM_PROVIDER", "mock").lower()  # mock | openai | anthropic | gemini
 LLM_API_KEY = _ler("LLM_API_KEY")
 LLM_MODEL = _ler("LLM_MODEL")  # ex.: o mesmo modelo usado na Aula 01
+LLM_BASE_URL = _ler("LLM_BASE_URL")  # ex.: gateway da FIAP; vazio = API oficial da OpenAI
 
 # Base de conhecimento (Lab 2)
 EMBEDDING_MODEL = _ler("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")

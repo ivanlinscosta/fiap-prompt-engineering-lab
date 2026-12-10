@@ -5,7 +5,8 @@ no formato ChatResponse (o formato é pedido na seção # FORMATO de prompts/age
 
 Provedores (LLM_PROVIDER no .env):
   - mock: já funciona, sem chave. Devolve um JSON válido para testar o fluxo de ponta a ponta.
-  - openai | anthropic | gemini: substitua pelo llm_client.py da Aula 01.
+  - openai: usa a API Chat Completions com saída JSON.
+  - anthropic | gemini: ainda precisam ser implementados.
 """
 
 import json
@@ -13,8 +14,11 @@ import re
 
 import config
 
+TIMEOUT_S = 30.0
+
 # Lê as tags <doc ...> que como_xml() coloca no prompt, para o mock citar uma fonte de verdade.
 _DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>[\d.]+)"[^>]*>')
+_CERCA_JSON = re.compile(r"\A```(?:json)?\s*(.*?)\s*```\Z", re.IGNORECASE | re.DOTALL)
 
 
 def _gerar_mock(prompt: str) -> str:
@@ -37,11 +41,36 @@ def _gerar_mock(prompt: str) -> str:
     return json.dumps(resposta, ensure_ascii=False)
 
 
-# TODO [Lab 2 · Parte 2] Substitua pelo llm_client.py da Aula 01.
-# Dica: mantenha a assinatura gerar(prompt) -> str, use config.LLM_API_KEY e config.LLM_MODEL e peça JSON
-# (temperature baixa). Se o modelo cercar o JSON com ```json, remova as cercas antes de devolver.
 def _gerar_openai(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (openai)")
+    from openai import OpenAI
+
+    if not config.LLM_API_KEY:
+        raise ValueError("Configure LLM_API_KEY para usar o provedor OpenAI.")
+    if not config.LLM_MODEL:
+        raise ValueError("Configure LLM_MODEL para usar o provedor OpenAI.")
+
+    with OpenAI(
+        api_key=config.LLM_API_KEY,
+        base_url=config.LLM_BASE_URL or None,
+        timeout=TIMEOUT_S,
+        max_retries=0,
+    ) as client:
+        resposta = client.chat.completions.create(
+            model=config.LLM_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.1,
+            response_format={"type": "json_object"},
+        )
+
+    if not resposta.choices:
+        raise ValueError("O provedor OpenAI não retornou uma resposta.")
+    conteudo = resposta.choices[0].message.content
+    if not conteudo or not conteudo.strip():
+        raise ValueError("O provedor OpenAI retornou conteúdo vazio.")
+
+    texto = conteudo.strip()
+    cercado = _CERCA_JSON.fullmatch(texto)
+    return cercado.group(1).strip() if cercado else texto
 
 
 def _gerar_anthropic(prompt: str) -> str:
