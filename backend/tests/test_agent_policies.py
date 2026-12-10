@@ -14,6 +14,8 @@ def test_como_xml_escapa_conteudo_de_documento():
             {
                 "doc": 'quantum_"returns".md',
                 "secao": "2.1",
+                "versao": "2.0",
+                "status": "vigente",
                 "score": 0.876,
                 "texto": "Texto <nao confiavel> & restante",
             }
@@ -21,7 +23,7 @@ def test_como_xml_escapa_conteudo_de_documento():
     )
 
     assert xml == (
-        '<doc id="quantum_&quot;returns&quot;.md" secao="2.1" score="0.88">'
+        '<doc id="quantum_&quot;returns&quot;.md" secao="2.1" versao="2.0" status="vigente" score="0.88">'
         "Texto &lt;nao confiavel&gt; &amp; restante</doc>"
     )
 
@@ -33,7 +35,7 @@ def test_politica_usa_trechos_acima_do_limiar_e_corrige_score_da_fonte(monkeypat
     ]
     prompt_recebido = {}
 
-    monkeypatch.setattr(agent.kb, "buscar", lambda *_args, **_kwargs: trechos)
+    monkeypatch.setattr(agent.kb_backend, "buscar", lambda *_args, **_kwargs: trechos)
 
     def gerar(prompt):
         prompt_recebido["valor"] = prompt
@@ -58,7 +60,7 @@ def test_politica_usa_trechos_acima_do_limiar_e_corrige_score_da_fonte(monkeypat
 
 
 def test_politica_sem_evidencia_encaminha_para_atendimento(monkeypatch):
-    monkeypatch.setattr(agent.kb, "buscar", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(agent.kb_backend, "buscar", lambda *_args, **_kwargs: [])
     monkeypatch.setattr(
         agent.llm_client,
         "gerar",
@@ -73,7 +75,7 @@ def test_politica_sem_evidencia_encaminha_para_atendimento(monkeypatch):
 
 def test_fonte_inexistente_no_contexto_encaminha_para_atendimento(monkeypatch):
     monkeypatch.setattr(
-        agent.kb,
+        agent.kb_backend,
         "buscar",
         lambda *_args, **_kwargs: [
             {"doc": "quantum_returns.md", "secao": "3.1", "score": 0.91, "texto": "30 dias."}

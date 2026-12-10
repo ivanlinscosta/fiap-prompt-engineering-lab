@@ -10,6 +10,7 @@ MBA em AI Agents, Knowledge Management and Prompt Engineering · FIAP
 | **Branch da entrega** | `grupo05-entrega` (no fork [heitorvrunski/fiap-prompt-engineering-lab](https://github.com/heitorvrunski/fiap-prompt-engineering-lab/tree/grupo05-entrega)) |
 | **Pull request** | [ivanlinscosta/fiap-prompt-engineering-lab#6](https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pull/6) |
 | **Repositório do grupo** | [heitorvrunski/grupo05-5AIER](https://github.com/heitorvrunski/grupo05-5AIER) (branch `main`) |
+| **Entrega v2 (Aula 03)** | tag `v2` · decisão, resultados e passo a passo para reindexar na [seção 22](#22-entrega-do-agente-v2) |
 
 | Integrante | RM |
 |---|---|
@@ -19,7 +20,8 @@ MBA em AI Agents, Knowledge Management and Prompt Engineering · FIAP
 | Otavio Correa Ferreira | RM378442 |
 
 Resultados: Hit@3 na [seção 8.5](#85-avaliar-e-escolher-o-limiar), teste das seis perguntas e três
-limitações na [seção 16](#16-entrega-do-agente-v1).
+limitações na [seção 16](#16-entrega-do-agente-v1); agente v2 (Qdrant, filtro de vigência,
+chunking structural) na [seção 22](#22-entrega-do-agente-v2).
 
 ---
 
@@ -1460,35 +1462,130 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 ## 22. Entrega do agente v2
 
-**Prazo: até segunda-feira, 14 de dezembro, às 23h59.**
+**Prazo: até segunda-feira, 14 de dezembro, às 23h59.** Entrega: link do repositório na **tag `v2`**
+e prints do chat (air fryer, lacre aberto e criptomoeda, com as fontes visíveis).
 
-- [ ] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
-- [ ] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
-- [ ] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
-- [ ] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
-- [ ] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
-- [ ] `prompts/agente_v2.md`
-- [ ] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
-- [ ] Print da página Agente v2 com o progresso do grupo e o painel Comparação
-
-### Resultados do v2
-
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
-- v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
-
-Saída do `calibrar.py`:
-
-```
-(cole aqui)
-```
-
-### Limitações do v2
-
-| # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
+| # | Item | Onde está |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | Repositório com a tag `v2`, `indexar.py` idempotente (`uuid5`) e passo a passo para reindexar | [22.1](#221-como-reindexar-passo-a-passo) · `backend/indexar.py` · `backend/kb_qdrant.py` |
+| 2 | Coleção com metadados no payload; anexo histórico marcado como `substituido` | [22.2](#222-coleção-e-filtro-de-vigência) |
+| 3 | Busca com filtro e calibração | `kb_qdrant.buscar()` com `status = vigente` · [`results/lab1_calibracao.md`](backend/results/lab1_calibracao.md) |
+| 4 | Comparação de chunking | [`results/lab2_chunking.md`](backend/results/lab2_chunking.md) (completa em `results/comparacao_chunking.md`) |
+| 5 | Teste v1 × v2 | [`results/teste_v2.jsonl`](backend/results/teste_v2.jsonl): as perguntas do v1 + q16 (air fryer), q17 (lacre) e q08 (criptomoeda) · [`results/avaliacao_respostas.md`](backend/results/avaliacao_respostas.md) |
+| 6 | Decisão registrada | [22.3](#223-decisão-estratégia-k-e-limiar) |
+
+Nenhuma chave de API está no repositório: `backend/.env` e `frontend/.env` estão no `.gitignore` e
+só os `.env.example` (sem valores) são versionados.
+
+### 22.1 Como reindexar (passo a passo)
+
+No diretório `backend/`, com o ambiente virtual ativo (`.\.venv\Scripts\Activate.ps1` no Windows) e
+**o uvicorn parado** (o Qdrant local só aceita um processo por vez):
+
+```bash
+pip install -r requirements-lab3.txt                 # qdrant-client e sentence-transformers
+python baixar_kb.py                                  # só se dataset/ estiver vazio
+
+# 1. Coleção do agente: estratégia escolhida, recriada do zero
+python indexar.py --estrategia structural --colecao quantum_kb --recriar
+python indexar.py --estrategia structural --colecao quantum_kb   # 2ª vez: mesma contagem (upsert idempotente)
+python kb_qdrant.py info                                         # pontos por doc, versão, status e estratégia
+
+# 2. Filtro de vigência: a versão 2.0 (substituída) só aparece com --sem-filtro
+python kb_qdrant.py buscar "Comprei um software, abri o lacre e me arrependi. Ainda posso devolver?" --sem-filtro
+python kb_qdrant.py buscar "Comprei um software, abri o lacre e me arrependi. Ainda posso devolver?"
+
+# 3. Medições (cada número da decisão sai daqui)
+python indexar.py --varredura                        # uma coleção por estratégia/tamanho
+python comparar.py                                   # results/comparacao_chunking.md e .json
+python calibrar.py --colecao quantum_kb              # Hit@1/3/5 e limiar sugerido
+python gerar_entrega_v2.py                           # results/lab1_calibracao.md e results/lab2_chunking.md
+
+# 4. Teste fim a fim: no .env, KB_BACKEND=qdrant, KB_TOP_K=3, KB_LIMIAR=0.860
+uvicorn main:app --port 8000
+# em outro terminal:
+python rodar_teste.py --versao v2                    # results/teste_v2.jsonl
+python avaliar_respostas.py                          # results/avaliacao_respostas.md
+```
+
+Por que reindexar é seguro: o ID de cada ponto é
+`uuid5(NAMESPACE, "doc|versao|secao|estrategia|posicao")`. O mesmo chunk gera sempre o mesmo ID, e o
+`upsert` sobrescreve o ponto em vez de duplicar. Ao **trocar de estratégia** na mesma coleção, use
+`--recriar`: os IDs da estratégia antiga são outros e ficariam na coleção. Foi o que aconteceu com a
+nossa `quantum_kb` (97 pontos = 47 do corte `secao` + 50 do `structural`), e o agente chegou a citar
+a mesma seção duas vezes (q07, FAQ 1.7).
+
+O `--recriar` também não funcionava no Windows: o `delete_collection` do Qdrant local apaga a pasta
+com `rmtree(ignore_errors=True)`, o `storage.sqlite` aberto não é removido e a coleção "recriada"
+voltava com os 97 pontos. O `kb_qdrant.criar_colecao()` agora apaga os pontos antes de apagar a
+coleção. Conferido: `--recriar` dá 0 → 50 pontos, a segunda execução dá 50 → 50, e o `kb_qdrant.py
+info` mostra só `structural` (47 vigentes + 3 substituídos).
+
+### 22.2 Coleção e filtro de vigência
+
+Cada ponto da coleção `quantum_kb` (384 dimensões, cosseno) leva no payload: `doc`, `secao`,
+`titulo`, `caminho`, `categoria`, `versao`, `vigencia`, `status`, `estrategia`, `posicao`,
+`modelo_embedding` e `texto`. Há índice de payload em `status`, `doc` e `categoria`.
+
+O anexo histórico `dataset_lab3/quantum_returns_v2.md` entra com o mesmo `doc` da política vigente
+(`quantum_returns.md`), `versao = 2.0` e `status = substituido`. Ele diz o oposto da v3.2: 7 dias com
+frete pago pelo cliente (3.1) e fone/lacre de software abertos aceitos (3.3).
+
+O filtro fica **dentro** da busca (`query_filter` do `query_points`), não depois: o Qdrant devolve k
+pontos vigentes, em vez de k pontos dos quais alguns seriam descartados. Medição com a coleção
+structural (27 perguntas, top-3):
+
+| Busca | Hit@3 | MRR | Trechos substituídos no top-3 |
+|---|---:|---:|---:|
+| sem filtro | 0.96 | 0.899 | 9 |
+| `status = vigente` | 0.96 | 0.965 | **0** |
+
+Sem o filtro, a versão substituída fica em 1º lugar nas perguntas de versão (q01, q02 e q17) e
+empurra a vigente para baixo. Com o filtro, nenhum trecho substituído chega ao contexto do LLM.
+
+### 22.3 Decisão: estratégia, k e limiar
+
+| Escolha | Valor | O número que justifica |
+|---|---|---|
+| Chunking | **structural** (seções do markdown, seção longa subdividida, ~63 palavras/chunk) | Com filtro: Hit@3 **0.96** e MRR **0.965** contra 0.87 e 0.780 do fixed de 60 palavras, com tamanho parecido (63 × 56 palavras) e 320 tokens por pergunta. O fixed perde as armadilhas de exceção e de prazos parecidos (q03 e q13 fora do top-10, q06 em 9º), porque corta a regra longe do título. O fixed de 240 palavras chega a Hit@3 1.00, mas com 884 tokens por pergunta (2,8×). Fonte: `results/lab2_chunking.md` |
+| `KB_TOP_K` | **3** | Hit@1 = Hit@3 = 22/23 e Hit@5 = 23/23. O k = 5 resgata uma pergunta (g03, prazo do reembolso, evidência em 5º) ao custo de ~66% mais contexto em todas as perguntas. Preferimos tratar g03 como limitação (22.5). Fonte: `results/lab1_calibracao.md` |
+| `KB_LIMIAR` | **0.860** | Limiar sugerido pela calibração da coleção structural: 1/23 com resposta abaixo (g05, 0.838) e 3/4 sem resposta acima. Com resposta: 0.838 a 0.935; sem resposta: 0.847 a 0.895. As faixas se misturam, então o limiar sozinho não separa os grupos: a regra do prompt (sem evidência → `needs_human = true`) segura o resto. O valor anterior (0.866, calibrado na coleção misturada) dá os mesmos erros; ficamos com o da medição da estratégia escolhida. Fonte: `results/lab1_calibracao.md` |
+
+v1 × v2 (saída do `comparar.py`, top-3):
+
+| Configuração | Palavras/chunk | Hit@3 | MRR | Tokens/pergunta | Desatualizados no top-3 |
+|---|---:|---:|---:|---:|---:|
+| v1 do grupo (memória, sem filtro) | 55 | 0.96 | 0.897 | 356 | 9 |
+| v2 · structural · filtro | 63 | 0.96 | 0.965 | 320 | **0** |
+
+O v2 acerta o mesmo número de perguntas no top-3, põe a evidência mais acima (MRR 0.897 → 0.965),
+usa menos contexto e não manda nenhum trecho substituído ao LLM.
+
+### 22.4 Teste v1 × v2
+
+`results/teste_v2.jsonl` tem as perguntas do teste do v1 (a de criptomoeda é a q08) e as 17 de
+`perguntas_teste_v2.json`, com as três dos prints:
+
+| Pergunta | O que testa | Resposta esperada |
+|---|---|---|
+| q16 · air fryer de seller Certificado, pode contratar o Quantum Care? | Exceção no fim de uma seção longa (`quantum_care.md` 3.1) | Sim, porque o seller tem o selo Certificado; cita `quantum_care.md · 3.1` |
+| q17 · software com lacre aberto, posso devolver por arrependimento? | Versão: a v2.0 substituída aceita, a v3.2 vigente não | Não; cita `quantum_returns.md · 3.3` (v3.2) |
+| q08 · aceitam pagamento em criptomoeda? | Sem resposta na base | Não encontrou; `needs_human = true`, sem fontes |
+
+Resultado da avaliação (`python avaliar_respostas.py`, LLM `fiap-fast`, `KB_TOP_K=3`,
+`KB_LIMIAR=0.860`): **16 de 17 respostas certas**. A q16 responde "sim" citando `quantum_care.md · 3.1`,
+a q17 responde "não" citando `quantum_returns.md · 3.3` (v3.2) e a q08 encaminha para atendente sem
+fontes. A única errada é a q09 (limitação 1). Nenhuma resposta cita um trecho substituído. Detalhe em
+[`results/avaliacao_respostas.md`](backend/results/avaliacao_respostas.md).
+
+O gabarito da q14 pedia a frase literal "não cobre líquidos" e marcava como errada a resposta "não
+cobre danos causados por líquidos". Trocamos o fato esperado por "não cobre".
+
+### 22.5 Limitações do v2
+
+| # | Limitação observada | Camada que falhou |
+|---|---|---|
+| 1 | **q09 (prazo no Japão):** não há resposta na base, mas a tabela de países (`quantum_returns.md` 6.1) marca 0.893, acima do limiar, e o agente aplicou o prazo geral de 30 dias. Similaridade alta não é evidência: falta no prompt a regra "país fora da tabela → não responda e encaminhe". | Prompt |
+| 2 | **q11 e q12 (Quantum Care):** a busca structural põe a evidência em 1º lugar, mas o roteador por palavras-chave classificava a pergunta como `outros` e respondia "não encontrei" sem buscar (latência de 1 ms). Corrigimos com os radicais `quantum care`, `franquia`, `seller`, `marketplace`, `lacre` etc. (`router.py` e `tests/test_router.py`), mas cada documento novo na base exige lembrar de atualizar o roteador. | Integração |
+| 4 | **v1-1 (fone quebrado) e q08 (criptomoeda):** o roteador ainda é por palavras-chave. A q08 cai em `outros` e é encaminhada sem passar pela busca (o resultado é o esperado, mas por acaso). Na v1-1, o LLM foi chamado e a resposta caiu na validação do `agent.py` (fonte fora dos trechos buscados ou sem fonte), que devolve `needs_human = true` sem resposta parcial. No v1 o agente explicava a política e também pedia atendente. É mais seguro, mas menos útil. | Integração / validação |
+| 3 | **g03 (prazo do reembolso):** a evidência (`quantum_returns.md` 5.1) fica em 5º; 3.1, 5.2 e FAQ 1.3 ficam na frente com scores quase iguais (0.906, 0.903, 0.902). Os chunks de prazos da mesma política são parecidos demais para o e5-small, e o k = 3 não alcança. | Chunking / índice |

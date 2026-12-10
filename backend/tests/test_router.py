@@ -19,3 +19,12 @@ def test_rotear_mantem_recusa_prioritaria():
 
 def test_rotear_pergunta_de_criptomoeda_fora_do_escopo():
     assert router.rotear("Vocês aceitam pagamento em criptomoeda?") == "outros"
+
+
+def test_rotear_quantum_care_e_marketplace_vao_para_politica():
+    assert router.rotear("Qual a franquia do plano Quantum Care Plus?") == "politica"
+    assert router.rotear(
+        "Comprei uma air fryer de um seller parceiro do marketplace que tem o selo Certificado. "
+        "Posso contratar o Quantum Care?"
+    ) == "politica"
+    assert router.rotear("Comprei um software, abri o lacre e me arrependi. Ainda posso devolver?") == "politica"

@@ -91,6 +91,10 @@ _POLITICA = [
     "danific", "chiado", "ruido", "arrepend", "prazo", "frete", "entrega", "cancel", "nota fiscal",
     "pagamento", "pagar", "extravi", "sumiu", "perd", "atras", "endereco", "atendente", "atendimento",
     "horario", "golpe", "senha", "dados", "preco", "politica", "recondicionad", "usado",
+    # Aula 03: garantia estendida (quantum_care.md) e marketplace. Sem estes radicais, as perguntas
+    # do Quantum Care caíam em "outros" e nem chegavam à busca (q11, q12 do teste v2).
+    "quantum care", "garantia estendida", "franquia", "seller", "marketplace", "lacre", "cobertura",
+    "acionar", "assistencia tecnica",
 ]
 
 

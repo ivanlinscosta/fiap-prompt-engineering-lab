@@ -3,21 +3,20 @@
 Fluxo completo (o que vocês vão construir):
 
     1. rotear    -> router.rotear(mensagem) decide: pedido, politica, ambos, recusa ou outros
-    2. buscar    -> kb.buscar(pergunta) traz os trechos das políticas com score
+    2. buscar    -> kb_backend.buscar(pergunta) traz os trechos das políticas com score
     3. consultar -> quantum_client.consultar_pedido(numero) e consultar_envio(numero) trazem os dados reais
-    4. gerar     -> monta o prompt de prompts/agente_v1.md e chama llm_client.gerar(prompt)
+    4. gerar     -> monta o prompt selecionado por kb_backend e chama llm_client.gerar(prompt)
     5. validar   -> confere o JSON do LLM contra o ChatResponse antes de devolver ao front
 
 """
 
 import json
 from html import escape
-from pathlib import Path
 
 import httpx
 
 import config
-import kb
+import kb_backend
 import llm_client
 import quantum_client
 import router
@@ -38,23 +37,23 @@ CONFIRMAR = (
     "Vou encaminhar para um atendente humano confirmar com você."
 )
 
-# Modelo do prompt. É usado com .format(documentos=..., dados_pedido=..., pergunta=...).
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "agente_v1.md"
-
-
 def como_xml(trechos: list[dict]) -> str:
-    """Converte os trechos devolvidos por kb.buscar() em XML para o bloco <documentos> do prompt.
+    """Converte os trechos devolvidos por kb_backend.buscar() em XML para o bloco <documentos>.
 
     Cada trecho vira uma linha no formato:
 
-        <doc id="quantum_returns.md" secao="3.1" score="0.84">texto do trecho</doc>
+        <doc id="quantum_returns.md" secao="3.1" versao="2.0" status="vigente" score="0.84">
+          texto do trecho
+        </doc>
 
     Score com 2 casas decimais. Lista vazia vira string vazia.
     """
     return "\n".join(
-        '<doc id="{doc}" secao="{secao}" score="{score:.2f}">{texto}</doc>'.format(
+        '<doc id="{doc}" secao="{secao}" versao="{versao}" status="{status}" score="{score:.2f}">{texto}</doc>'.format(
             doc=escape(str(trecho["doc"]), quote=True),
             secao=escape(str(trecho["secao"]), quote=True),
+            versao=escape(str(trecho.get("versao", "")), quote=True),
+            status=escape(str(trecho.get("status", "")), quote=True),
             score=float(trecho["score"]),
             texto=escape(str(trecho["texto"])),
         )
@@ -77,7 +76,7 @@ def responder(req: ChatRequest) -> ChatResponse:
     if intent in {"politica", "ambos"}:
         trechos = [
             trecho
-            for trecho in kb.buscar(req.message, k=3)
+            for trecho in kb_backend.buscar(req.message)
             if trecho["score"] >= LIMIAR
         ]
         if not trechos:
@@ -121,7 +120,7 @@ def responder(req: ChatRequest) -> ChatResponse:
             )
 
     dados_pedido = json.dumps({"pedido": pedido, "envio": envio}, ensure_ascii=False)
-    prompt = PROMPT_PATH.read_text(encoding="utf-8").format(
+    prompt = kb_backend.prompt_path().read_text(encoding="utf-8").format(
         documentos=como_xml(trechos),
         dados_pedido=dados_pedido,
         pergunta=req.message,

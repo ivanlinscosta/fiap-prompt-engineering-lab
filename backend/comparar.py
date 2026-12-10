@@ -1,7 +1,7 @@
 """Compara estratégias de chunking (Aula 03 · Lab 2 · Parte 3).
 
-O grupo escreve medir(): as métricas de UMA pergunta (TODO). O resto (rodar as buscas, somar as
-perguntas, gravar o .md e o .json) já está pronto.
+`medir()` calcula as métricas de UMA pergunta. O resto (rodar as buscas, somar as perguntas,
+gravar o .md e o .json) também está pronto.
 
 A primeira linha é sempre o v1 do grupo (raio_x.py: o kb.trechos() da Aula 02, em memória, sem
 filtro). Depois, cada coleção do Qdrant (uma por estratégia ou tamanho), com e sem o filtro de
@@ -68,12 +68,16 @@ def medir(resultados: list[dict], pergunta: dict) -> dict:
     - tokens: o custo do contexto, metricas.tokens() dos textos que iriam ao prompt;
     - desatualizados: quantos dos K primeiros têm status diferente de "vigente".
     """
-    # TODO [Aula 03 · Lab 2 · Parte 3] Calcule as cinco métricas acima.
-    #   Os textos que iriam ao prompt são metricas.contexto(c) dos K primeiros, sem repetir: no
-    #   parent_child, o mesmo pai pode vir duas vezes (list(dict.fromkeys(...)) tira a repetição).
-    #   O status pode faltar nos trechos do v1: use c.get("status", "vigente").
-    # Teste: python comparar.py. A linha do v1 e as das coleções aparecem com Hit@3, MRR e tokens.
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()")
+    posicao = metricas.posicao(resultados, pergunta)
+    top = resultados[:K]
+    textos = list(dict.fromkeys(metricas.contexto(c) for c in top))
+    return {
+        "posicao": posicao,
+        "hit3": posicao is not None and posicao <= K,
+        "rr": 1 / posicao if posicao is not None else 0,
+        "tokens": metricas.tokens(textos),
+        "desatualizados": sum(c.get("status", "vigente") != "vigente" for c in top),
+    }
 
 
 def avaliar(
