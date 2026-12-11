@@ -57,25 +57,29 @@ V1 = "v1 do grupo"
 
 
 def medir(resultados: list[dict], pergunta: dict) -> dict:
-    """Métricas de UMA pergunta, a partir da lista que a busca devolveu (do maior para o menor score,
-    até K_MRR itens). Devolve, por exemplo:
+    """Calcula as métricas de recuperação para uma pergunta."""
+    top = resultados[:K]
 
-        {"posicao": 2, "hit3": True, "rr": 0.5, "tokens": 310, "desatualizados": 1}
+    pos = metricas.posicao(resultados, pergunta)
 
-    - posicao: 1, 2, 3... do primeiro chunk certo (metricas.posicao já faz isso), ou None;
-    - hit3: o chunk certo está entre os K primeiros;
-    - rr: 1 / posicao, ou 0 quando não há chunk certo (a média de rr é o MRR);
-    - tokens: o custo do contexto, metricas.tokens() dos textos que iriam ao prompt;
-    - desatualizados: quantos dos K primeiros têm status diferente de "vigente".
-    """
-    # TODO [Aula 03 · Lab 2 · Parte 3] Calcule as cinco métricas acima.
-    #   Os textos que iriam ao prompt são metricas.contexto(c) dos K primeiros, sem repetir: no
-    #   parent_child, o mesmo pai pode vir duas vezes (list(dict.fromkeys(...)) tira a repetição).
-    #   O status pode faltar nos trechos do v1: use c.get("status", "vigente").
-    # Teste: python comparar.py. A linha do v1 e as das coleções aparecem com Hit@3, MRR e tokens.
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()")
+    # Textos que iriam ao prompt, sem duplicatas e na ordem da busca.
+    contextos = list(
+        dict.fromkeys(metricas.contexto(c) for c in top)
+    )
+
+    return {
+        "posicao": pos,
+        "hit3": pos is not None and pos <= K,
+        "rr": 1 / pos if pos is not None else 0.0,
+        "tokens": metricas.tokens(contextos),
+        "desatualizados": sum(
+            c.get("status", "vigente") != "vigente"
+            for c in top
+        ),
+    }
 
 
+    
 def avaliar(
     nome: str,
     perguntas: list[dict],

@@ -12,19 +12,20 @@ CLI:
     python kb.py indexar
     python kb.py buscar "Quantos dias tenho para devolver?"
 
-Lembretes para o modelo intfloat/multilingual-e5-small (config.EMBEDDING_MODEL):
-  - Trechos da base recebem o prefixo "passage: "; perguntas recebem "query: ".
-  - Use normalize_embeddings=True em model.encode(): assim o produto escalar é o cosseno.
-  - Use o MESMO modelo na indexação e na busca. Trocou o modelo? Rode indexar de novo.
-
-Dependências: pip install -r requirements-lab2.txt
-Importe numpy e sentence_transformers DENTRO das funções, para o backend subir sem elas.
+Os embeddings são gerados pelo endpoint OpenAI-compatible do gateway FIAP:
+  - Trechos recebem o prefixo "passage: "; perguntas recebem "query: ".
+  - Os vetores são normalizados; o produto escalar entre vetores normalizados é o cosseno.
+  - O mesmo modelo EMBEDDING_MODEL deve ser usado na indexação e na busca.
 """
 
 import argparse
 import json
+import re
 import sys
+from functools import lru_cache
 from pathlib import Path
+
+import httpx
 
 import config
 
@@ -32,47 +33,144 @@ VETORES_PATH = config.KB_INDEX_DIR / "vetores.npy"
 META_PATH = config.KB_INDEX_DIR / "meta.json"
 
 
+# Alterado GRUPO 3 — Antes: os trechos eram separados manualmente sem título ou cache do índice.
+# Foi alterado: a leitura passou a usar expressão regular, extrair título e listar metadados completos.
+# Como ficou: cada trecho contém doc, secao, titulo, versao, vigencia e texto normalizado.
 def trechos(pasta: Path | str = config.DATASET_DIR) -> list[dict]:
-    """Lê os arquivos quantum_*.md da pasta e divide cada um por seção "## ".
+    """Lê os arquivos quantum_*.md da pasta e divide cada um por seção "## "."""
+    resultado = []
+    for arquivo in sorted(Path(pasta).glob("quantum_*.md")):
+        cabecalho, *secoes = re.split(
+            r"^## ",
+            arquivo.read_text(encoding="utf-8"),
+            flags=re.MULTILINE,
+        )
+        meta = dict(
+            re.findall(
+                r"^-\s*([^:]+):\s*(.+)$",
+                cabecalho,
+                flags=re.MULTILINE,
+            )
+        )
+        for bloco in secoes:
+            titulo, _, corpo = bloco.partition("\n")
+            numero, _, nome = titulo.strip().partition(" ")
+            texto = " ".join(corpo.split())
+            if texto:
+                resultado.append(
+                    {
+                        "doc": arquivo.name,
+                        "secao": numero,
+                        "titulo": nome.strip(),
+                        "versao": meta.get("Versão", ""),
+                        "vigencia": meta.get("Vigência", ""),
+                        "texto": texto,
+                    }
+                )
+    return resultado
 
-    Devolve uma lista de dicionários, um por seção:
-        {
-            "doc": "quantum_returns.md",
-            "secao": "3.1",              # número/título da seção, como aparece no "## "
-            "versao": "2.0",             # do cabeçalho do documento
-            "vigencia": "2026-01-01",    # do cabeçalho do documento
-            "texto": "...conteúdo da seção...",
-        }
-    """
-    # TODO [Lab 2 · Parte 1] Percorra sorted(Path(pasta).glob("quantum_*.md")) e quebre o texto
-    # nas linhas que começam com "## ". Versão e vigência estão no cabeçalho ("- Versão: 3.2").
-    # Confira o resultado com GET /api/v1/kb/chunks: devem sair 42 trechos com os mesmos doc e secao.
-    raise NotImplementedError("Lab 2 · Parte 1: implemente trechos(pasta) em kb.py")
 
-
+# Alterado GRUPO 3 — Antes: indexar() usava chamadas FIAP avulsas e gravava o meta como lista simples.
+# Foi alterado: usa os títulos junto ao texto e grava modelo e trechos em um único objeto JSON.
+# Como ficou: o índice identifica o modelo usado e permite validação antes da busca.
 def indexar() -> None:
-    """Gera os embeddings de todos os trechos e grava o índice em kb_index/.
+    """Gera os embeddings dos trechos e grava vetores.npy e meta.json."""
+    import numpy as np
 
-    Arquivos gerados:
-        kb_index/vetores.npy  -> matriz (n_trechos, dim) com embeddings normalizados
-        kb_index/meta.json    -> lista de trechos na mesma ordem das linhas da matriz
-    """
-    # TODO [Lab 2 · Parte 1] SentenceTransformer(config.EMBEDDING_MODEL).encode(
-    # ["passage: " + t["texto"] for t in ts], normalize_embeddings=True). Grave com np.save
-    # e json.dump(ensure_ascii=False). Crie a pasta com config.KB_INDEX_DIR.mkdir(exist_ok=True).
-    raise NotImplementedError("Lab 2 · Parte 1: implemente indexar() em kb.py")
+    ts = trechos()
+    if not ts:
+        raise FileNotFoundError(
+            f"Nenhum quantum_*.md em {config.DATASET_DIR}. Rode: python baixar_kb.py"
+        )
+
+    vetores = _embed(
+        [f"passage: {t['titulo']}. {t['texto']}" for t in ts]
+    )
+    vetores = vetores / np.maximum(
+        np.linalg.norm(vetores, axis=1, keepdims=True),
+        1e-12,
+    )
+
+    config.KB_INDEX_DIR.mkdir(exist_ok=True)
+    np.save(VETORES_PATH, vetores)
+    META_PATH.write_text(
+        json.dumps(
+            {"modelo": config.EMBEDDING_MODEL, "trechos": ts},
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+    _indice.cache_clear()
 
 
+# Alterado GRUPO 3 — Antes: não havia uma função comum de embeddings adaptada ao gateway.
+# Foi alterado: criada _embed() com autenticação Bearer e POST em /embeddings.
+# Como ficou: indexar e buscar usam o mesmo modelo fiap-embedding e o mesmo formato normalizado.
+def _embed(textos: list[str]):
+    import numpy as np
+
+    response = httpx.post(
+        f"{config.LLM_BASE_URL}/embeddings",
+        headers={
+            "Authorization": f"Bearer {config.LLM_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={"model": config.EMBEDDING_MODEL, "input": textos},
+        timeout=60.0,
+    )
+    response.raise_for_status()
+    dados = response.json()["data"]
+    dados.sort(key=lambda item: item["index"])
+    return np.asarray(
+        [item["embedding"] for item in dados],
+        dtype=np.float32,
+    )
+
+
+# Alterado GRUPO 3 — Antes: buscar() carregava cada índice diretamente e não validava modelo.
+# Foi alterado: usa cache por _indice(), valida modelo novo e aceita índice legado por compatibilidade.
+# Como ficou: buscar retorna os trechos com score real de similaridade de cosseno.
 def buscar(pergunta: str, k: int = 3) -> list[dict]:
-    """Devolve os k trechos mais parecidos com a pergunta, do maior para o menor score.
+    """Devolve os k trechos mais parecidos com a pergunta, do maior para o menor score."""
+    import numpy as np
 
-    Cada item é o dicionário de meta.json acrescido de "score" (float, cosseno de 0 a 1):
-        {"doc": "...", "secao": "...", "versao": "...", "vigencia": "...", "texto": "...", "score": 0.84}
-    """
-    # TODO [Lab 2 · Parte 1] Carregue vetores.npy e meta.json (de preferência uma vez só, em cache),
-    # gere o embedding de "query: " + pergunta com normalize_embeddings=True e calcule
-    # vetores @ q. Use np.argsort(-scores)[:k] e converta o score com float().
-    raise NotImplementedError("Lab 2 · Parte 1: implemente buscar(pergunta, k) em kb.py")
+    vetores, meta = _indice()
+    query = _embed(["query: " + pergunta])[0]
+    query = query / max(np.linalg.norm(query), 1e-12)
+    scores = vetores @ query
+    indices = np.argsort(-scores)[:k]
+    return [
+        {**meta[int(indice)], "score": float(scores[int(indice)])}
+        for indice in indices
+    ]
+
+
+@lru_cache(maxsize=1)
+def _indice():
+    import numpy as np
+
+    if not VETORES_PATH.exists() or not META_PATH.exists():
+        raise RuntimeError("Índice da base não encontrado. Execute: python kb.py indexar")
+
+    dados = json.loads(META_PATH.read_text(encoding="utf-8"))
+
+    if isinstance(dados, dict):
+        modelo = dados.get("modelo")
+        if modelo and modelo != config.EMBEDDING_MODEL:
+            raise RuntimeError(
+                f"Índice gerado com {modelo}. Rode: python kb.py indexar"
+            )
+        trechos_meta = dados["trechos"]
+    else:
+        trechos_meta = dados
+
+    return np.load(VETORES_PATH), trechos_meta
+
+
+@lru_cache(maxsize=1)
+def _modelo():
+    return config.EMBEDDING_MODEL
 
 
 def _cli() -> int:
@@ -94,8 +192,8 @@ def _cli() -> int:
                 print(f"{pos}. {marca}{t['score']:.3f}  {t['doc']} · {t['secao']}")
                 print(f"   {t['texto'][:160].strip()}...")
             print(f"\n(limiar atual: {config.KB_LIMIAR:.2f})")
-    except NotImplementedError as erro:
-        print(f"Ainda não implementado. {erro}")
+    except (FileNotFoundError, RuntimeError) as erro:
+        print(f"Erro na base de conhecimento: {erro}")
         return 1
     return 0
 

@@ -46,7 +46,7 @@ PASTAS = [config.DATASET_DIR, config.DATASET_LAB3_DIR]
 
 
 # ---------------------------------------------------------------- leitura dos documentos
-
+max_palavras = 120
 
 def _sem_acento(texto: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
@@ -73,6 +73,9 @@ def documentos(pastas: list[Path] | None = None) -> list[dict]:
                 }
             )
     return docs
+
+
+
 
 
 def secoes(pastas: list[Path] | None = None) -> list[dict]:
@@ -205,20 +208,43 @@ def recursive(max_palavras: int = 120, pastas: list[Path] | None = None) -> list
     return chunks
 
 
-def structural(max_palavras: int = 120, pastas: list[Path] | None = None) -> list[dict]:
-    """Chunking estrutural: respeita as seções e leva o caminho de títulos para dentro do texto.
+#def structural(max_palavras: int = 120, pastas: list[Path] | None = None) -> list[dict]:
+#    """Chunking estrutural: respeita as seções e leva o caminho de títulos para dentro do texto.
 
-    Para cada seção de secoes() (o corte por seção do trechos() do v1):
-      - o texto do chunk começa pelo caminho, ex.:
-        "Política de Trocas e Devoluções › 3.3 Produtos que não podem ser devolvidos...\\n<texto>";
-      - seção com mais de max_palavras vira vários chunks, todos começando pelo mesmo caminho.
-    """
-    # TODO [Aula 03 · Lab 2 · Parte 2] Para cada s em secoes(pastas):
-    #   - divida s["texto"] em pedaços com agrupar_frases(s["texto"], max_palavras);
-    #   - para cada pedaço, gere {**s, "texto": f'{s["caminho"]}\n{pedaco}'} (caminho + quebra de linha + pedaço).
-    # Devolva a lista. Teste: python chunkers.py teste
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 2: implemente structural() em chunkers.py")
+#    Para cada seção de secoes() (o corte por seção do trechos() do v1):
+#      - o texto do chunk começa pelo caminho, ex.:
+#        "Política de Trocas e Devoluções › 3.3 Produtos que não podem ser devolvidos...\\n<texto>";
+#      - seção com mais de max_palavras vira vários chunks, todos começando pelo mesmo caminho.
+#    """
+## T ODO [Aula 03 · Lab 2 · Parte 2] Para cada s em secoes(pastas):
+##   - divida s["texto"] em pedaços com agrupar_frases(s["texto"], max_palavras);
+#   - para cada pedaço, gere {**s, "texto": f'{s["caminho"]}\n{pedaco}'} (caminho + quebra de linha + pedaço).
+# Devolva a lista. Teste: python chunkers.py teste
+#    raise NotImplementedError("Aula 03 · Lab 2 · Parte 2: implemente structural() em chunkers.py")
 
+#  Regra Implementada.
+def structural(
+    max_palavras: int = 120,
+    pastas: list[Path] | None = None,
+) -> list[dict]:
+    """Divide cada seção em chunks com metadados e caminho de títulos."""
+    if max_palavras <= 0:
+        raise ValueError("max_palavras deve ser maior que zero.")
+
+    chunks = []
+
+    for s in secoes(pastas):
+        pedacos = agrupar_frases(s["texto"], max_palavras)
+
+        for pedaco in pedacos:
+            chunks.append(
+                {
+                    **s,
+                    "texto": f'{s["caminho"]}\n{pedaco}',
+                }
+            )
+
+    return chunks
 
 def parent_child(max_filho: int = 40, pastas: list[Path] | None = None) -> list[dict]:
     """Desafio opcional. Filhos pequenos (até max_filho palavras) vão para o embedding;

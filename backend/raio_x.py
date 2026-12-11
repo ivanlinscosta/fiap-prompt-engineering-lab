@@ -20,6 +20,7 @@ from pathlib import Path
 import chunkers
 import config
 import metricas
+import numpy as np
 
 PASTAS = [config.DATASET_DIR, config.DATASET_LAB3_DIR]
 
