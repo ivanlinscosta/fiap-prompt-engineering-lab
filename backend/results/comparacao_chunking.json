@@ -1,0 +1,102 @@
+{
+ "gerado_em": "2026-12-10 15:11",
+ "k": 3,
+ "modelo": "intfloat/multilingual-e5-small",
+ "resultados": [
+  {
+   "colecao": "v1 do grupo",
+   "filtro_vigente": false,
+   "erro": "v1 indisponível: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_secao",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_secao",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed30",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed30",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed120",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed120",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed240",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed240",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed15",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_fixed15",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_recursive",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_recursive",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_structural",
+   "filtro_vigente": false,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  },
+  {
+   "colecao": "quantum_kb_structural",
+   "filtro_vigente": true,
+   "erro": "TODO: Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()"
+  }
+ ]
+}
