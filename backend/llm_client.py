@@ -5,13 +5,18 @@ no formato ChatResponse (o formato é pedido na seção # FORMATO de prompts/age
 
 Provedores (LLM_PROVIDER no .env):
   - mock: já funciona, sem chave. Devolve um JSON válido para testar o fluxo de ponta a ponta.
-  - openai | anthropic | gemini: substitua pelo llm_client.py da Aula 01.
+  - openai: OpenAI ou gateway compatível (LLM_BASE_URL), com LLM_API_KEY e LLM_MODEL.
+  - anthropic | gemini: não implementados.
 """
 
 import json
 import re
 
+import httpx
+
 import config
+
+TIMEOUT_S = 25.0  # com 1 nova tentativa, cabe nos 60 s do front
 
 # Lê as tags <doc ...> que como_xml() coloca no prompt, para o mock citar uma fonte de verdade.
 _DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>[\d.]+)"[^>]*>')
@@ -37,19 +42,40 @@ def _gerar_mock(prompt: str) -> str:
     return json.dumps(resposta, ensure_ascii=False)
 
 
-# TODO [Lab 2 · Parte 2] Substitua pelo llm_client.py da Aula 01.
-# Dica: mantenha a assinatura gerar(prompt) -> str, use config.LLM_API_KEY e config.LLM_MODEL e peça JSON
-# (temperature baixa). Se o modelo cercar o JSON com ```json, remova as cercas antes de devolver.
+def _sem_cercas(texto: str) -> str:
+    return re.sub(r"^```(?:json)?\s*|\s*```$", "", texto.strip())
+
+
+def _http_client() -> httpx.Client:
+    return httpx.Client(timeout=TIMEOUT_S)
+
+
 def _gerar_openai(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (openai)")
+    from openai import OpenAI  # importado aqui para o modo mock não depender do SDK
+
+    with OpenAI(
+        api_key=config.LLM_API_KEY,
+        base_url=config.LLM_BASE_URL or None,
+        timeout=TIMEOUT_S,
+        max_retries=1,
+        http_client=_http_client(),
+    ) as cliente:
+        resposta = cliente.chat.completions.create(
+            model=config.LLM_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0,
+            response_format={"type": "json_object"},
+            **({"reasoning_effort": config.LLM_REASONING_EFFORT} if config.LLM_REASONING_EFFORT else {}),
+        )
+    return _sem_cercas(resposta.choices[0].message.content or "")
 
 
 def _gerar_anthropic(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (anthropic)")
+    raise NotImplementedError("Provedor anthropic não implementado")
 
 
 def _gerar_gemini(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (gemini)")
+    raise NotImplementedError("Provedor gemini não implementado")
 
 
 _PROVEDORES = {
