@@ -217,7 +217,12 @@ def structural(max_palavras: int = 120, pastas: list[Path] | None = None) -> lis
     #   - divida s["texto"] em pedaços com agrupar_frases(s["texto"], max_palavras);
     #   - para cada pedaço, gere {**s, "texto": f'{s["caminho"]}\n{pedaco}'} (caminho + quebra de linha + pedaço).
     # Devolva a lista. Teste: python chunkers.py teste
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 2: implemente structural() em chunkers.py")
+    chunks = []
+    for s in secoes(pastas):
+        for pedaco in agrupar_frases(s["texto"], max_palavras):
+            # o texto do chunk: o caminho, uma quebra de linha e o pedaço
+            chunks.append({**s, "texto": f'{s["caminho"]}\n{pedaco}'})
+    return chunks
 
 
 def parent_child(max_filho: int = 40, pastas: list[Path] | None = None) -> list[dict]:

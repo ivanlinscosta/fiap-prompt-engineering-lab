@@ -73,7 +73,18 @@ def medir(resultados: list[dict], pergunta: dict) -> dict:
     #   parent_child, o mesmo pai pode vir duas vezes (list(dict.fromkeys(...)) tira a repetição).
     #   O status pode faltar nos trechos do v1: use c.get("status", "vigente").
     # Teste: python comparar.py. A linha do v1 e as das coleções aparecem com Hit@3, MRR e tokens.
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()")
+    top = resultados[:K]
+    pos = metricas.posicao(resultados, pergunta)
+    # metricas.contexto(c) de cada c do top, sem repetir
+    contextos = list(dict.fromkeys(metricas.contexto(c) for c in top))
+    return {
+        "posicao": pos,
+        "hit3": pos is not None and pos <= K,
+        "rr": 1 / pos if pos is not None else 0,
+        "tokens": metricas.tokens(contextos),
+        "desatualizados": sum(c.get("status", "vigente") != "vigente" for c in top),
+    }
+
 
 
 def avaliar(

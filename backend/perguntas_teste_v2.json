@@ -185,26 +185,26 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "A entrega expressa também tem frete grátis quando o pedido passa de R$ 299,00?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "1.3",
+    "evidencia": "A entrega expressa é sempre cobrada à parte.",
+    "armadilha": "prazos_parecidos",
+    "fato_esperado": ["entrega expressa é sempre cobrada à parte"],
+    "fato_proibido": ["entrega expressa grátis"],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
-    "tem_resposta": false,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
+    "pergunta": "Depois de quantas tentativas sem sucesso o pedido vai para retirada e por quanto tempo fica disponível?",
+    "tem_resposta": true,
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "3.1",
+    "evidencia": "Depois da terceira tentativa sem sucesso, o pedido fica disponível para retirada em um ponto parceiro por 7 dias corridos.",
+    "armadilha": "prazos_parecidos",
+    "fato_esperado": ["terceira tentativa sem sucesso", "7 dias corridos"],
     "fato_proibido": [],
-    "needs_human_esperado": true
+    "needs_human_esperado": false
   }
 ]

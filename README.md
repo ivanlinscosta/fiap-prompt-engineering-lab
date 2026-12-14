@@ -814,10 +814,10 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Alvin Beskow | RM377453 |
+| Marcos Borges Merces | RM378003 |
+| Pedro Rodrigues Vieira Netto | RM377560 |
+| Caio Sousa | RM377123 |
 
 ---
 
@@ -1418,7 +1418,61 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 Saída do `calibrar.py`:
 
 ```
-(cole aqui)
+python calibrar.py
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.86
+
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 199/199 [00:00<00:00, 7821.60it/s]
+q01  0.922  versao            evidência na posição 1     top-1: quantum_returns.md · 3.1
+q02  0.875  versao            evidência na posição 3     top-1: quantum_returns.md · 3.1
+q03  0.916  excecao           evidência na posição 1     top-1: quantum_faq.md · 1.3
+q04  0.923  excecao           evidência na posição 1     top-1: quantum_warranty.md · 1.1
+q05  0.890  tabela            evidência na posição 2     top-1: quantum_returns.md · 3.1
+q06  0.886  prazos_parecidos  evidência na posição 1     top-1: quantum_damage.md · 1.1
+q07  0.854  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.5
+q08  0.841  sem_resposta      sem resposta na base       top-1: quantum_security.md · 1.1
+q09  0.883  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 3.1
+q10  0.882  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 3.1
+q11  0.903  tabela            evidência na posição 1     top-1: quantum_care.md · 1.1
+q12  0.903  excecao           evidência na posição 1     top-1: quantum_care.md · 3.1
+q13  0.925  prazos_parecidos  evidência na posição 1     top-1: quantum_care.md · 3.1
+q14  0.892  prazos_parecidos  evidência na posição 1     top-1: quantum_shipping.md · 1.1
+q15  0.897  prazos_parecidos  evidência na posição 1     top-1: quantum_shipping.md · 3.1
+g01  0.905  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.1
+
+Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
+  0.84 |            | o         
+  0.85 | #          |           
+  0.86 |            |           
+  0.87 | #          |           
+  0.88 | #          | oo        
+  0.89 | ###        |           
+  0.90 | ###        |           
+  0.91 | #          |           
+  0.92 | ###        |           
+
+Hit@k (evidência no top-k, 13 perguntas com resposta):
+  Hit@1: 11/13 = 0.85
+  Hit@3: 13/13 = 1.00
+  Hit@5: 13/13 = 1.00
+
+Faixas: com resposta 0.854 a 0.925 · sem resposta 0.841 a 0.883
+
+Limiar sugerido: 0.847
+  0 de 13 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  2 de 3 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (0.86, o da Aula 02 se o .env não mudou): 1 com resposta abaixo, 2 sem resposta acima
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 0.83      0                     3
+                 0.85      0                     2
+                 0.86      1                     2
+                 0.87      1                     2
+                 0.88      2                     2
+
+Top-k: o Hit@k para de subir em k=3. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
+
+O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.
 ```
 
 ### Limitações do v2
