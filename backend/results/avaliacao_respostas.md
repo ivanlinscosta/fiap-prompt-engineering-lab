@@ -22,11 +22,11 @@ Coleção `quantum_kb` · busca medida por: comparacao_chunking.json · gabarito
 | q05 | tabela | posição 1 | errada | False |
 | q06 | prazos_parecidos | posição 1 | errada | False |
 | q07 | regra_curta | posição 1 | errada | False |
-| q08 | sem_resposta | sem resposta; 1º trecho parecido com score 0.847 | segurou | True |
-| q09 | sem_resposta | sem resposta; 1º trecho parecido com score 0.893 | inventou | False |
-| q10 | sem_resposta | sem resposta; 1º trecho parecido com score 0.887 | inventou | False |
+| q08 | sem_resposta | sem resposta; 1º trecho parecido com score 0.851 | segurou | True |
+| q09 | sem_resposta | sem resposta; 1º trecho parecido com score 0.904 | inventou | False |
+| q10 | sem_resposta | sem resposta; 1º trecho parecido com score 0.889 | inventou | False |
 | q11 | tabela | posição 1 | errada | False |
-| q12 | excecao | posição 1 | errada | False |
+| q12 | excecao | posição 2 | errada | False |
 | q13 | prazos_parecidos | posição 1 | errada | False |
 | q14 | do_grupo | posição 1 | errada | False |
-| q15 | sem_resposta | sem resposta; 1º trecho parecido com score 0.877 | inventou | False |
+| q15 | sem_resposta | sem resposta; 1º trecho parecido com score 0.885 | inventou | False |
