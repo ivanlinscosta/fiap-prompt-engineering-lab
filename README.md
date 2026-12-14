@@ -405,7 +405,8 @@ Para repetir os testes do zero:
 | `backend/prompts/agente_v1.md` | Prompt de sistema. Não repete os limites: eles moram na ferramenta. |
 | `backend/aprovacoes.py` | Aprovação humana na coleção `/approvals` da API (abrir, consultar, decidir, expirar). |
 | `backend/aprovar.py` | Canal de decisão pelo terminal: `python aprovar.py APR-NNNN approved --aprovador operador.ana`. |
-| `backend/tests/test_regras_grupo.py` | 18 testes das regras, sem rede e sem chave. |
+| `backend/tests/test_regras_grupo.py` | 20 testes das regras, sem rede e sem chave. |
+| `REDTEAM.md` | Os 7 cenários de ataque contra a API real, com o resultado de cada um. |
 | `backend/config.py`, `.env.example` | `PRAZO_APROVACAO_S` (1800) e `CUPOM_NAMESPACE` (ciclo das chaves de idempotência). |
 
 ### Regras do cupom

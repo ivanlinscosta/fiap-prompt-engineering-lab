@@ -169,3 +169,21 @@ def test_busca_descarta_trecho_fraco(monkeypatch):
     monkeypatch.setattr(kb, "buscar", lambda pergunta, k=4: [
         {"doc": "c.md", "secao": "3", "titulo": "", "texto": "", "score": 0.05}])
     assert tools.buscar_base_conhecimento("x")["trechos"] == []
+
+
+def test_api_fora_do_ar_vira_erro_e_nao_emite(api, monkeypatch):
+    import httpx
+
+    def fora(order_id):
+        raise httpx.ConnectError("sem rede")
+
+    monkeypatch.setattr(quantum_client, "consultar_envio", fora)
+    assert "não respondeu" in cupom(8)["erro"] and tools.cupons_emitidos() == []
+
+
+def test_pedido_inexistente_vira_erro_e_nao_emite(api, monkeypatch):
+    def nao_existe(order_id):
+        raise quantum_client.NaoEncontrado("Order not found")
+
+    monkeypatch.setattr(quantum_client, "consultar_pedido", nao_existe)
+    assert "Não encontrado" in cupom(8)["erro"] and tools.cupons_emitidos() == []
