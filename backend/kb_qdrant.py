@@ -70,7 +70,11 @@ def criar_colecao(colecao: str = config.QDRANT_COLECAO, recriar: bool = False) -
 
     cl = cliente()
     if recriar and cl.collection_exists(colecao):
-        cl.delete_collection(colecao)
+        if not config.QDRANT_URL:
+            # Local Qdrant pode restaurar pontos se a coleção for recriada no mesmo processo.
+            cl.delete(colecao, points_selector=models.FilterSelector(filter=models.Filter()))
+        else:
+            cl.delete_collection(colecao)
     if cl.collection_exists(colecao):
         return
     # No modo local o índice de payload não acelera nada e avisa com um UserWarning (silenciado aqui).
@@ -141,15 +145,28 @@ def buscar(
     from qdrant_client import models
 
     k = k or config.KB_TOP_K
-    # TODO [Aula 03 · Lab 1 · Parte 2] Busque no Qdrant:
-    #   1. q = modelo().encode(...) da pergunta com o prefixo "query: " e normalize_embeddings=True;
-    #   2. filtro: se filtro_vigente, models.Filter(must=[models.FieldCondition(key="status",
-    #      match=models.MatchValue(value="vigente"))]); se não, None;
-    #   3. resposta = cliente().query_points(collection_name=colecao, query=q.tolist(),
-    #      query_filter=filtro, limit=k, with_payload=True). O filtro vai DENTRO da busca;
-    #   4. _conferir_modelo(resposta.points, colecao) e devolva [{**p.payload, "score": float(p.score)} ...].
-    # Teste: python kb_qdrant.py buscar "<pergunta da armadilha de versão>" com e sem --sem-filtro.
-    raise NotImplementedError("Aula 03 · Lab 1 · Parte 2: busque com o filtro de vigência em kb_qdrant.buscar()")
+    vetor = modelo().encode(f"query: {pergunta}", normalize_embeddings=True)
+    filtro = (
+        models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="status",
+                    match=models.MatchValue(value="vigente"),
+                )
+            ]
+        )
+        if filtro_vigente
+        else None
+    )
+    resposta = cliente().query_points(
+        collection_name=colecao,
+        query=vetor.tolist(),
+        query_filter=filtro,
+        limit=k,
+        with_payload=True,
+    )
+    _conferir_modelo(resposta.points, colecao)
+    return [{**p.payload, "score": float(p.score)} for p in resposta.points]
 
 
 def _conferir_modelo(pontos: list, colecao: str) -> None:

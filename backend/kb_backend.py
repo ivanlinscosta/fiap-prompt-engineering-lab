@@ -1,10 +1,9 @@
-"""Ponte entre o agent.py do grupo e o agente v2 (Aula 03 · Lab 1 · Parte 2). Completo.
+"""Ponte usada pelo agent.py para selecionar o v1 ou o agente v2 (Aula 03 · Lab 1 · Parte 2).
 
-O agent.py é de cada grupo (Aula 02), por isso a Aula 03 não mexe nele. Para ligar o v2, o
-grupo troca duas chamadas no próprio agent.py (veja a seção 18 do README):
+O agent.py delega as etapas de busca e seleção do prompt a este módulo:
 
-    Etapa 2:  kb.buscar(req.message, k=3)       ->  kb_backend.buscar(req.message)
-    Etapa 4:  PROMPT_PATH.read_text(...)         ->  kb_backend.prompt_path().read_text(...)
+    Etapa 2:  kb_backend.buscar(req.message)
+    Etapa 4:  kb_backend.prompt_path().read_text(...)
 
 Quem decide entre v1 e v2 é o KB_BACKEND do .env:
 

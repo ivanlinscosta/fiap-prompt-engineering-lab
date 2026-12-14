@@ -3,22 +3,21 @@
 Fluxo completo (o que vocês vão construir):
 
     1. rotear    -> router.rotear(mensagem) decide: pedido, politica, ambos, recusa ou outros
-    2. buscar    -> kb.buscar(pergunta) traz os trechos das políticas com score
+    2. buscar    -> kb_backend.buscar(pergunta) escolhe a busca conforme KB_BACKEND
     3. consultar -> quantum_client.consultar_pedido(numero) e consultar_envio(numero) trazem os dados reais
-    4. gerar     -> monta o prompt de prompts/agente_v1.md e chama llm_client.gerar(prompt)
+    4. gerar     -> usa kb_backend.prompt_path() e chama llm_client.gerar(prompt)
     5. validar   -> confere o JSON do LLM contra o ChatResponse antes de devolver ao front
 
 """
 
 import json
-from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 import httpx
 from pydantic import ValidationError
 
 import config
-import kb
+import kb_backend
 import llm_client
 import quantum_client
 import router
@@ -39,16 +38,14 @@ CONFIRMAR = (
     "Vou encaminhar para um atendente humano confirmar com você."
 )
 
-# Modelo do prompt. É usado com .format(documentos=..., dados_pedido=..., pergunta=...).
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "agente_v1.md"
-
-
 def como_xml(trechos: list[dict]) -> str:
-    """Converte os trechos devolvidos por kb.buscar() em XML para o bloco <documentos> do prompt.
+    """Converte os trechos devolvidos pela busca em XML para o bloco <documentos> do prompt.
 
     Cada trecho vira uma linha no formato:
 
-        <doc id="quantum_returns.md" secao="3.1" score="0.84">texto do trecho</doc>
+        <doc id="quantum_returns.md" secao="3.1" score="0.84" versao="2.0" status="vigente">
+            texto do trecho
+        </doc>
 
     Score com 2 casas decimais. Lista vazia vira string vazia.
     """
@@ -56,7 +53,9 @@ def como_xml(trechos: list[dict]) -> str:
         (
             f"<doc id={quoteattr(str(t['doc']))} "
             f"secao={quoteattr(str(t['secao']))} "
-            f"score=\"{float(t['score']):.2f}\">"
+            f"score=\"{float(t['score']):.2f}\" "
+            f"versao={quoteattr(str(t.get('versao', '')))} "
+            f"status={quoteattr(str(t.get('status', 'vigente')))}>"
             f"{escape(str(t['texto']))}</doc>"
         )
         for t in trechos
@@ -76,7 +75,7 @@ def responder(req: ChatRequest) -> ChatResponse:
     if intent in {"politica", "ambos"}:
         trechos = [
             trecho
-            for trecho in kb.buscar(req.message, k=3)
+            for trecho in kb_backend.buscar(req.message)
             if float(trecho["score"]) >= LIMIAR
         ]
         if not trechos:
@@ -112,7 +111,7 @@ def responder(req: ChatRequest) -> ChatResponse:
 
         dados_pedido = {"pedido": pedido, "envio": envio}
 
-    modelo = PROMPT_PATH.read_text(encoding="utf-8")
+    modelo = kb_backend.prompt_path().read_text(encoding="utf-8")
     prompt = modelo.format(
         documentos=como_xml(trechos),
         dados_pedido=json.dumps(dados_pedido, ensure_ascii=False),

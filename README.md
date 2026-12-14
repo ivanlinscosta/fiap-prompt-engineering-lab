@@ -947,24 +947,24 @@ O v1 continua funcionando. Quem escolhe é o `KB_BACKEND` do `.env`:
     ├── requirements-lab3.txt  # qdrant-client
     ├── raio_x.py              # o seu v1 diante da base atualizada       completo
     ├── embeddings.py          # como um texto vira vetor                  completo
-    ├── kb_qdrant.py           # coleção, indexar, buscar, paridade        TODO coleção, indexação e busca (Lab 1)
+    ├── kb_qdrant.py           # coleção, indexar, buscar, paridade        completo
     ├── kb_backend.py          # escolhe v1 ou v2 pelo KB_BACKEND          completo
-    ├── chunkers.py            # estratégias de chunking                   TODO structural (Lab 2)
+    ├── chunkers.py            # estratégias de chunking                   completo: structural
     ├── indexar.py             # indexação e varredura de tamanhos         completo
     ├── inspecionar.py         # mostra onde o chunking corta              completo
     ├── calibrar.py            # histograma, Hit@k e limiar                completo
-    ├── comparar.py            # v1 do grupo × estratégias                 TODO métricas (Lab 2)
+    ├── comparar.py            # v1 do grupo × estratégias                 completo: métricas e relatório
     ├── avaliar_respostas.py   # busca certa × resposta certa              completo
     ├── metricas.py            # funções de avaliação                      completo
     ├── lab_api.py             # rotas /api/lab da página                  completo
-    ├── perguntas_teste_v2.json  # 13 perguntas com armadilha e gabarito   2 a preencher
-    └── prompts/agente_v2.md   # prompt do v2                              TODO copiar a v1 + regra
+    ├── perguntas_teste_v2.json  # 15 casos; q14 e q15 do grupo preenchidas
+    └── prompts/agente_v2.md   # prompt do v2                              completo: v1 + regra de vigência
 ```
 
-A Aula 03 **não mexe** nos arquivos que o grupo escreveu na Aula 02 (`agent.py`, `kb.py`,
-`router.py`, `quantum_client.py`, `prompts/agente_v1.md`, `perguntas_teste.json`). Ela **usa** esses
-arquivos: o Raio-X roda o `kb.trechos()` do grupo, a comparação põe o v1 do grupo na primeira
-linha, e as perguntas do grupo entram na avaliação ao lado das armadilhas.
+A ponte `kb_backend.py` mantém o v1 disponível e deixa o `agent.py` selecionar a busca e o prompt
+v1 ou v2 conforme `KB_BACKEND`. Os demais exercícios continuam usando os arquivos do grupo:
+o Raio-X roda `kb.trechos()`, a comparação põe o v1 na primeira linha e as perguntas do grupo
+entram na avaliação ao lado das armadilhas.
 
 ### Preparação (antes do Lab 1)
 
@@ -1079,18 +1079,27 @@ A: O cliente pode devolver o produto em até 30 dias corridos.
 B: O cliente pode devolver o produto em até 7 dias corridos.
    vetor de 384 números, norma 1.00; começo de A: [0.0216, -0.0071, -0.0445, -0.1089]...
    cosseno passage × passage: 0.978   query(A) × passage(B): 0.937
+
+A: Quantos dias tenho para devolver?
+B: O cliente que se arrependeu da compra pode devolver o produto em até 30 dias corridos.
+   cosseno passage × passage: 0.881   query(A) × passage(B): 0.877
+
+A: Quantos dias tenho para devolver?
+B: Vocês aceitam pagamento em criptomoeda?
+   cosseno passage × passage: 0.870   query(A) × passage(B): 0.833
 ```
 
-Regras opostas, vetores quase iguais. O `raio_x.py` roda o **seu** `kb.trechos()` sobre a base
-atualizada, com as suas 10 perguntas da Aula 02 e as armadilhas. Exemplo com um v1 de referência:
+Regras opostas e uma pergunta sem relação ainda produzem similaridades altas. O `raio_x.py` roda
+o **seu** `kb.trechos()` sobre a base atualizada, com as perguntas do grupo e as armadilhas:
 
 ```
-q01  0.931  versao            evidência na posição 2                 top-1: quantum_returns.md v2.0 · 3.1  [SUBSTITUÍDO na posição 1]
-q09  0.904  sem_resposta      sem resposta: PASSA do seu limiar      top-1: quantum_returns.md v3.2 · 6.1
-...
+q01  0.931  versao       evidência na posição 2  top-1: quantum_returns.md v2.0 · 3.1  [SUBSTITUÍDO na posição 1]
+q09  0.904  sem_resposta PASSA do limiar         top-1: quantum_returns.md v3.2 · 6.1
+q15  0.885  sem_resposta PASSA do limiar         top-1: quantum_security.md v1.1 · 1.1
+
 Acerto da busca (Hit@3): 20/20
 Perguntas com um trecho SUBSTITUÍDO no top-3: 7
-Perguntas sem resposta que passam do seu limiar (0.80): 3/3
+Perguntas sem resposta que passam do limiar (0.85): 3/4
 ```
 
 A busca acerta quase tudo e, mesmo assim, o agente responderia "7 dias" e inventaria respostas.
@@ -1114,24 +1123,27 @@ pontos. O `uuid5` gera sempre o mesmo ID para o mesmo trecho, e o upsert sobresc
 Indexe com o mesmo corte do v1 (`secao`) e confira contra o seu v1:
 
 ```bash
-python indexar.py --estrategia secao --colecao quantum_kb
-python indexar.py --estrategia secao --colecao quantum_kb      # de novo
-python kb_qdrant.py paridade
+python indexar.py --estrategia secao --colecao quantum_kb_secao
+python indexar.py --estrategia secao --colecao quantum_kb_secao  # de novo
+python kb_qdrant.py --colecao quantum_kb_secao paridade
+python kb_qdrant.py --colecao quantum_kb_secao info
 ```
 
 ```
 Estratégia secao
   chunks gerados:      47 (2 de versões substituídas)
-  pontos enviados:     47 em 4.6 s
-  pontos na coleção:   47 antes -> 47 depois  (quantum_kb em .../backend/qdrant_data)
+  pontos enviados:     47 em 16.5 s
+  pontos na coleção:   47 antes -> 47 depois  (quantum_kb_secao em .../backend/qdrant_data)
   Contagem igual à anterior: o upsert é idempotente.
 ...
-Mesmo top-1: 22/25 · mesmo conjunto no top-3: 18/25
+Coleção quantum_kb_secao: 47 pontos (45 vigentes, 2 substituídos; estratégia secao)
+Mesmo top-1: 22/25 · mesmo conjunto no top-3: 20/25
 ```
 
 **Funcionou se** a contagem não muda na segunda execução e a paridade com o v1 fica alta. As
 diferenças da paridade vêm da garantia estendida nova (que o v1 não conhece) e do texto que cada
-um manda para o embedding.
+um manda para o embedding. A coleção ativa `quantum_kb` fica reservada para a estratégia escolhida,
+`structural`.
 
 ### Parte 2 · Busca com filtro de vigência (15 min)
 
@@ -1149,14 +1161,20 @@ O filtro vai **dentro** do `query_points`. Um pós-filtro (buscar 3 e jogar fora
 devolveria menos de 3 trechos, e às vezes nenhum.
 
 ```bash
-python kb_qdrant.py buscar "Quantos dias eu tenho para devolver um produto por arrependimento?" --sem-filtro
-python kb_qdrant.py buscar "Quantos dias eu tenho para devolver um produto por arrependimento?"
+python kb_qdrant.py --colecao quantum_kb_secao buscar "Quantos dias eu tenho para devolver um produto por arrependimento?" --sem-filtro
+python kb_qdrant.py --colecao quantum_kb_secao buscar "Quantos dias eu tenho para devolver um produto por arrependimento?"
 ```
 
 ```
+Sem filtro:
 1. ok 0.931  quantum_returns.md v2.0 · 3.1  (secao)  [SUBSTITUÍDO]
 2. ok 0.924  quantum_returns.md v3.2 · 3.1  (secao)
 3. ok 0.899  quantum_returns.md v3.2 · 3.2  (secao)
+
+Com filtro:
+1. ok 0.924  quantum_returns.md v3.2 · 3.1  (secao)
+2. ok 0.899  quantum_returns.md v3.2 · 3.2  (secao)
+3. ok 0.898  quantum_returns.md v3.2 · 6.1  (secao)
 ```
 
 **Funcionou se**, sem a flag, nenhuma linha tem `[SUBSTITUÍDO]` e o 1º lugar é a v3.2 · 3.1. No
@@ -1166,35 +1184,14 @@ painel **Busca**, ligue e desligue o filtro; no **Mapa**, veja a 3.1 substituíd
 
 **Objetivo:** o agente do grupo passa a usar a busca nova e um prompt que sabe de versões.
 
-1. Copie o **seu** `agente_v1.md` para `prompts/agente_v2.md` (substitua o arquivo, que hoje só tem
-   um comentário `TODO`) e acrescente uma regra depois da última: cada `<doc>` traz `versao` e
-   `status`; use só trechos com `status="vigente"`; se houver versões conflitantes, prefira a mais
-   recente e avise o cliente. Mantenha as chaves `{ }` dobradas
-   ([seção 7.2](#72-atenção-às-chaves--)). Não edite a v1.
+O `prompts/agente_v2.md` preserva o prompt v1 e acrescenta uma regra para usar apenas trechos
+vigentes e resolver conflitos pela versão mais recente. O `agent.py` delega busca e seleção do
+prompt a `kb_backend.py`; `como_xml` inclui `versao` e `status` em cada `<doc>`. Com
+`KB_BACKEND=memoria`, a ponte continua selecionando a busca e o prompt v1.
 
-2. Ligue o v2 no **seu** `agent.py`, com três mudanças pequenas:
-
-   ```python
-   import kb_backend                                    # no topo, junto dos outros imports
-
-   # Etapa 2 · BUSCAR: troque kb.buscar(req.message, k=3) por
-   trechos = [t for t in kb_backend.buscar(req.message) if t["score"] >= LIMIAR]
-
-   # Etapa 4 · GERAR: troque PROMPT_PATH.read_text(...) por
-   modelo = kb_backend.prompt_path().read_text(encoding="utf-8")
-   ```
-
-   E no `como_xml`, acrescente os dois atributos novos no `<doc>`:
-
-   ```python
-   f'<doc id="{t["doc"]}" secao="{t["secao"]}" score="{t["score"]:.2f}" '
-   f'versao="{t.get("versao", "")}" status="{t.get("status", "vigente")}">'
-   ```
-
-   Com `KB_BACKEND=memoria`, nada muda no v1.
-
-3. No `backend/.env`, ponha `KB_BACKEND=qdrant` e suba o uvicorn de novo. Pergunte no chat
-   "Quantos dias tenho para devolver por arrependimento?": a resposta tem que dizer **30 dias**.
+No `backend/.env`, configure `KB_BACKEND=qdrant` e reinicie o uvicorn. Pergunte no chat
+"Quantos dias tenho para devolver por arrependimento?": com a fonte vigente, a resposta deve dizer
+**30 dias**.
 
 **Funcionou se** a etapa "Prompt e agente v2" do progresso da página fica verde. Se não ficar, ela
 diz o que falta.
@@ -1271,16 +1268,16 @@ atalhos "Armadilha B" e compare as faixas de cada estratégia.
 
 | Estratégia | O chunk carrega o título? | A exceção ficou inteira? | Palavras |
 |---|---|---|---|
-| fixed | | | |
-| fixed, overlap 15 | | | |
-| recursive | | | |
-| secao | | | |
+| fixed | não | sim, no mesmo chunk | 44 |
+| fixed, overlap 15 | não | sim, no mesmo chunk | 59 |
+| recursive | não | sim, no mesmo chunk | 97 |
+| secao | sim | sim | 329 |
 
 ### Parte 2 · Chunking estrutural e varredura (15 min)
 
 **Objetivo:** cada chunk carrega o seu contexto (documento › seção), e nenhum passa do tamanho máximo.
 
-Em `chunkers.py`, complete `structural(max_palavras=120)`:
+`structural(max_palavras=120)` agora:
 
 1. Percorra `secoes(pastas)`, que traz o corte por seção e o `caminho`, ex.:
    `Garantia Estendida Quantum Care › 3.1 Como acionar o Quantum Care e o que fica de fora`.
@@ -1327,9 +1324,9 @@ embedding; o pai (a seção inteira) vai para o prompt no campo `texto_pai`.
 
 **Objetivo:** medir cada estratégia com os mesmos números e escolher pela evidência, não pela intuição.
 
-Em `comparar.py`, escreva `medir(resultados, pergunta)`: as métricas de **uma** pergunta, a partir da
-lista que a busca devolveu. O resto (rodar as buscas, somar as perguntas, gravar o `.md` e o `.json`)
-já está pronto.
+`medir(resultados, pergunta)` calcula as métricas de **uma** pergunta a partir da lista devolvida pela
+busca. `python comparar.py` avalia o v1 e as coleções, com e sem filtro, e grava o relatório `.md` e
+os dados `.json` em `backend/results/`.
 
 | Métrica | Como calcular |
 |---|---|
@@ -1343,20 +1340,26 @@ já está pronto.
 python comparar.py
 ```
 
-A primeira linha é o **seu v1**. Depois vêm as coleções, com e sem o filtro. Exemplo (com filtro):
+A primeira linha é o **seu v1**. Depois vêm as coleções, com e sem o filtro. Resultado desta execução
+(com filtro):
 
 ```
-v1 do grupo                   55 pal/chunk  Hit@3 1.00  MRR 0.925  tokens  348  desatualizados 7
-fixed30 · filtro              29 pal/chunk  Hit@3 0.55  MRR 0.591  tokens  127  desatualizados 0
-fixed · filtro                56 pal/chunk  Hit@3 0.80  MRR 0.764  tokens  251  desatualizados 0
-fixed120 · filtro            103 pal/chunk  Hit@3 0.90  MRR 0.829  tokens  479  desatualizados 0
-fixed240 · filtro            180 pal/chunk  Hit@3 0.90  MRR 0.817  tokens  848  desatualizados 0
-structural · filtro           63 pal/chunk  Hit@3 1.00  MRR 0.975  tokens  320  desatualizados 0
+v1 do grupo                   55 pal/chunk  Hit@3 1.00  MRR 0.850  tokens 305  desatualizados 7
+secao · filtro                60 pal/chunk  Hit@3 1.00  MRR 0.900  tokens 322  desatualizados 0
+fixed30 · filtro              29 pal/chunk  Hit@3 0.55  MRR 0.587  tokens 128  desatualizados 0
+fixed · filtro                56 pal/chunk  Hit@3 0.80  MRR 0.731  tokens 253  desatualizados 0
+fixed120 · filtro            103 pal/chunk  Hit@3 0.95  MRR 0.867  tokens 485  desatualizados 0
+fixed240 · filtro            180 pal/chunk  Hit@3 0.95  MRR 0.852  tokens 868  desatualizados 0
+fixed15 · filtro              58 pal/chunk  Hit@3 1.00  MRR 0.900  tokens 249  desatualizados 0
+recursive · filtro            96 pal/chunk  Hit@3 1.00  MRR 0.892  tokens 424  desatualizados 0
+structural · filtro           63 pal/chunk  Hit@3 1.00  MRR 0.950  tokens 311  desatualizados 0
 ```
 
-Leia a curva no painel **Comparação** ("Chunk maior não é sempre melhor"): o fixed melhora de 30
-para 120 palavras e depois para de melhorar, enquanto os tokens quase dobram. O structural chega
-mais longe com menos tokens, porque respeita as seções.
+Escolhemos `structural · filtro`: mantém Hit@3 em 1.00 e não envia trechos desatualizados; contra
+`fixed15 · filtro`, melhora o MRR de 0.900 para 0.950 por mais 62 tokens (~25%). Contra o v1,
+usa só 6 tokens a mais (311 contra 305), melhora o MRR de 0.850 para 0.950 e reduz os trechos
+desatualizados de 7 para 0. O `fixed240` quase dobra os tokens de `fixed120` (868 contra 485) sem
+aumentar Hit@3 nem MRR.
 
 ### Parte 4 · Busca × resposta (5 min)
 
@@ -1371,17 +1374,17 @@ python avaliar_respostas.py
 ```
 
 ```
-q01  versao            busca ok   resposta certa                (posição 1)
+q01  versao            busca ok   resposta errada               (posição 1)
 q09  sem_resposta      busca —    resposta inventou             (sem resposta; 1º trecho parecido com score 0.893)
 ...
-Respostas certas: 14 de 15
-q09: sem resposta; 1º trecho parecido com score 0.893, e o agente respondeu mesmo assim. Similaridade alta não é evidência.
+Respostas certas: 1 de 15
 ```
 
 O `avaliar_respostas.py` classifica cada resposta pelo gabarito (fato esperado, fato proibido e
 `needs_human`), sem LLM. Nas perguntas em que a **busca acertou e a resposta errou**, e nas
 **inventadas**, está a lição da aula: similaridade não garante a resposta certa. Decida a camada
-que falhou: chunking, índice, prompt ou integração.
+que falhou: chunking, índice, prompt ou integração. A medição abaixo foi feita com o provedor
+`mock`, portanto valida o fluxo, mas não representa a qualidade de respostas de um LLM real.
 
 ---
 
@@ -1437,33 +1440,111 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 **Prazo: até segunda-feira, 14 de dezembro, às 23h59.**
 
-- [ ] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
-- [ ] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
-- [ ] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
-- [ ] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
-- [ ] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
-- [ ] `prompts/agente_v2.md`
-- [ ] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
-- [ ] Print da página Agente v2 com o progresso do grupo e o painel Comparação
+- [x] Backend com `KB_BACKEND=qdrant` e os metadados no payload
+- [x] Filtro de vigência testado
+- [x] `KB_TOP_K=3` e `KB_LIMIAR=0.854` justificados com a saída do `calibrar.py`
+- [x] `results/comparacao_chunking.md`, com `structural · filtro` escolhido pelos números de acerto, MRR, tokens e desatualizados
+- [x] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md` (teste com provedor mock)
+- [x] `prompts/agente_v2.md`
+- [x] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
+- [x] Prints da página Agente v2 com o progresso do grupo e o painel Comparação
+
+### Prints da página Agente v2
+
+| Painel | Evidência | Print |
+|---|---|---|
+| Progresso e Raio-X | As sete etapas do agente v2 concluídas e os resultados do Raio-X | [ver](docs/1-progresso.png) |
+| Comparação · acerto e MRR | Curvas Hit@3 e MRR das estratégias de chunking | [ver](docs/comparacao-1.png) |
+| Comparação · custo e configurações | Tokens por pergunta e resultados por configuração | [ver](docs/comparacao-2.png) |
 
 ### Resultados do v2
 
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
-- v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
+- Estratégia escolhida: `structural · filtro` — Hit@3 1.00, MRR 0.950, 311 tokens/pergunta e
+  nenhum trecho desatualizado. Contra fixed15, +0.050 MRR por +62 tokens; contra o v1, +0.100 MRR
+  por apenas +6 tokens e elimina 7 trechos desatualizados.
+- A coleção ativa `quantum_kb` tem 50 pontos `structural`: 47 vigentes e 3 substituídos; a coleção
+  de comparação `quantum_kb_secao` tem 47 pontos (`secao`), dos quais 45 vigentes e 2 substituídos.
+- `KB_TOP_K=3`: Hit@1 foi 18/20 e Hit@3 e Hit@5 foram 20/20; subir de 3 para 5 não recupera
+  evidência adicional e aumenta os trechos enviados ao prompt.
+- `KB_LIMIAR=0.854`: nenhum dos 20 casos com resposta fica abaixo do corte, enquanto 3 dos 4
+  casos sem resposta ainda passam. O melhor limiar não separa completamente os grupos; a regra
+  de evidência insuficiente no prompt continua necessária para encaminhar esses casos.
+- q14: pergunta do grupo sobre a nota fiscal, com evidência literal da seção 1.2 de
+  `quantum_faq.md`. q15: “A Quantum aceita pagamento parcelado no boleto bancário?”, sem
+  evidência na base.
+- v1 × structural filtrado: v1 = Hit@3 1.00, MRR 0.850, 305 tokens, 7 desatualizados;
+  structural = Hit@3 1.00, MRR 0.950, 311 tokens, 0 desatualizados.
+- Busca × resposta (provedor `mock`): 1 de 15 certas, 11 `errada`, 1 `segurou` e 3 `inventou`.
+  As 11 respostas erradas tinham busca certa; o mock devolve texto genérico e não testa a
+  compreensão do prompt por um modelo real. As 3 inventadas eram perguntas sem resposta cujos
+  trechos parecidos passaram pelo limiar.
+
+### Interpretação da avaliação e sensibilidade do limiar
+
+O resultado **1 de 15 não é uma medida da qualidade do prompt nem de um LLM real**: nesta execução,
+o provedor era `mock`. Ele devolve uma resposta genérica sempre que recebe documentos, sem tentar
+extrair o fato pedido. Por isso, as 11 buscas corretas viraram respostas `errada`; das 4 perguntas
+sem resposta, 1 foi encaminhada corretamente e 3 passaram pelo limiar e receberam uma resposta
+simulada. A calibração só decide se a evidência vai ao LLM ou se o agente encaminha ao atendimento;
+ela não corrige o conteúdo gerado.
+
+Teste de sensibilidade sobre as mesmas 24 perguntas da calibração (20 com resposta, 4 sem):
+
+| `KB_LIMIAR` | Com resposta abaixo do corte | Sem resposta acima do corte | Trade-off |
+|---:|---:|---:|---|
+| 0.854 | 0/20 | 3/4 | Menos erros totais; não corta nenhum caso respondível |
+| 0.880 | 4/20 | 2/4 | Reduz um falso positivo, mas perde quatro perguntas respondíveis |
+| 0.894 | 8/20 | 0/4 | Evita falsos positivos neste conjunto, mas corta 40% dos casos respondíveis |
+
+**Decisão:** manter `KB_LIMIAR=0.854` e `KB_TOP_K=3` por enquanto. Subir o corte pode fazer o
+resultado bruto de respostas certas parecer melhor por encaminhar mais perguntas, mas não ensina o
+modelo a responder; o corte 0.894, por exemplo, sacrificaria 8/20 evidências válidas. Depois de
+corrigir o provedor real, rode novamente `rodar_teste.py --versao v2` e `avaliar_respostas.py`.
+Para uma próxima calibração, amplie as perguntas sem resposta com exemplos coloquiais e casos
+difíceis de temas próximos e avalie o limiar também num conjunto separado, não usado para escolhê-lo.
 
 Saída do `calibrar.py`:
 
 ```
-(cole aqui)
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.85
+q01 0.919   q02 0.892   q03 0.935   q04 0.921   q05 0.912
+q06 0.894   q07 0.874   q08 0.847   q09 0.893   q10 0.888
+q11 0.909   q12 0.897   q13 0.929   q14 0.908   q15 0.877
+g01 0.903   g02 0.877   g03 0.892   g04 0.894   g05 0.895
+g06 0.885   g08 0.860   g09 0.860   g10 0.903
+
+Score do melhor trecho: # com resposta; o sem resposta
+  0.85 |            | o
+  0.86 | ##         |
+  0.87 | #          |
+  0.88 | ###        | oo
+  0.89 | #####      |
+  0.90 | ##         | o
+  0.91 | ##         |
+  0.92 | ###        |
+  0.93 | ##         |
+
+Hit@1: 18/20 = 0.90
+Hit@3: 20/20 = 1.00
+Hit@5: 20/20 = 1.00
+Faixas: com resposta 0.860 a 0.935 · sem resposta 0.847 a 0.893
+
+Limiar sugerido: 0.854
+  0 de 20 perguntas com resposta abaixo
+  3 de 4 perguntas sem resposta acima
+Limiar atual (0.854): 0 com resposta abaixo, 3 sem resposta acima
+
+Top-k: o Hit@k para de subir em k=3.
+O limiar sozinho não separa os grupos; a regra de evidência insuficiente do prompt é necessária.
 ```
+
+O cabeçalho do script exibe o limiar com duas casas (`0.85`); o valor configurado e gravado no
+registro da calibração é `0.854`.
 
 ### Limitações do v2
 
 | # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | As 11 buscas certas tiveram resposta genérica e errada; o provedor mock não faz inferência e não permite avaliar a qualidade do prompt. | integração |
+| 2 | 3/4 perguntas sem resposta tiveram score acima de 0.854 e trechos irrelevantes chegaram ao agente, apesar do filtro de vigência. | índice |
+| 3 | A avaliação com modelo real continua pendente: o gateway configurado rejeitou o modelo por mapeamento depreciado; é preciso corrigir a integração antes de tirar conclusões sobre o prompt. | integração |
