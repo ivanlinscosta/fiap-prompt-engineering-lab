@@ -1398,77 +1398,122 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 **Prazo: até segunda-feira, 14 de dezembro, às 23h59.**
 
-- [ ] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
-- [ ] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
+- [x] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
+- [x] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
 - [x] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
-- [ ] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
-- [ ] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
-- [ ] `prompts/agente_v2.md`
-- [ ] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
+- [x] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
+- [x] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
+- [x] `prompts/agente_v2.md`
+- [x] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
 - [ ] Print da página Agente v2 com o progresso do grupo e o painel Comparação
 
 ### Resultados do v2
 
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê: **3**. O Hit@1 é 11/12 (0,92) e o Hit@3 já chega a 12/12 (1,00), sem ganho em k=5. Em q12 a evidência aparece só na posição 2, então k=1 perderia essa pergunta. Um k maior só acrescentaria tokens ao prompt.
-- `KB_LIMIAR` escolhido e por quê:
+- Estratégia de chunking escolhida e por quê: **`structural`** (`max_palavras=120`), na coleção `quantum_kb`. Com o filtro de vigência, ela tem o melhor MRR de todas (1,000: a evidência sempre na posição 1) e Hit@3 de 1,00, gastando 316 tokens por pergunta. Perde só para o corte de 30 palavras em custo (126 tokens), mas esse acerta 0,42. A `secao` tem o mesmo Hit@3 com MRR 0,958 e 358 tokens (13% mais). O `fixed240` também chega a 1,00, mas custa 856 tokens, 2,7 vezes mais. O corte fixo de 60 palavras (Hit@3 0,75) separa a exceção do sujeito. Desatualizados no top-3: 0 com o filtro, contra 7 sem ele.
+- `KB_TOP_K` escolhido e por quê: **3**. Com a coleção `structural`, o Hit@1 já é 12/12, mas mantive 3: um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções, e o Hit@3 (1,00) cobre isso com poucos tokens a mais.
+- `KB_LIMIAR` escolhido e por quê: **0,86**, o limiar sugerido pelo `calibrar.py`. As faixas se misturam: perguntas com resposta marcam de 0,874 a 0,935 e as sem resposta de 0,842 a 0,893, então nenhum corte separa tudo. Com 0,86 nenhuma das 12 perguntas com resposta é cortada e 2 das 4 sem resposta ainda passam (q09 e q10). Subir para 0,88 cortaria 1 pergunta com resposta e ainda deixaria passar 2. Preferi não perder resposta certa, e o que passa do limiar fica com a regra do prompt que manda usar `needs_human` sem evidência. O limiar de 0,80 da Aula 02 deixava passar as 4 sem resposta.
 - v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
+
+```
+v1 do grupo                   55 pal/chunk  Hit@3 0.83  MRR 0.729  tokens  310  desatualizados 5
+quantum_kb · filtro           63 pal/chunk  Hit@3 1.00  MRR 1.000  tokens  316  desatualizados 0
+```
+
+- Respostas certas e o que a tabela busca × resposta mostrou: **13 de 15** (LLM `fiap-standard`, pelo gateway da FIAP). As 11 perguntas com resposta que a busca acertou na posição 1 também foram respondidas com o fato certo: nenhuma "busca certa, resposta errada". A q08 (criptomoeda) e a q15 (domingos) foram seguradas com `needs_human`. A q09 (prazo no Japão, score 0,893) e a q10 (garantia cobre roubo, score 0,887) passaram do limiar e o agente **inventou**: respondeu com base em trechos só parecidos. Similaridade alta não é evidência.
+
+Metadados no payload (`python kb_qdrant.py info`):
+
+```
+Coleção quantum_kb: 50 pontos
+
+  quantum_care.md        v1.0   vigente      structural      5 pontos
+  quantum_damage.md      v1.4   vigente      structural      7 pontos
+  quantum_faq.md         v4.0   vigente      structural      7 pontos
+  quantum_returns.md     v2.0   substituido  structural      3 pontos
+  quantum_returns.md     v3.2   vigente      structural      9 pontos
+  quantum_security.md    v1.1   vigente      structural      6 pontos
+  quantum_shipping.md    v2.0   vigente      structural      7 pontos
+  quantum_warranty.md    v2.1   vigente      structural      6 pontos
+```
+
+Busca da armadilha de versão, com filtro e com `--sem-filtro` (sem o filtro, o prazo antigo de 7 dias, da v2.0 substituída, aparece em 1º lugar):
+
+```
+Coleção quantum_kb · status = vigente · limiar 0.86
+1. ok 0.919  quantum_returns.md v3.2 · 3.1  (structural)
+   Política de Trocas e Devoluções › 3.1 Direito de arrependimento: prazo para devolver
+O cliente que se arrependeu da compra pode devolver o produto em até 30 dia...
+2. ok 0.896  quantum_returns.md v3.2 · 6.1  (structural)
+   Política de Trocas e Devoluções › 6.1 Compras entregues fora do Brasil
+O prazo de arrependimento depende do país de entrega: Brasil, México, Chile e Estados Uni...
+3. ok 0.894  quantum_returns.md v3.2 · 3.2  (structural)
+   Política de Trocas e Devoluções › 3.2 Como solicitar a devolução por arrependimento
+O cliente informa o número do pedido e o produto que deseja devolver pelo ch...
+Coleção quantum_kb · sem filtro · limiar 0.86
+1. ok 0.926  quantum_returns.md v2.0 · 3.1  (structural)  [SUBSTITUÍDO]
+   Política de Trocas e Devoluções › 3.1 Direito de arrependimento: prazo para devolver
+O cliente que se arrependeu da compra pode devolver o produto em até 7 dias...
+2. ok 0.919  quantum_returns.md v3.2 · 3.1  (structural)
+   Política de Trocas e Devoluções › 3.1 Direito de arrependimento: prazo para devolver
+O cliente que se arrependeu da compra pode devolver o produto em até 30 dia...
+3. ok 0.896  quantum_returns.md v3.2 · 6.1  (structural)
+   Política de Trocas e Devoluções › 6.1 Compras entregues fora do Brasil
+O prazo de arrependimento depende do país de entrega: Brasil, México, Chile e Estados Uni...
+```
 
 Saída do `calibrar.py`:
 
 ```
-Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.80
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.86
 
-q01  0.924  versao            evidência na posição 1     top-1: quantum_returns.md · 3.1
-q02  0.898  versao            evidência na posição 1     top-1: quantum_returns.md · 3.3
-q03  0.932  excecao           evidência na posição 1     top-1: quantum_faq.md · 1.3
-q04  0.918  excecao           evidência na posição 1     top-1: quantum_warranty.md · 1.2
-q05  0.924  tabela            evidência na posição 1     top-1: quantum_returns.md · 6.1
-q06  0.899  prazos_parecidos  evidência na posição 1     top-1: quantum_damage.md · 2.1
-q07  0.881  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.7
-q08  0.851  sem_resposta      sem resposta na base       top-1: quantum_security.md · 1.1
-q09  0.905  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 6.1
-q10  0.889  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 3.1
-q11  0.914  tabela            evidência na posição 1     top-1: quantum_care.md · 2.1
-q12  0.898  excecao           evidência na posição 2     top-1: quantum_care.md · 1.1
-q13  0.926  prazos_parecidos  evidência na posição 1     top-1: quantum_care.md · 3.1
-q14  0.897  prazos_parecidos  evidência na posição 1     top-1: quantum_shipping.md · 3.1
-q15  0.849  sem_resposta      sem resposta na base       top-1: quantum_shipping.md · 1.2
-g01  0.909  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.1
+q01  0.919  versao            evidência na posição 1     top-1: quantum_returns.md · 3.1
+q02  0.892  versao            evidência na posição 1     top-1: quantum_returns.md · 3.3
+q03  0.935  excecao           evidência na posição 1     top-1: quantum_faq.md · 1.3
+q04  0.921  excecao           evidência na posição 1     top-1: quantum_warranty.md · 1.2
+q05  0.912  tabela            evidência na posição 1     top-1: quantum_returns.md · 6.1
+q06  0.894  prazos_parecidos  evidência na posição 1     top-1: quantum_damage.md · 2.1
+q07  0.874  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.7
+q08  0.847  sem_resposta      sem resposta na base       top-1: quantum_security.md · 1.1
+q09  0.893  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 6.1
+q10  0.888  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 3.1
+q11  0.909  tabela            evidência na posição 1     top-1: quantum_care.md · 2.1
+q12  0.897  excecao           evidência na posição 1     top-1: quantum_care.md · 3.1
+q13  0.929  prazos_parecidos  evidência na posição 1     top-1: quantum_care.md · 3.1
+q14  0.892  prazos_parecidos  evidência na posição 1     top-1: quantum_shipping.md · 3.1
+q15  0.842  sem_resposta      sem resposta na base       top-1: quantum_shipping.md · 1.3
+g01  0.903  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.1
 
 Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
-  0.84 |            | o         
-  0.85 |            | o         
+  0.84 |            | oo        
+  0.85 |            |           
   0.86 |            |           
-  0.87 |            |           
-  0.88 | #          | o         
-  0.89 | ####       |           
-  0.90 | #          | o         
+  0.87 | #          |           
+  0.88 |            | o         
+  0.89 | ####       | o         
+  0.90 | ##         |           
   0.91 | ##         |           
-  0.92 | ###        |           
+  0.92 | ##         |           
   0.93 | #          |           
 
 Hit@k (evidência no top-k, 12 perguntas com resposta):
-  Hit@1: 11/12 = 0.92
+  Hit@1: 12/12 = 1.00
   Hit@3: 12/12 = 1.00
   Hit@5: 12/12 = 1.00
 
-Faixas: com resposta 0.881 a 0.932 · sem resposta 0.849 a 0.905
+Faixas: com resposta 0.874 a 0.935 · sem resposta 0.842 a 0.893
 
-Limiar sugerido: 0.866
+Limiar sugerido: 0.860
   0 de 12 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
   2 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
-Seu limiar atual (0.80, o da Aula 02 se o .env não mudou): 0 com resposta abaixo, 4 sem resposta acima
+Seu limiar atual (0.86, o da Aula 02 se o .env não mudou): 0 com resposta abaixo, 2 sem resposta acima
 
 Outros cortes:   limiar   com resposta abaixo   sem resposta acima
-                 0.80      0                     4
-                 0.85      0                     3
-                 0.87      0                     2
+                 0.84      0                     4
+                 0.86      0                     2
+                 0.88      1                     2
                  0.89      1                     1
-                 0.90      5                     1
 
-Top-k: o Hit@k para de subir em k=3. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
+Top-k: o Hit@k para de subir em k=1. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
 
 O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.
 ```
@@ -1477,6 +1522,6 @@ O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: nee
 
 | # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | q09 (Japão) e q10 (roubo) não têm resposta na base, mas o 1º trecho marca 0,893 e 0,887, acima do limiar de 0,86. O agente respondeu: na q09 aplicou os 30 dias da regra geral ao Japão, e na q10 afirmou que a garantia não cobre roubo. A regra "sem evidência, `needs_human`" não segurou. | prompt |
+| 2 | Perguntas coloquiais marcam menos: "O fone veio quebrado, dá pra trocar?" tem top-1 de 0,859 e "O ORD-2026-10005 chegou com chiado. Posso trocar?" de 0,836, abaixo do limiar. As duas têm resposta na base e viraram `needs_human` sem necessidade. O mesmo limiar que segura perguntas fora da base derruba essas. | índice (embedding e limiar) |
+| 3 | Seção longa é dividida em pedaços de até 120 palavras (3.3 de devoluções em 2, 3.1 do Quantum Care em 3). Cada pedaço repete o caminho, mas uma regra e a exceção dela podem ficar em chunks diferentes, e a seção 6.1 (tabela de países) vira um único chunk em que o Japão não aparece, o que facilitou a extrapolação da q09. | chunking |
