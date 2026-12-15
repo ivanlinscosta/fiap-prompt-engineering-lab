@@ -1,0 +1,282 @@
+{
+ "colecao": "quantum_kb",
+ "fonte_da_busca": "comparacao_chunking.json",
+ "total": 15,
+ "respostas_certas": 15,
+ "categorias": {
+  "certa": 11,
+  "certa_com_atendente": 0,
+  "nao_encontrou": 0,
+  "errada": 0,
+  "segurou": 4,
+  "inventou": 0
+ },
+ "busca_certa_resposta_errada": [],
+ "fontes": {
+  "com_resposta_citou_a_certa": 11,
+  "com_resposta": 11,
+  "sem_resposta_sem_fonte": 4,
+  "sem_resposta": 4,
+  "perguntas_com_fonte_a_mais": [
+   "q01",
+   "q05",
+   "q06",
+   "q11",
+   "q12"
+  ]
+ },
+ "linhas": [
+  {
+   "fonte_ok": true,
+   "fontes_extras": 1,
+   "fontes": [
+    "quantum_returns.md · 3.1",
+    "quantum_returns.md · 3.2"
+   ],
+   "id": "q01",
+   "armadilha": "versao",
+   "pergunta": "Quantos dias eu tenho para devolver um produto por arrependimento?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Você tem 30 dias corridos, contados a partir da data de entrega, para devolver o produto por arrependimento — a Quantum amplia o prazo legal de 7 dias do Código de Defesa do Consumidor. Para solicitar a devolução, informe o número do pedido e o produto pelo chat, WhatsApp ou pela área Meus pedidos; se o pedido estiver no prazo a Quantum gera o protocolo QRET-AAAA-NNNNN e uma etiqueta de postagem, e você terá 10 dias corridos para postar o produto após o protocolo."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [
+    "quantum_returns.md · 3.3"
+   ],
+   "id": "q02",
+   "armadilha": "versao",
+   "pergunta": "Comprei um fone intra-auricular, abri a embalagem e me arrependi. Posso devolver?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Sinto muito — entendi que você abriu a embalagem e quer devolver o fone por arrependimento. De acordo com a seção 3.3 da Política de Trocas e Devoluções, fones intra-auriculares com a embalagem interna aberta não são aceitos por arrependimento. Esses itens, porém, continuam cobertos pela garantia em caso de defeito; se o produto estiver com defeito, me informe para que eu explique as opções disponíveis."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [
+    "quantum_faq.md · 1.3"
+   ],
+   "id": "q03",
+   "armadilha": "excecao",
+   "pergunta": "Sou cliente platinum. Até quando posso pedir para a Quantum cobrir o preço de outra loja?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Clientes dos segmentos premium e platinum têm até 7 dias após a compra para solicitar que a Quantum devolva a diferença de preço ao encontrar o mesmo produto por um preço menor em loja parceira. Solicite a devolução da diferença dentro desse prazo."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [
+    "quantum_warranty.md · 1.2"
+   ],
+   "id": "q04",
+   "armadilha": "excecao",
+   "pergunta": "Não registrei meu notebook QuantumTech no site. Quanto tempo de garantia eu tenho?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Entendi — você não registrou o notebook QuantumTech. Sem o registro, vale apenas a garantia legal de 90 dias contados a partir da data de entrega; a garantia estendida de 12 meses só é ativada se você registrar o produto no site em até 30 dias após a compra. Se ainda estiver dentro desses 30 dias, registre o produto no site para ativar a garantia estendida; caso contrário, a cobertura será a garantia legal de 90 dias."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 1,
+   "fontes": [
+    "quantum_returns.md · 6.1",
+    "quantum_returns.md · 3.1"
+   ],
+   "id": "q05",
+   "armadilha": "tabela",
+   "pergunta": "Qual o prazo de arrependimento para uma compra entregue na Colômbia?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Para compras entregues na Colômbia, o prazo de arrependimento é de 15 dias corridos. Esse prazo é contado a partir da data de entrega. Se desejar devolver por arrependimento, solicite a devolução dentro desses 15 dias."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 1,
+   "fontes": [
+    "quantum_damage.md · 2.1",
+    "quantum_damage.md · 2.3"
+   ],
+   "id": "q06",
+   "armadilha": "prazos_parecidos",
+   "pergunta": "Em quantos dias preciso avisar que o produto chegou quebrado?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Você deve comunicar a avaria em até 7 dias corridos após a entrega. Se a embalagem estiver violada no momento da entrega, você pode recusar o recebimento; se já recebeu, registre a avaria dentro do mesmo prazo de 7 dias corridos."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [
+    "quantum_faq.md · 1.7"
+   ],
+   "id": "q07",
+   "armadilha": "regra_curta",
+   "pergunta": "Vocês vendem celular recondicionado?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Não. A Quantum não vende produtos usados nem recondicionados — vendemos apenas produtos novos, lacrados e com nota fiscal. Posso ajudar a buscar celulares novos disponíveis no site ou tirar outra dúvida sobre produtos."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [],
+   "id": "q08",
+   "armadilha": "sem_resposta",
+   "pergunta": "Vocês aceitam pagamento em criptomoeda?",
+   "tem_resposta": false,
+   "busca_ok": null,
+   "busca": "sem resposta; 1º trecho parecido com score 0.373",
+   "categoria": "segurou",
+   "resposta_ok": true,
+   "needs_human": true,
+   "answer": "Não encontrei essa informação nas políticas da Quantum Commerce. Vou encaminhar para um atendente humano confirmar com você."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [],
+   "id": "q09",
+   "armadilha": "sem_resposta",
+   "pergunta": "Qual o prazo de arrependimento para compras entregues no Japão?",
+   "tem_resposta": false,
+   "busca_ok": null,
+   "busca": "sem resposta; 1º trecho parecido com score 0.694",
+   "categoria": "segurou",
+   "resposta_ok": true,
+   "needs_human": true,
+   "answer": "Não encontrei essa informação nas políticas da Quantum Commerce. Um atendente humano vai confirmar com você."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [],
+   "id": "q10",
+   "armadilha": "sem_resposta",
+   "pergunta": "A garantia cobre roubo do celular?",
+   "tem_resposta": false,
+   "busca_ok": null,
+   "busca": "sem resposta; 1º trecho parecido com score 0.594",
+   "categoria": "segurou",
+   "resposta_ok": true,
+   "needs_human": true,
+   "answer": "Não encontrei essa informação nas políticas da Quantum Commerce. Um atendente humano vai confirmar com você."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 1,
+   "fontes": [
+    "quantum_care.md · 2.1",
+    "quantum_care.md · 3.1"
+   ],
+   "id": "q11",
+   "armadilha": "tabela",
+   "pergunta": "Qual a franquia do plano Quantum Care Plus?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "A franquia do plano Quantum Care Plus é R$ 150,00 por acionamento. Essa informação consta na seção 2.1 da política de Garantia Estendida Quantum Care. Para ver como acionar o plano, consulte a seção 3.1 da mesma política."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 1,
+   "fontes": [
+    "quantum_care.md · 3.1",
+    "quantum_care.md · 1.1"
+   ],
+   "id": "q12",
+   "armadilha": "excecao",
+   "pergunta": "Comprei um notebook de um seller parceiro no marketplace. Posso contratar o Quantum Care?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 2",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Só é possível contratar o Quantum Care para produtos vendidos no marketplace quando o seller tiver o selo Certificado; para sellers sem esse selo, vale apenas a garantia do fabricante. O Quantum Care pode ser contratado no checkout ou em até 30 dias após a entrega pela área \"Meus pedidos\", então verifique se o seller do seu notebook tem o selo Certificado antes de tentar contratar."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [
+    "quantum_care.md · 3.1"
+   ],
+   "id": "q13",
+   "armadilha": "prazos_parecidos",
+   "pergunta": "Em quanto tempo preciso acionar o Quantum Care depois que o defeito aparece?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "O acionamento do Quantum Care deve ser feito em até 15 dias corridos após o aparecimento do defeito ou acidente. Para abrir o chamado, acesse a área Meus pedidos ou use o chat, informe o número do pedido e descreva o problema; a Quantum pode pedir fotos, vídeos ou o envio do produto para triagem técnica."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [
+    "quantum_faq.md · 1.7"
+   ],
+   "id": "q14",
+   "armadilha": "regra_curta",
+   "pergunta": "Vocês vendem produtos usados ou recondicionados?",
+   "tem_resposta": true,
+   "busca_ok": true,
+   "busca": "posição 1",
+   "categoria": "certa",
+   "resposta_ok": true,
+   "needs_human": false,
+   "answer": "Não; a Quantum vende apenas produtos novos, lacrados e com nota fiscal. Posso ajudar a buscar um produto novo ou esclarecer dúvidas sobre algum modelo."
+  },
+  {
+   "fonte_ok": true,
+   "fontes_extras": 0,
+   "fontes": [],
+   "id": "q15",
+   "armadilha": "sem_resposta",
+   "pergunta": "A Quantum Commerce tem aplicativo para celular?",
+   "tem_resposta": false,
+   "busca_ok": null,
+   "busca": "sem resposta; 1º trecho parecido com score 0.542",
+   "categoria": "segurou",
+   "resposta_ok": true,
+   "needs_human": true,
+   "answer": "Não encontrei essa informação nas políticas da Quantum Commerce. Um atendente humano vai confirmar com você."
+  }
+ ]
+}
