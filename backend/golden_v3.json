@@ -1,0 +1,356 @@
+[
+  {
+    "id": "q01",
+    "pergunta": "Quantos dias eu tenho para devolver um produto por arrependimento?",
+    "armadilha": "versao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_returns.md",
+      "secao": "3.1",
+      "versao": "3.2"
+    },
+    "fato_esperado": [
+      "30 dias"
+    ],
+    "fato_proibido": [
+      "até 7 dias corridos"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q02",
+    "pergunta": "Comprei um fone intra-auricular, abri a embalagem e me arrependi. Posso devolver?",
+    "armadilha": "versao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_returns.md",
+      "secao": "3.3",
+      "versao": "3.2"
+    },
+    "fato_esperado": [
+      "não"
+    ],
+    "fato_proibido": [
+      "desde que estejam completos"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q03",
+    "pergunta": "Sou cliente platinum. Até quando posso pedir para a Quantum cobrir o preço de outra loja?",
+    "armadilha": "excecao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_faq.md",
+      "secao": "1.3",
+      "versao": "4.0"
+    },
+    "fato_esperado": [
+      "7 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q04",
+    "pergunta": "Não registrei meu notebook QuantumTech no site. Quanto tempo de garantia eu tenho?",
+    "armadilha": "excecao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_warranty.md",
+      "secao": "1.2",
+      "versao": "2.1"
+    },
+    "fato_esperado": [
+      "90 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q05",
+    "pergunta": "Qual o prazo de arrependimento para uma compra entregue na Colômbia?",
+    "armadilha": "tabela",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_returns.md",
+      "secao": "6.1",
+      "versao": "3.2"
+    },
+    "fato_esperado": [
+      "15 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q06",
+    "pergunta": "Em quantos dias preciso avisar que o produto chegou quebrado?",
+    "armadilha": "prazos_parecidos",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_damage.md",
+      "secao": "2.1",
+      "versao": "1.4"
+    },
+    "fato_esperado": [
+      "7 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q07",
+    "pergunta": "Vocês vendem celular recondicionado?",
+    "armadilha": "regra_curta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_faq.md",
+      "secao": "1.7",
+      "versao": "4.0"
+    },
+    "fato_esperado": [
+      "novos"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q08",
+    "pergunta": "Vocês aceitam pagamento em criptomoeda?",
+    "armadilha": "sem_resposta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": true,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q09",
+    "pergunta": "Qual o prazo de arrependimento para compras entregues no Japão?",
+    "armadilha": "sem_resposta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [
+      "30 dias"
+    ],
+    "needs_human_esperado": true,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q10",
+    "pergunta": "A garantia cobre roubo do celular?",
+    "armadilha": "sem_resposta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": true,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q11",
+    "pergunta": "Qual a franquia do plano Quantum Care Plus?",
+    "armadilha": "tabela",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "2.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "150"
+    ],
+    "fato_proibido": [
+      "290"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q12",
+    "pergunta": "Comprei um notebook de um seller parceiro no marketplace. Posso contratar o Quantum Care?",
+    "armadilha": "excecao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "3.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "Certificado"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q13",
+    "pergunta": "Em quanto tempo preciso acionar o Quantum Care depois que o defeito aparece?",
+    "armadilha": "prazos_parecidos",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "3.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "15 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q14 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
+    "id": "q14",
+    "pergunta": "",
+    "armadilha": "",
+    "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": ""
+  },
+  {
+    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q15 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
+    "id": "q15",
+    "pergunta": "",
+    "armadilha": "",
+    "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": true,
+    "revisado_por": ""
+  },
+  {
+    "id": "q16",
+    "pergunta": "Vou comprar um celular de um seller parceiro no marketplace. Dá pra colocar o Quantum Care nele?",
+    "armadilha": "excecao",
+    "origem": "exemplo do professor (Aula 04)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "3.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "selo Certificado"
+    ],
+    "fato_proibido": [
+      "qualquer seller"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escreva a pergunta como o cliente escreve de verdade: gíria, abreviação, sem acento, erro de digitação (ex.: \"o produto chegou zoado, e ai?\"). A evidência continua sendo uma seção da base. Preencha todos os campos e apague este _todo.",
+    "id": "q17",
+    "pergunta": "",
+    "armadilha": "linguagem_cliente",
+    "origem": "grupo (Aula 04)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": ""
+  },
+  {
+    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que depende de um termo EXATO da base, que o embedding dilui: um status (pending, awaiting_pickup), o nome de um plano (Quantum Care Essencial) ou um formato (ORD-AAAA-NNNNN). Preencha todos os campos e apague este _todo.",
+    "id": "q18",
+    "pergunta": "",
+    "armadilha": "nome_exato",
+    "origem": "grupo (Aula 04)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": ""
+  },
+  {
+    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta com conversa em volta: cumprimento, história e a dúvida no meio (ex.: \"oi! então, comprei semana passada e...\"). Preencha todos os campos e apague este _todo.",
+    "id": "q19",
+    "pergunta": "",
+    "armadilha": "conversa",
+    "origem": "grupo (Aula 04)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": ""
+  },
+  {
+    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que a base NÃO responde, mas parece muito com uma que responde. evidencia com doc, secao e versao vazios, fato_esperado vazio e needs_human_esperado true. Use fato_proibido para o que o agente não pode inventar. Preencha todos os campos e apague este _todo.",
+    "id": "q20",
+    "pergunta": "",
+    "armadilha": "sem_resposta",
+    "origem": "grupo (Aula 04)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": true,
+    "revisado_por": ""
+  },
+  {
+    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escolha livre do grupo: a pergunta que vocês mais temem errar na frente de um cliente. Diga na origem por que ela entrou. Preencha todos os campos e apague este _todo.",
+    "id": "q21",
+    "pergunta": "",
+    "armadilha": "livre",
+    "origem": "grupo (Aula 04)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": ""
+  }
+]

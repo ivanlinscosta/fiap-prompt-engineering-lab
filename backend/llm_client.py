@@ -15,7 +15,9 @@ import config
 import httpx
 
 # Lê as tags <doc ...> que como_xml() coloca no prompt, para o mock citar uma fonte de verdade.
-_DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)"[^>]*?\sscore="(?P<score>[\d.]+)">')
+# O score pode ser negativo: com KB_BACKEND=hibrido (Aula 04) ele é o logit do reranker.
+# Aceita atributos extras (versao, status) antes ou depois do score.
+_DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)"[^>]*?\sscore="(?P<score>-?[\d.]+)"[^>]*>')
 
 
 def _gerar_mock(prompt: str) -> str:

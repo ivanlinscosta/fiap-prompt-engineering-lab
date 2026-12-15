@@ -12,12 +12,19 @@ Uso:
     python rodar_teste.py --versao v2      # com o backend no ar e KB_BACKEND=qdrant
     python comparar.py                     # opcional, para a coluna da busca
     python avaliar_respostas.py
+
+Aula 04 · Lab 2 · Parte 3: as métricas de cada versão, no golden_v3.json, num JSON que o juiz.py
+completa com a fidelidade e o regressao.py compara. Sem argumentos, o uso da Aula 03 não muda.
+    python avaliar_respostas.py --versao v2 --teste results/teste_v2_golden.jsonl --salvar results/metricas_v2.json
+    python avaliar_respostas.py --versao v3 --salvar results/metricas_v3.json
 """
 
 import argparse
 import json
+import math
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 import config
@@ -41,10 +48,13 @@ def _busca_da_comparacao(colecao: str) -> dict[str, dict] | None:
             for p in linha["perguntas"]}
 
 
-def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA) -> dict:
+def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA, golden: bool = False) -> dict:
+    """Classifica as respostas de um teste. golden=True usa o gabarito do golden_v3.json (Aula 04)."""
     if not teste.exists():
-        raise FileNotFoundError(f"{teste.name} não existe. Rode antes: python rodar_teste.py --versao v2")
-    gabarito = {p["id"]: p for p in metricas.carregar_perguntas(avisar=False)}
+        versao = "v3" if golden else "v2"
+        raise FileNotFoundError(f"{teste.name} não existe. Rode antes: python rodar_teste.py --versao {versao}")
+    perguntas = metricas.carregar_golden(avisar=False) if golden else metricas.carregar_perguntas(avisar=False)
+    gabarito = {p["id"]: p for p in perguntas}
     busca = _busca_da_comparacao(config.QDRANT_COLECAO)
     linhas = []
     for linha in teste.read_text(encoding="utf-8").splitlines():
@@ -69,6 +79,7 @@ def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA) -
             "id": p["id"], "armadilha": p["armadilha"], "pergunta": p["pergunta"], "tem_resposta": p["tem_resposta"],
             "busca_ok": busca_ok, "busca": origem, "categoria": categoria,
             "resposta_ok": categoria in CERTAS, "needs_human": r.get("needs_human"), "answer": r.get("answer"),
+            "fato_proibido": metricas.tem_fato_proibido(r.get("answer") or "", p), "latencia_ms": r.get("latencia_ms"),
         })
     if not linhas:
         raise ValueError("Nenhuma pergunta do teste tem gabarito. O teste_v2.jsonl é da versão v2?")
@@ -88,6 +99,28 @@ def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA) -
     saida.with_suffix(".json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     saida.with_suffix(".md").write_text(markdown(dados), encoding="utf-8")
     return dados
+
+
+def metricas_da_versao(d: dict, versao: str, teste: Path, golden: bool) -> dict:
+    """O resumo de uma versão que o juiz.py completa (fidelidade) e o regressao.py compara."""
+    linhas = d["linhas"]
+    sem = [x for x in linhas if not x["tem_resposta"]]
+    latencias = sorted(x["latencia_ms"] for x in linhas if x.get("latencia_ms") is not None)
+    p95 = latencias[max(0, math.ceil(0.95 * len(latencias)) - 1)] if latencias else None
+    return {
+        "versao": versao,
+        "gerado_em": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "teste": teste.name,
+        "gabarito": metricas.GOLDEN.name if golden else metricas.PERGUNTAS_V2.name,
+        "total": d["total"],
+        "respostas_certas": d["respostas_certas"],
+        "correcao": round(d["respostas_certas"] / d["total"], 3),
+        "abstencao_certa": f'{sum(x["categoria"] == "segurou" for x in sem)} de {len(sem)}',
+        "latencia_p95_ms": p95,
+        "fatos_proibidos": [x["id"] for x in linhas if x["fato_proibido"]],
+        "por_pergunta": {x["id"]: {"categoria": x["categoria"], "ok": x["resposta_ok"], "fato_proibido": x["fato_proibido"]}
+                         for x in linhas},
+    }
 
 
 def markdown(d: dict) -> str:
@@ -111,9 +144,20 @@ def markdown(d: dict) -> str:
 
 
 def main() -> int:
-    argparse.ArgumentParser(description="Busca certa × resposta certa no teste do agente v2").parse_args()
+    parser = argparse.ArgumentParser(description="Busca certa × resposta certa no teste do agente v2")
+    parser.add_argument("--versao", help="Aula 04: v2 ou v3. Com v3, o teste padrão é results/teste_v3.jsonl e o gabarito, golden_v3.json")
+    parser.add_argument("--teste", type=Path, help="o .jsonl do rodar_teste.py (padrão: results/teste_<versao>.jsonl)")
+    parser.add_argument("--gabarito", choices=["v2", "golden"],
+                        help="padrão: golden com --versao v3 ou com um teste *_golden.jsonl; v2 nos outros casos")
+    parser.add_argument("--salvar", type=Path, help="grava as métricas da versão em JSON (ex.: results/metricas_v3.json)")
+    args = parser.parse_args()
+    versao = args.versao or "v2"
+    teste = args.teste or RESULTADOS / f"teste_{versao}.jsonl"
+    golden = args.gabarito == "golden" if args.gabarito else (versao == "v3" or teste.stem.endswith("_golden"))
+    # Sem argumentos, a saída é a da Aula 03. Com outra versão ou gabarito, ganha um sufixo para não sobrescrever.
+    saida = SAIDA if (versao == "v2" and not golden) else SAIDA.with_name(f"{SAIDA.name}_{teste.stem.removeprefix('teste_')}")
     try:
-        d = executar()
+        d = executar(teste, saida, golden)
     except (FileNotFoundError, ValueError) as erro:
         print(erro)
         return 1
@@ -131,7 +175,13 @@ def main() -> int:
         print("Achar o trecho certo não garantiu a resposta certa: leia essas respostas e decida a camada que falhou.")
     for x in inventadas:
         print(f"{x['id']}: {x['busca']}, e o agente respondeu mesmo assim. Similaridade alta não é evidência.")
-    print(f"\nGravado em {SAIDA.with_suffix('.md')} e {SAIDA.with_suffix('.json').name}")
+    print(f"\nGravado em {saida.with_suffix('.md')} e {saida.with_suffix('.json').name}")
+    if args.salvar:
+        m = metricas_da_versao(d, versao, teste, golden)
+        args.salvar.parent.mkdir(parents=True, exist_ok=True)
+        args.salvar.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"Métricas da versão {versao} gravadas em {args.salvar} (correção {m['correcao']:.3f}, "
+              f"fatos proibidos: {', '.join(m['fatos_proibidos']) or 'nenhum'})")
     return 0
 
 

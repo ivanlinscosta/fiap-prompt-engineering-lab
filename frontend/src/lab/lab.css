@@ -1027,3 +1027,124 @@ mark {
   border-radius: 3px;
   background: linear-gradient(90deg, #e66767, #383835, #3987e5);
 }
+
+/* ---------------------------------------------------------------- Aula 04 · página Agente v3 */
+.colunas--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1280px) {
+  .colunas--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.colunas--4 .ranking__topo {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.colunas--4 .ranking__score {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.coluna-busca .nota {
+  margin-top: 0;
+}
+
+.ranking__item--certo {
+  outline: 1px solid var(--success, #3cdc96);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.cartao__valor--texto {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.codigo-solto {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+.veredito {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin: 6px 0 16px;
+  border: 1px solid;
+  font-size: 14px;
+}
+
+.veredito strong {
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+.veredito--liberado {
+  border-color: #3cdc96;
+  background: rgba(60, 220, 150, 0.08);
+}
+
+.veredito--liberado strong {
+  color: #3cdc96;
+}
+
+.veredito--bloqueado {
+  border-color: #ff5c5c;
+  background: rgba(255, 92, 92, 0.08);
+}
+
+.veredito--bloqueado strong {
+  color: #ff5c5c;
+}
+
+.grade-perguntas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.grade-perguntas__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.grade-perguntas__item strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.grade-perguntas__item--piorou {
+  border-color: #f5b841;
+}
+
+.grade-perguntas__item--proibido {
+  border-color: #ff5c5c;
+}
+
+.tabela details summary {
+  cursor: pointer;
+}
+
+.tabela--compacta td.celula-texto {
+  white-space: normal;
+}
