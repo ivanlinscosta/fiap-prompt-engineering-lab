@@ -185,24 +185,26 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "Se eu não retirar meu pedido no ponto parceiro, em quantos dias ele volta para a Quantum?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "3.1",
+    "evidencia": "fica disponível para retirada em um ponto parceiro por 7 dias corridos",
+    "armadilha": "prazos_parecidos",
+    "fato_esperado": [
+      "7 dias"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "Vocês fazem entregas aos domingos?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
     "fato_proibido": [],
     "needs_human_esperado": true

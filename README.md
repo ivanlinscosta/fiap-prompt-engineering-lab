@@ -836,7 +836,7 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 ### Resultados
 
 - Modelo de embeddings:
-- `KB_LIMIAR` escolhido e por quê:
+- `KB_LIMIAR` escolhido e por quê: **0,87** (o sugerido pelo script, 0,866, arredondado). As faixas se misturam: perguntas com resposta marcam de 0,881 a 0,932 e as sem resposta de 0,849 a 0,905, então nenhum corte separa tudo. Pesei os dois erros: com 0,87 nenhuma das 12 perguntas com resposta é cortada (0 needs_human desnecessário) e 2 de 4 sem resposta ainda passam (q09, 0,905, e q10, 0,889). Subir para 0,89 deixaria passar só 1, mas cortaria 1 pergunta com resposta, e 0,90 cortaria 5. Preferi não perder resposta certa. O que passar do limiar é segurado pela regra do prompt que manda usar needs_human quando não há evidência (regra 3 do `agente_v2.md`). O limiar de 0,80 da Aula 02 deixava passar as 4 sem resposta.
 - Hit@3 / MRR:
 
 ### Limitações
@@ -1400,7 +1400,7 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 - [ ] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
 - [ ] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
-- [ ] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
+- [x] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
 - [ ] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
 - [ ] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
 - [ ] `prompts/agente_v2.md`
@@ -1410,7 +1410,7 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 ### Resultados do v2
 
 - Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
+- `KB_TOP_K` escolhido e por quê: **3**. O Hit@1 é 11/12 (0,92) e o Hit@3 já chega a 12/12 (1,00), sem ganho em k=5. Em q12 a evidência aparece só na posição 2, então k=1 perderia essa pergunta. Um k maior só acrescentaria tokens ao prompt.
 - `KB_LIMIAR` escolhido e por quê:
 - v1 × v2 (cole as duas linhas do `comparar.py`):
 - Respostas certas e o que a tabela busca × resposta mostrou:
@@ -1418,7 +1418,59 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 Saída do `calibrar.py`:
 
 ```
-(cole aqui)
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.80
+
+q01  0.924  versao            evidência na posição 1     top-1: quantum_returns.md · 3.1
+q02  0.898  versao            evidência na posição 1     top-1: quantum_returns.md · 3.3
+q03  0.932  excecao           evidência na posição 1     top-1: quantum_faq.md · 1.3
+q04  0.918  excecao           evidência na posição 1     top-1: quantum_warranty.md · 1.2
+q05  0.924  tabela            evidência na posição 1     top-1: quantum_returns.md · 6.1
+q06  0.899  prazos_parecidos  evidência na posição 1     top-1: quantum_damage.md · 2.1
+q07  0.881  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.7
+q08  0.851  sem_resposta      sem resposta na base       top-1: quantum_security.md · 1.1
+q09  0.905  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 6.1
+q10  0.889  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 3.1
+q11  0.914  tabela            evidência na posição 1     top-1: quantum_care.md · 2.1
+q12  0.898  excecao           evidência na posição 2     top-1: quantum_care.md · 1.1
+q13  0.926  prazos_parecidos  evidência na posição 1     top-1: quantum_care.md · 3.1
+q14  0.897  prazos_parecidos  evidência na posição 1     top-1: quantum_shipping.md · 3.1
+q15  0.849  sem_resposta      sem resposta na base       top-1: quantum_shipping.md · 1.2
+g01  0.909  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.1
+
+Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
+  0.84 |            | o         
+  0.85 |            | o         
+  0.86 |            |           
+  0.87 |            |           
+  0.88 | #          | o         
+  0.89 | ####       |           
+  0.90 | #          | o         
+  0.91 | ##         |           
+  0.92 | ###        |           
+  0.93 | #          |           
+
+Hit@k (evidência no top-k, 12 perguntas com resposta):
+  Hit@1: 11/12 = 0.92
+  Hit@3: 12/12 = 1.00
+  Hit@5: 12/12 = 1.00
+
+Faixas: com resposta 0.881 a 0.932 · sem resposta 0.849 a 0.905
+
+Limiar sugerido: 0.866
+  0 de 12 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  2 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (0.80, o da Aula 02 se o .env não mudou): 0 com resposta abaixo, 4 sem resposta acima
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 0.80      0                     4
+                 0.85      0                     3
+                 0.87      0                     2
+                 0.89      1                     1
+                 0.90      5                     1
+
+Top-k: o Hit@k para de subir em k=3. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
+
+O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.
 ```
 
 ### Limitações do v2

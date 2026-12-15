@@ -20,6 +20,9 @@ POLITICA_PALAVRAS = (
     "danific", "quebrou", "pagamento", "parcel", "boleto", "pix", "cartão", "cartao", "prazo", "frete",
     "política", "politica", "regra", "posso", "quantos dias", "cancel", "segurança", "seguranca",
     "assistência", "assistencia", "reparo", "quantum care", "como funciona",
+    "entregam", "entregas", "fazem entrega", "entrega em", "retirar", "retirada",
+    "vendem", "vende", "recondicionad", "aceitam", "cobre", "cobertura", "plano", "franquia",
+    "contratar", "seller", "marketplace", "platinum", "premium", "dias para", "quantos dias",
 )
 
 Rota = Literal["pedido", "politica", "ambos", "recusa", "outros"]

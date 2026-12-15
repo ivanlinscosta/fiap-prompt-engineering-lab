@@ -10,6 +10,9 @@ Provedores (LLM_PROVIDER no .env):
 
 import json
 import re
+import time
+
+import httpx
 
 import config
 
@@ -40,8 +43,38 @@ def _gerar_mock(prompt: str) -> str:
 # TODO [Lab 2 · Parte 2] Substitua pelo llm_client.py da Aula 01.
 # Dica: mantenha a assinatura gerar(prompt) -> str, use config.LLM_API_KEY e config.LLM_MODEL e peça JSON
 # (temperature baixa). Se o modelo cercar o JSON com ```json, remova as cercas antes de devolver.
+def _limpar_cercas(texto: str) -> str:
+    """Remove as cercas ```json que alguns modelos colocam em volta do JSON."""
+    texto = texto.strip()
+    if texto.startswith("```"):
+        texto = texto.strip("`").strip()
+        if texto.lower().startswith("json"):
+            texto = texto[4:]
+    return texto.strip()
+
+
 def _gerar_openai(prompt: str) -> str:
-    raise NotImplementedError("Lab 2 · Parte 2: substitua pelo llm_client.py da Aula 01 (openai)")
+    """API compatível com a da OpenAI (chat/completions), inclusive o gateway da FIAP (LLM_BASE_URL)."""
+    if not config.LLM_API_KEY:
+        raise RuntimeError("LLM_API_KEY vazia: preencha no backend/.env")
+    for tentativa in range(4):
+        resp = httpx.post(
+            f"{config.LLM_BASE_URL}/chat/completions",
+            headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
+            json={
+                "model": config.LLM_MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0,
+            },
+            timeout=60.0,
+        )
+        # O gateway devolve 429/5xx por instantes quando o modelo entra em cooldown: tenta de novo.
+        if resp.status_code == 429 or resp.status_code >= 500:
+            time.sleep(3 * (tentativa + 1))
+            continue
+        break
+    resp.raise_for_status()
+    return _limpar_cercas(resp.json()["choices"][0]["message"]["content"])
 
 
 def _gerar_anthropic(prompt: str) -> str:

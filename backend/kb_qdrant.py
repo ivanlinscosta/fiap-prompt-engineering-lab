@@ -64,6 +64,18 @@ def cliente():
     return cl
 
 
+def _esvaziar(cl, colecao: str) -> None:
+    """Apaga todos os pontos. No modo local do Windows, delete_collection deixa o storage.sqlite
+    para trás e a coleção recriada volta com os pontos antigos."""
+    from qdrant_client import models
+
+    while True:
+        pontos, _ = cl.scroll(colecao, limit=500, with_payload=False, with_vectors=False)
+        if not pontos:
+            return
+        cl.delete(colecao, points_selector=models.PointIdsList(points=[p.id for p in pontos]))
+
+
 def criar_colecao(colecao: str = config.QDRANT_COLECAO, recriar: bool = False) -> None:
     """Cria a coleção (384 dimensões, cosseno) e os índices de payload em status, doc e categoria."""
     from qdrant_client import models
@@ -90,6 +102,8 @@ def criar_colecao(colecao: str = config.QDRANT_COLECAO, recriar: bool = False) -
         # um índice KEYWORD por campo que o filtro vai usar
         for campo in CAMPOS_INDICE:
             cl.create_payload_index(colecao, field_name=campo, field_schema=models.PayloadSchemaType.KEYWORD)
+    if recriar:
+        _esvaziar(cl, colecao)
 
 
 def contar(colecao: str = config.QDRANT_COLECAO) -> int:
