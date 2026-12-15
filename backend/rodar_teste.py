@@ -4,9 +4,15 @@
   --versao v2: as mesmas seis e as de perguntas_teste_v2.json (Aula 03), com a armadilha e a
                fonte esperada de cada uma. Suba o backend com KB_BACKEND=qdrant.
 
+  --versao v3: as perguntas preenchidas do golden_v3.json (Aula 04). Suba o backend com KB_BACKEND=hibrido.
+  --perguntas golden: o golden_v3.json com outra versão do agente, para a linha de base da regressão.
+               Ex.: com KB_BACKEND=qdrant, python rodar_teste.py --versao v2 --perguntas golden
+               grava results/teste_v2_golden.jsonl (o teste_v2.jsonl da Aula 03 fica intacto).
+
 Com o backend no ar (uvicorn main:app --port 8000):
     python rodar_teste.py
     python rodar_teste.py --versao v2
+    python rodar_teste.py --versao v3
     python rodar_teste.py --url http://localhost:8000 --saida results/teste_v1.jsonl
 """
 
@@ -40,16 +46,33 @@ def perguntas_v2() -> list[dict]:
     return v1 + v2
 
 
+def perguntas_golden() -> list[dict]:
+    """As perguntas preenchidas do golden_v3.json (Aula 04), com id e armadilha."""
+    golden = json.loads((BASE_DIR / "golden_v3.json").read_text(encoding="utf-8"))
+    return [{"id": p["id"], "armadilha": p["armadilha"], "pergunta": p["pergunta"]}
+            for p in golden if p.get("pergunta", "").strip()]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Teste do agente v1 ou v2")
     parser.add_argument("--url", default="http://localhost:8000")
-    parser.add_argument("--versao", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--versao", choices=["v1", "v2", "v3"], default="v1")
+    parser.add_argument("--perguntas", choices=["v1", "v2", "golden"],
+                        help="padrão: as da versão (v3 usa o golden_v3.json)")
     parser.add_argument("--saida", type=Path, help="padrão: results/teste_<versao>.jsonl")
     args = parser.parse_args()
-    args.saida = args.saida or BASE_DIR / "results" / f"teste_{args.versao}.jsonl"
-    perguntas = perguntas_v2() if args.versao == "v2" else [{"pergunta": p} for p in PERGUNTAS]
+    padrao = {"v1": "v1", "v2": "v2", "v3": "golden"}[args.versao]
+    conjunto = args.perguntas or padrao
+    sufixo = "" if conjunto == padrao else f"_{conjunto}"
+    args.saida = args.saida or BASE_DIR / "results" / f"teste_{args.versao}{sufixo}.jsonl"
+    perguntas = {"v1": lambda: [{"pergunta": p} for p in PERGUNTAS], "v2": perguntas_v2, "golden": perguntas_golden}[conjunto]()
     if args.versao == "v2":
         print("Agente v2: o backend precisa estar com KB_BACKEND=qdrant no .env.\n")
+    if args.versao == "v3":
+        print("Agente v3: o backend precisa estar com KB_BACKEND=hibrido no .env.\n")
+    if not perguntas:
+        print("Nenhuma pergunta preenchida. Complete o golden_v3.json (Aula 04 · Lab 2 · Parte 1).")
+        return 1
 
     url = args.url.rstrip("/") + "/api/chat"
     session_id = f"teste-{uuid.uuid4()}"

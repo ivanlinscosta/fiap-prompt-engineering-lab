@@ -42,6 +42,9 @@ export function Cabecalho({ online, onNovaConversa }: Props) {
         <a className="btn btn--secundario btn--ancora" href="#/agente-v2">
           Agente v2
         </a>
+        <a className="btn btn--secundario btn--ancora" href="#/agente-v3">
+          Agente v3
+        </a>
         <button type="button" className="btn btn--secundario" onClick={onNovaConversa}>
           Nova conversa
         </button>

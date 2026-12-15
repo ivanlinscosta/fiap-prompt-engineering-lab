@@ -16,7 +16,7 @@ def test_progresso_lista_todas_as_partes_dos_labs():
     dados = resp.json()
     assert {p["id"] for p in dados["passos"]} == {"l1p1", "l1p2", "l1p3", "l1p4", "l2p2", "l2p3", "l2p4"}
     assert all(p["status"] in {"ok", "todo", "pendente", "erro"} for p in dados["passos"])
-    assert dados["config"]["kb_backend"] in {"memoria", "qdrant"}
+    assert dados["config"]["kb_backend"] in {"memoria", "qdrant", "hibrido"}
 
 
 def test_chunking_fixed_alinha_os_cortes_ao_documento():

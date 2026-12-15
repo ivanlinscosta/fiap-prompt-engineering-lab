@@ -10,6 +10,10 @@ do mesmo jeito que o kb.buscar() do v1. Nada é gravado: o kb_index/ do grupo n�
 Uso:
     python raio_x.py
     python raio_x.py --pergunta "Quantos dias eu tenho para devolver um produto por arrependimento?"
+
+Aula 04 · abertura do Lab 1: o Raio-X do agente v2 (kb_qdrant.buscar, com o filtro de vigência) nas
+perguntas que o cliente escreve de verdade: o nome exato de um status ou plano, a gíria, a conversa.
+    python raio_x.py --versao v2
 """
 
 import argparse
@@ -96,10 +100,81 @@ def raio_x(perguntas: list[dict], k: int = 3) -> dict:
     }
 
 
+# ---------------------------------------------------------------- Aula 04 · Raio-X do agente v2
+
+# Perguntas no jeito do cliente: não estão em perguntas_teste_v2.json, que foi escrito com as palavras
+# da política. "evidencia" é o trecho literal que a busca precisa trazer (metricas.acerta).
+PERGUNTAS_V2 = [
+    {"id": "r01", "armadilha": "nome_exato", "pergunta": "o pedido tá pending faz tempo",
+     "doc_esperado": "quantum_shipping.md", "secao_esperada": "2.2",
+     "evidencia": "Pendente (pending): pedido recebido, aguardando a confirmação do pagamento"},
+    {"id": "r02", "armadilha": "nome_exato", "pergunta": "o Quantum Care Plus tem franquia?",
+     "doc_esperado": "quantum_care.md", "secao_esperada": "2.1",
+     "evidencia": "Quantum Care Plus | 24 meses | sim | não | R$ 150,00"},
+    {"id": "r03", "armadilha": "giria", "pergunta": "o celular chegou todo zoado, e agora?",
+     "doc_esperado": "quantum_damage.md", "secao_esperada": "2.1",
+     "evidencia": "A avaria precisa ser comunicada em até 7 dias corridos após a entrega"},
+    {"id": "r04", "armadilha": "giria", "pergunta": "me arrependi da compra",
+     "doc_esperado": "quantum_returns.md", "secao_esperada": "3.1", "evidencia": "em até 30 dias corridos"},
+    {"id": "r05", "armadilha": "giria", "pergunta": "o rastreio tá parado há 12 dias úteis",
+     "doc_esperado": "quantum_damage.md", "secao_esperada": "3.1",
+     "evidencia": "sem atualização por mais de 10 dias úteis"},
+    {"id": "r06", "armadilha": "conversa",
+     "pergunta": "oi, tudo bem? comprei um fone semana passada, abri e não curti. dá pra mandar de volta?",
+     "doc_esperado": "quantum_returns.md", "secao_esperada": "3.3",
+     "evidencia": "fones intra-auriculares e produtos de higiene pessoal com a embalagem interna aberta"},
+]
+
+
+def raio_x_v2(perguntas: list[dict] = PERGUNTAS_V2, k: int = 3) -> dict:
+    """O agente v2 (Qdrant, só vigentes) nas perguntas do jeito do cliente: onde a evidência cai."""
+    import kb_qdrant
+
+    linhas = []
+    for p in perguntas:
+        res = kb_qdrant.buscar(p["pergunta"], k=10, filtro_vigente=True)
+        pos = metricas.posicao(res, {**p, "tem_resposta": True})
+        linhas.append({"id": p["id"], "armadilha": p["armadilha"], "pergunta": p["pergunta"],
+                       "posicao": pos, "acertou": bool(pos and pos <= k),
+                       "esperado": f'{p["doc_esperado"]} · {p["secao_esperada"]}',
+                       "top": [{"doc": c["doc"], "secao": c["secao"], "score": round(c["score"], 4)} for c in res[:k]]})
+    return {"k": k, "hit": sum(x["acertou"] for x in linhas), "total": len(linhas), "linhas": linhas}
+
+
+def _main_v2() -> int:
+    try:
+        r = raio_x_v2()
+    except NotImplementedError as erro:
+        print(f"O seu v2 ainda não está completo: {erro}. Termine a Aula 03 antes.")
+        return 1
+    except RuntimeError as erro:
+        if "already accessed" in str(erro):
+            print("A pasta do Qdrant está em uso (o uvicorn?). Pare o servidor e rode de novo.")
+            return 1
+        raise
+    print(f"Seu v2 ({config.QDRANT_COLECAO}, status = vigente, top-{r['k']}) nas perguntas do jeito do cliente\n")
+    for x in r["linhas"]:
+        onde = f"evidência na posição {x['posicao']}" if x["posicao"] else "evidência fora do top-10"
+        marca = "ok  " if x["acertou"] else "ERRA"
+        top1 = x["top"][0] if x["top"] else {"doc": "—", "secao": "", "score": 0}
+        print(f"{x['id']}  {marca}  {x['armadilha']:<11} {onde:<26} top-1: {top1['doc']} · {top1['secao']} ({top1['score']:.3f})")
+        print(f"      {x['pergunta']}")
+        if not x["acertou"]:
+            print(f"      esperado: {x['esperado']}")
+    print(f"\nAcerto da busca (Hit@{r['k']}): {r['hit']}/{r['total']}")
+    print("O embedding entende a ideia, mas dilui o termo exato (pending) e se perde quando a pergunta vem com")
+    print("gíria ou conversa em volta. O Lab 1 junta a busca por palavras (BM25), a fusão (RRF) e um reranker.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Raio-X do agente v1 do grupo diante da base atualizada")
     parser.add_argument("--pergunta", help="uma pergunta só, com o top-3")
+    parser.add_argument("--versao", choices=["v1", "v2"], default="v1",
+                        help="v2 (Aula 04): o agente v2 nas perguntas do jeito do cliente")
     args = parser.parse_args()
+    if args.versao == "v2":
+        return _main_v2()
     try:
         if args.pergunta:
             for i, t in enumerate(buscar(args.pergunta), start=1):
