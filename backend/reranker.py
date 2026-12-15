@@ -57,17 +57,16 @@ def reordenar(pergunta: str, candidatos: list[dict]) -> list[dict]:
 
     Lista vazia devolve lista vazia, sem carregar o modelo.
     """
-    # TODO [Aula 04 · Lab 1 · Parte 3] Reordene com o cross-encoder:
-    #   1. sem candidatos, devolva [] (não carregue o modelo à toa);
-    #   2. monte os pares [(pergunta, c["texto"]) for c in candidatos]: o texto do chunk já traz o
-    #      caminho de títulos (doc › seção), que ajuda o modelo a saber de que plano ou política ele fala;
-    #   3. scores = modelo().predict(pares): um número por par, na mesma ordem (logits, sem escala);
-    #   4. para cada candidato, um novo dicionário com "score_busca" (o score antigo), "score" e
-    #      "score_rerank" (o novo, convertido com float());
-    #   5. ordene do maior para o menor "score" e devolva.
-    # Teste: python reranker.py "o rastreio tá parado há 12 dias úteis". O quantum_damage.md · 3.1,
-    # 3º na busca híbrida, sobe para o 1º lugar.
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 3: reordene os candidatos com o cross-encoder em reranker.reordenar()")
+    if not candidatos:
+        return []
+    # O texto do chunk já começa pelo caminho de títulos (doc › seção): o modelo sabe de que plano ou
+    # política o trecho fala.
+    scores = modelo().predict([(pergunta, c["texto"]) for c in candidatos])
+    novos = [
+        {**c, "score_busca": c.get("score"), "score": float(s), "score_rerank": float(s)}
+        for c, s in zip(candidatos, scores)
+    ]
+    return sorted(novos, key=lambda c: c["score"], reverse=True)
 
 
 def _cli() -> int:
