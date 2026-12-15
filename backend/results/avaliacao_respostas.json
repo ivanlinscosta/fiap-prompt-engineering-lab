@@ -2,27 +2,17 @@
  "colecao": "quantum_kb",
  "fonte_da_busca": "comparacao_chunking.json",
  "total": 15,
- "respostas_certas": 1,
+ "respostas_certas": 12,
  "categorias": {
-  "certa": 0,
+  "certa": 10,
   "certa_com_atendente": 0,
   "nao_encontrou": 1,
-  "errada": 10,
-  "segurou": 1,
-  "inventou": 3
+  "errada": 0,
+  "segurou": 2,
+  "inventou": 2
  },
  "busca_certa_resposta_errada": [
-  "q01",
-  "q02",
-  "q03",
-  "q04",
-  "q05",
-  "q06",
-  "q07",
-  "q11",
-  "q12",
-  "q13",
-  "q14"
+  "q07"
  ],
  "linhas": [
   {
@@ -32,10 +22,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "[mock] Resposta simulada. Configure LLM_PROVIDER no .env para usar um modelo real."
+   "answer": "Você pode devolver o produto por arrependimento em até 30 dias corridos, contados a partir da data de entrega. Depois de 30 dias da entrega, a devolução por arrependimento não é mais possível. A devolução por arrependimento não tem custo para você: o frete de retorno é pago pela Quantum."
   },
   {
    "id": "q02",
@@ -44,10 +34,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "[mock] Resposta simulada. Configure LLM_PROVIDER no .env para usar um modelo real."
+   "answer": "Pelas políticas da Quantum Commerce, fones intra-auriculares com a embalagem interna aberta não podem ser devolvidos por arrependimento. Esses produtos continuam cobertos apenas pela garantia em caso de defeito, dentro das condições previstas. Em situações específicas, um atendente humano pode analisar melhor o seu caso, mas eu não posso prometer exceções à regra."
   },
   {
    "id": "q03",
@@ -56,10 +46,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "Posso ajudar com dúvidas sobre políticas da Quantum Commerce, como trocas, devoluções, garantia e entregas."
+   "answer": "Como cliente platinum, você pode pedir para a Quantum cobrir o preço de outra loja se encontrar o mesmo produto por um valor menor em uma loja parceira. Nesse caso, a Quantum devolve a diferença se a solicitação for feita em até 7 dias após a compra."
   },
   {
    "id": "q04",
@@ -68,10 +58,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "[mock] Resposta simulada. Configure LLM_PROVIDER no .env para usar um modelo real."
+   "answer": "Para produtos da marca QuantumTech, a garantia estendida de 12 meses só vale se você registrar o produto no site em até 30 dias após a compra. Como você não fez o registro, pelas políticas da Quantum Commerce passa a valer apenas a garantia legal de 90 dias, contados a partir da data de entrega. Produtos de outras marcas seguem a garantia do fabricante, informada na página do produto."
   },
   {
    "id": "q05",
@@ -80,10 +70,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "[mock] Resposta simulada. Configure LLM_PROVIDER no .env para usar um modelo real."
+   "answer": "Para compras entregues na Colômbia, o prazo de arrependimento é de 15 dias corridos. Os demais itens da política de trocas e devoluções valem normalmente, salvo se houver alguma regra local mais favorável para você."
   },
   {
    "id": "q06",
@@ -92,10 +82,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "[mock] Resposta simulada. Configure LLM_PROVIDER no .env para usar um modelo real."
+   "answer": "Pelas políticas da Quantum Commerce, você precisa comunicar que o produto chegou quebrado em até 7 dias corridos após a entrega. Nessa situação, você tem direito à troca por um produto novo ou ao reembolso integral, incluindo o frete. Também não há custo de retorno para você, e essa troca não depende do prazo de arrependimento."
   },
   {
    "id": "q07",
@@ -131,7 +121,7 @@
    "categoria": "inventou",
    "resposta_ok": false,
    "needs_human": false,
-   "answer": "[mock] Resposta simulada. Configure LLM_PROVIDER no .env para usar um modelo real."
+   "answer": "Para compras entregues no Japão, a política informa que o prazo de arrependimento segue a regra dos países não listados especificamente. Nesses casos, valem os demais itens da política para todos os países, salvo se houver alguma regra local mais favorável a você. A política não traz um número de dias específico para o Japão."
   },
   {
    "id": "q10",
@@ -152,10 +142,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "Posso ajudar com dúvidas sobre políticas da Quantum Commerce, como trocas, devoluções, garantia e entregas."
+   "answer": "No plano Quantum Care Plus, a franquia por acionamento é de R$ 150,00."
   },
   {
    "id": "q12",
@@ -164,10 +154,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 2",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "Posso ajudar com dúvidas sobre políticas da Quantum Commerce, como trocas, devoluções, garantia e entregas."
+   "answer": "Pelas políticas atuais, só é possível contratar o Quantum Care para produtos vendidos por sellers parceiros que tenham o selo Certificado. Para os demais sellers do marketplace, vale apenas a garantia do fabricante informada na página do produto, sem opção de Quantum Care. Se o seu notebook foi comprado de um seller parceiro sem esse selo, você não consegue contratar o plano."
   },
   {
    "id": "q13",
@@ -176,10 +166,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "[mock] Resposta simulada. Configure LLM_PROVIDER no .env para usar um modelo real."
+   "answer": "Pelas políticas da Quantum Commerce, você precisa acionar o Quantum Care em até 15 dias corridos depois que o defeito ou o acidente aparece. Esse acionamento é feito pela área \"Meus pedidos\" ou pelo chat, informando o número do pedido e descrevendo o problema."
   },
   {
    "id": "q14",
@@ -188,10 +178,10 @@
    "tem_resposta": true,
    "busca_ok": true,
    "busca": "posição 1",
-   "categoria": "errada",
-   "resposta_ok": false,
+   "categoria": "certa",
+   "resposta_ok": true,
    "needs_human": false,
-   "answer": "Posso ajudar com dúvidas sobre políticas da Quantum Commerce, como trocas, devoluções, garantia e entregas."
+   "answer": "Pelas políticas da Quantum Commerce, o plano Quantum Care Plus tem franquia de R$ 150,00 por acionamento. Os prazos desse plano se somam à garantia legal de 90 dias."
   },
   {
    "id": "q15",
@@ -200,10 +190,10 @@
    "tem_resposta": false,
    "busca_ok": null,
    "busca": "sem resposta; 1º trecho parecido com score 0.881",
-   "categoria": "inventou",
-   "resposta_ok": false,
-   "needs_human": false,
-   "answer": "Posso ajudar com dúvidas sobre políticas da Quantum Commerce, como trocas, devoluções, garantia e entregas."
+   "categoria": "segurou",
+   "resposta_ok": true,
+   "needs_human": true,
+   "answer": "Não encontrei essa informação nas políticas da Quantum Commerce. Vou encaminhar para um atendente humano confirmar com você."
   }
  ]
 }

@@ -67,6 +67,7 @@ _POLITICA = [
     "danific", "chiado", "ruido", "arrepend", "prazo", "frete", "entrega", "cancel", "nota fiscal",
     "extravi", "sumiu", "perd", "atras", "endereco", "atendente", "atendimento",
     "horario", "golpe", "senha", "dados", "politica", "recondicionad", "usado",
+    "franquia", "quantum care", "care plus", "marketplace", "seller", "platinum", "registr", "vigencia",
 ]
 
 

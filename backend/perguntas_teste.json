@@ -4,13 +4,49 @@
     "doc_esperado": "quantum_returns.md",
     "secao_esperada": "3.1"
   },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" }
+  {
+    "pergunta": "Sou cliente platinum. Até quando posso pedir para a Quantum cobrir o preço de outra loja?",
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.3"
+  },
+  {
+    "pergunta": "Não registrei meu notebook QuantumTech no site. Quanto tempo de garantia eu tenho?",
+    "doc_esperado": "quantum_warranty.md",
+    "secao_esperada": "1.2"
+  },
+  {
+    "pergunta": "Em quantos dias preciso avisar que o produto chegou quebrado?",
+    "doc_esperado": "quantum_damage.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Vocês vendem celular recondicionado?",
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.7"
+  },
+  {
+    "pergunta": "",
+    "doc_esperado": "",
+    "secao_esperada": ""
+  },
+  {
+    "pergunta": "",
+    "doc_esperado": "",
+    "secao_esperada": ""
+  },
+  {
+    "pergunta": "",
+    "doc_esperado": "",
+    "secao_esperada": ""
+  },
+  {
+    "pergunta": "",
+    "doc_esperado": "",
+    "secao_esperada": ""
+  },
+  {
+    "pergunta": "",
+    "doc_esperado": "",
+    "secao_esperada": ""
+  }
 ]

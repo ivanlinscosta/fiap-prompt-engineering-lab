@@ -15,7 +15,7 @@ import config
 import httpx
 
 # Lê as tags <doc ...> que como_xml() coloca no prompt, para o mock citar uma fonte de verdade.
-_DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>[\d.]+)">')
+_DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)"[^>]*?\sscore="(?P<score>[\d.]+)">')
 
 
 def _gerar_mock(prompt: str) -> str:

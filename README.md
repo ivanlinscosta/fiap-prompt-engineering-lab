@@ -835,17 +835,17 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 ### Resultados
 
-- Modelo de embeddings:
-- `KB_LIMIAR` escolhido e por quê:
-- Hit@3 / MRR:
+- Modelo de embeddings: `intfloat/multilingual-e5-small` (384 dimensões, prefixos `passage: ` e `query: `).
+- `KB_LIMIAR` escolhido e por quê: 0.894, o valor sugerido pelo `calibrar.py`. Os acertos do `avaliar_busca.py` ficam entre 0.881 e 0.932 e os trechos de perguntas sem resposta chegam a ~0.85–0.90, então o limiar sozinho não separa os dois grupos (ver limitação 3).
+- Hit@3 / MRR: 5/5 = 1.00 e 1.000 no `perguntas_teste.json` (5 perguntas preenchidas, só da base da API).
 
 ### Limitações
 
 | # | Limitação observada | Camada que falhou (busca, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | Perguntas fora do escopo (ex.: criptomoeda) trazem um trecho com score próximo do limiar | busca |
+| 2 | O corte por seção não distingue versões: com a base atualizada, o top-3 traz trechos substituídos | busca |
+| 3 | `QUANTUM_API_MODE=mock`: pedidos vêm de `mock_data/`, não da API real | integração |
 
 ---
 
@@ -1409,11 +1409,17 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 ### Resultados do v2
 
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
-- v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
+- Estratégia de chunking escolhida e por quê: **structural (max_palavras=120) com filtro de vigência**. Hit@3 1.00, MRR 1.000, 344 tokens/pergunta e 0 chunks desatualizados no top-3. O `fixed` de 60 palavras ficou em Hit@3 0.75 porque corta regras no meio; o `secao` acerta o Hit@3 mas tem MRR 0.958. O `parent_child` empata em acerto (MRR 1.000) com 268 tokens, mas gera 94 chunks. Fonte: `results/comparacao_chunking.md`.
+- `KB_TOP_K` escolhido e por quê: 3. Hit@3 = 12/12 e Hit@1 = 11/12 em `results/calibracao.json`; subir para 5 não acrescenta acertos e gasta mais tokens.
+- `KB_LIMIAR` escolhido e por quê: 0.894 (sugerido pelo `calibrar.py`). É apertado: perguntas sem resposta chegam a 0.904.
+- v1 × v2 (linhas do `comparar.py`):
+
+| Configuração | Chunks | Hit@3 | MRR | Tokens/pergunta | Desatualizados |
+|---|---:|---:|---:|---:|---:|
+| v1 do grupo (sem filtro) | 47 | 1.00 | 0.875 | 402 | 6 |
+| structural + filtro de vigência | 50 | 1.00 | 1.000 | 344 | 0 |
+
+- Respostas certas e o que a tabela busca × resposta mostrou: **12 de 15** com `fiap-standard` (10 certas, 2 em que segurou a pergunta sem resposta). A busca acertou o chunk em todas as 11 perguntas com resposta, e ainda assim q07 ("celular recondicionado", score 0.881 abaixo do limiar) virou `needs_human`. As perguntas q08 e q09, sem resposta na base, foram respondidas mesmo assim (scores 0.851 e 0.904): similaridade alta não é evidência. Fonte: `results/avaliacao_respostas.md`.
 
 Saída do `calibrar.py`:
 
@@ -1425,6 +1431,6 @@ Saída do `calibrar.py`:
 
 | # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | `fixed` de 30 e 60 palavras corta regras no meio (Hit@3 0.42 e 0.75) | chunking |
+| 2 | Sem o filtro `status = vigente`, 6 a 8 chunks substituídos entram no top-3; a regra depende do payload da indexação | índice |
+| 3 | O agente inventa resposta para perguntas sem base (q08 e q09) porque o limiar 0.894 não separa score de acerto (min 0.881) de score de pergunta sem resposta (até 0.904) | prompt |
