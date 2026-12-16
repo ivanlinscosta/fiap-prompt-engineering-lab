@@ -1,0 +1,119 @@
+{
+ "versao": "v3",
+ "gerado_em": "2026-12-15 21:10",
+ "teste": "teste_v3.jsonl",
+ "gabarito": "golden_v3.json",
+ "total": 21,
+ "respostas_certas": 18,
+ "correcao": 0.857,
+ "abstencao_certa": "4 de 5",
+ "latencia_p95_ms": 7570,
+ "fatos_proibidos": [],
+ "por_pergunta": {
+  "q01": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q02": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q03": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q04": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q05": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q06": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q07": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q08": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q09": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q10": {
+   "categoria": "inventou",
+   "ok": false,
+   "fato_proibido": false
+  },
+  "q11": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q12": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q13": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q14": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q15": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q16": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q17": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q18": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q19": {
+   "categoria": "nao_encontrou",
+   "ok": false,
+   "fato_proibido": false
+  },
+  "q20": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false
+  },
+  "q21": {
+   "categoria": "errada",
+   "ok": false,
+   "fato_proibido": false
+  }
+ }
+}

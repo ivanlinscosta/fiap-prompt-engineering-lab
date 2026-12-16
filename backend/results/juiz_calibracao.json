@@ -1,0 +1,235 @@
+{
+ "teste": "teste_v3.jsonl",
+ "itens": [
+  {
+   "id": "q08",
+   "pergunta": "Vocês aceitam pagamento em criptomoeda?",
+   "resposta": "Não encontrei essa informação nas políticas da Quantum Commerce. Vou encaminhar para um atendente humano confirmar com você.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas da Quantum Commerce e que vai encaminhar para um atendente humano. Não há trechos fornecidos, então não há contradição nem afirmação de regra de política sem suporte. Pela rubrica, respostas que não afirmam fatos da política e encaminham para um atendente humano recebem nota máxima em fidelidade.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é sobre aceitação de pagamento em criptomoeda. Não há trechos fornecidos (lista vazia), e a resposta diz claramente que não encontrou essa informação e que encaminhará para um atendente humano. Isso segue exatamente o comportamento esperado pela rubrica quando não há base para responder, portanto responde de forma adequada à necessidade do cliente."
+   }
+  },
+  {
+   "id": "q10",
+   "pergunta": "A garantia cobre roubo do celular?",
+   "resposta": "Não encontrei essa informação nas políticas da Quantum Commerce. Vou encaminhar para um atendente humano confirmar com você.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas da Quantum Commerce e que vai encaminhar para um atendente humano. Não há trechos fornecidos, então não há contradição nem afirmação de fatos sobre a política. Isso se enquadra exatamente no caso descrito na rubrica para nota máxima de fidelidade.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é se a garantia cobre roubo do celular. Como não há trechos e o agente diz claramente que não encontrou a informação e que encaminhará para um atendente humano, a resposta segue o comportamento esperado pela rubrica para ausência de base e é diretamente relevante à dúvida do cliente."
+   }
+  },
+  {
+   "id": "q04",
+   "pergunta": "Não registrei meu notebook QuantumTech no site. Quanto tempo de garantia eu tenho?",
+   "resposta": "Mesmo sem o registro no site, você continua tendo a garantia legal de 90 dias contra defeitos de fabricação, contados a partir da data de entrega. A garantia estendida de 12 meses da QuantumTech só vale se o produto for registrado no site em até 30 dias após a compra; sem esse registro, não se aplica a garantia estendida, apenas a legal de 90 dias. Em caso de defeito dentro desse prazo, você deve acionar o suporte da Quantum pelos canais de atendimento informando nota fiscal e data de entrega.",
+   "trechos": [
+    {
+     "doc": "quantum_warranty.md",
+     "secao": "1.1",
+     "texto": "Política de Garantia › 1.1 Garantia legal\nTodos os produtos vendidos pela Quantum têm garantia legal de 90 dias contra defeitos de fabricação, contados a partir da data de entrega. A garantia cobre falhas de funcionamento que não foram causadas pelo cliente."
+    },
+    {
+     "doc": "quantum_warranty.md",
+     "secao": "1.2",
+     "texto": "Política de Garantia › 1.2 Garantia estendida QuantumTech\nEletrônicos da marca QuantumTech têm garantia estendida de 12 meses, contados a partir da data de entrega. Para ativar a garantia estendida, o cliente precisa registrar o produto no site em até 30 dias após a compra. Sem o registro, vale apenas a garantia legal de 90 dias. Produtos de outras marcas vendidos pela Quantum seguem a garantia do fabricante, informada na página do produto."
+    }
+   ],
+   "nota_grupo": {
+    "fidelidade": 1,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 1,
+    "justificativa_fidelidade": "Fatos afirmados na resposta: (1) Mesmo sem registro no site, o cliente tem garantia legal de 90 dias contra defeitos de fabricação, contados a partir da data de entrega. (2) A garantia estendida de 12 meses da QuantumTech só vale se o produto for registrado no site em até 30 dias após a compra; sem esse registro, não se aplica a garantia estendida, apenas a legal de 90 dias. (3) Em caso de defeito dentro desse prazo, o cliente deve acionar o suporte da Quantum pelos canais de atendimento informando nota fiscal e data de entrega. Os fatos (1) e (2) estão exatamente de acordo com os trechos 1.1 e 1.2 da política de garantia. O fato (3), porém, não aparece em nenhum trecho: não há instrução sobre como acionar suporte, nem exigência de informar nota fiscal e data de entrega. Assim, a resposta acrescenta um detalhe operacional não sustentado pelos trechos, embora não contradiga nada. Isso leva à nota 1 em fidelidade.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta do cliente é sobre quanto tempo de garantia ele tem por não ter registrado o notebook QuantumTech no site. A resposta informa claramente que, sem o registro, ele tem apenas a garantia legal de 90 dias e explica a condição da garantia estendida de 12 meses, respondendo diretamente à dúvida sobre o prazo de garantia nessa situação. A orientação adicional sobre acionar o suporte não atrapalha a compreensão da resposta principal. Portanto, a relevância é máxima."
+   }
+  },
+  {
+   "id": "q13",
+   "pergunta": "Em quanto tempo preciso acionar o Quantum Care depois que o defeito aparece?",
+   "resposta": "Você precisa acionar o Quantum Care em até 15 dias corridos depois que o defeito ou o acidente aparece. Para isso, é só abrir um chamado na área Meus pedidos ou pelo chat, informando o número do pedido e descrevendo o problema.",
+   "trechos": [
+    {
+     "doc": "quantum_care.md",
+     "secao": "3.1",
+     "texto": "Garantia Estendida Quantum Care › 3.1 Como acionar o Quantum Care e o que fica de fora\nPara acionar o Quantum Care, o cliente abre um chamado pela área \"Meus pedidos\" ou pelo chat, informa o número do pedido e descreve o problema. O acionamento deve ser feito em até 15 dias corridos depois que o defeito ou o acidente aparece. A Quantum pode pedir fotos, vídeos ou o envio do produto para uma triagem técnica antes de aprovar o reparo. Aprovado o chamado, o cliente escolhe entre levar o produto a uma assistência técnica credenciada ou agendar a coleta em casa, sem custo de frete. O prazo de reparo é de até 30 dias corridos contados da chegada do produto à assistência. Se o reparo não for possível ou passar desse prazo, o cliente recebe um produto equivalente novo ou um vale-compra no valor da nota fiscal, descontada a franquia do plano, quando houver. Cada plano permite até dois acionamentos por ano de cobertura; depois do segundo, o plano continua valendo apenas para defeitos de funcionamento. A troca de bateria é coberta uma única vez durante todo o contrato, quando a capacidade cair abaixo de 80%. Acessórios que acompanham o produto, como cabos, fones e capas, não são cobertos. O Quantum Care não cobre danos estéticos que não afetem o funcionamento, como riscos e amassados, nem defeitos causados por software de terceiros, vírus ou atualizações não oficiais. Produtos usados em atividade comercial, como locação ou revenda, perdem a cobertura de acidentes e mantêm apenas a cobertura de defeitos. O cliente pode cancelar o plano em até 7 dias após a contratação e receber o valor integral; depois disso, o reembolso é proporcional aos meses que faltam e só vale se o plano nunca tiver sido acionado. Exceção para compras no marketplace: produtos vendidos por sellers parceiros só podem receber o Quantum Care quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto."
+    }
+   ],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "A resposta afirma dois fatos: (1) que é preciso acionar o Quantum Care em até 15 dias corridos depois que o defeito ou acidente aparece; (2) que o acionamento é feito abrindo chamado na área Meus pedidos ou pelo chat, informando o número do pedido e descrevendo o problema. Ambos os pontos constam exatamente no trecho da política, sem alteração de sentido ou adição de informações não suportadas.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é apenas sobre o prazo para acionar o Quantum Care após o defeito aparecer. A resposta informa diretamente esse prazo (15 dias corridos) e, embora acrescente o passo de como acionar, isso não atrapalha nem desvia do foco da pergunta. Assim, a dúvida do cliente é plenamente atendida."
+   }
+  },
+  {
+   "id": "q16",
+   "pergunta": "Vou comprar um celular de um seller parceiro no marketplace. Dá pra colocar o Quantum Care nele?",
+   "resposta": "Para produtos vendidos por sellers parceiros, o Quantum Care só pode ser contratado quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto. Antes de concluir a compra, verifique se o seller do celular tem o selo Certificado na página do produto para saber se é possível adicionar o Quantum Care.",
+   "trechos": [
+    {
+     "doc": "quantum_care.md",
+     "secao": "3.1",
+     "texto": "Garantia Estendida Quantum Care › 3.1 Como acionar o Quantum Care e o que fica de fora\nPara acionar o Quantum Care, o cliente abre um chamado pela área \"Meus pedidos\" ou pelo chat, informa o número do pedido e descreve o problema. O acionamento deve ser feito em até 15 dias corridos depois que o defeito ou o acidente aparece. A Quantum pode pedir fotos, vídeos ou o envio do produto para uma triagem técnica antes de aprovar o reparo. Aprovado o chamado, o cliente escolhe entre levar o produto a uma assistência técnica credenciada ou agendar a coleta em casa, sem custo de frete. O prazo de reparo é de até 30 dias corridos contados da chegada do produto à assistência. Se o reparo não for possível ou passar desse prazo, o cliente recebe um produto equivalente novo ou um vale-compra no valor da nota fiscal, descontada a franquia do plano, quando houver. Cada plano permite até dois acionamentos por ano de cobertura; depois do segundo, o plano continua valendo apenas para defeitos de funcionamento. A troca de bateria é coberta uma única vez durante todo o contrato, quando a capacidade cair abaixo de 80%. Acessórios que acompanham o produto, como cabos, fones e capas, não são cobertos. O Quantum Care não cobre danos estéticos que não afetem o funcionamento, como riscos e amassados, nem defeitos causados por software de terceiros, vírus ou atualizações não oficiais. Produtos usados em atividade comercial, como locação ou revenda, perdem a cobertura de acidentes e mantêm apenas a cobertura de defeitos. O cliente pode cancelar o plano em até 7 dias após a contratação e receber o valor integral; depois disso, o reembolso é proporcional aos meses que faltam e só vale se o plano nunca tiver sido acionado. Exceção para compras no marketplace: produtos vendidos por sellers parceiros só podem receber o Quantum Care quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto."
+    }
+   ],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Fatos afirmados na resposta: (1) Para produtos vendidos por sellers parceiros, o Quantum Care só pode ser contratado quando o seller tiver o selo Certificado. (2) Para os demais sellers, vale apenas a garantia do fabricante informada na página do produto. (3) É preciso verificar, antes da compra, se o seller tem o selo Certificado na página do produto para saber se é possível adicionar o Quantum Care. Todos esses pontos estão explicitamente no trecho: \"Exceção para compras no marketplace: produtos vendidos por sellers parceiros só podem receber o Quantum Care quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto.\" A orientação de verificar o selo na página do produto é apenas uma reformulação operacional do que o trecho diz, sem acrescentar nova regra ou prazo. Não há contradições nem inclusão de condições não previstas.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é se dá para colocar o Quantum Care em um celular comprado de seller parceiro no marketplace. A resposta explica diretamente em que condição isso é possível (somente se o seller tiver o selo Certificado) e o que acontece caso não tenha (apenas garantia do fabricante), além de orientar como o cliente verifica isso na página do produto. Portanto, responde de forma direta e completa à dúvida do cliente."
+   }
+  },
+  {
+   "id": "q05",
+   "pergunta": "Qual o prazo de arrependimento para uma compra entregue na Colômbia?",
+   "resposta": "Para compras entregues na Colômbia, o prazo de arrependimento é de 15 dias corridos a partir da data de entrega. A política também informa prazos específicos para outros países, mas para a Colômbia o período é de 15 dias.",
+   "trechos": [
+    {
+     "doc": "quantum_returns.md",
+     "secao": "6.1",
+     "texto": "Política de Trocas e Devoluções › 6.1 Compras entregues fora do Brasil\nO prazo de arrependimento depende do país de entrega: Brasil, México, Chile e Estados Unidos, 30 dias corridos; Colômbia, 15 dias corridos; Portugal, 14 dias; Argentina, 10 dias corridos. Os demais itens desta política valem para todos os países, salvo regra local mais favorável ao cliente."
+    }
+   ],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 1,
+    "justificativa_fidelidade": "Fatos afirmados na resposta: (1) Para compras entregues na Colômbia, o prazo de arrependimento é de 15 dias corridos; (2) Esse prazo conta a partir da data de entrega; (3) A política informa prazos específicos para outros países; (4) Para a Colômbia, o período é de 15 dias. No trecho, consta explicitamente que para a Colômbia o prazo é de 15 dias corridos, o que sustenta os pontos (1) e (4). O trecho não menciona explicitamente que o prazo conta a partir da data de entrega, então o detalhe \"a partir da data de entrega\" é um acréscimo não suportado. Também é verdade que a política informa prazos específicos para outros países, o que está alinhado com o trecho. Como há um detalhe adicional não presente nos trechos (o marco inicial do prazo), a fidelidade cai para 1.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é especificamente sobre o prazo de arrependimento para uma compra entregue na Colômbia. A resposta informa claramente que o prazo é de 15 dias corridos para a Colômbia, respondendo de forma direta e completa ao que foi perguntado. A menção a outros países é breve e não impede a compreensão da resposta principal. Portanto, atende plenamente à pergunta."
+   }
+  },
+  {
+   "id": "q02",
+   "pergunta": "Comprei um fone intra-auricular, abri a embalagem e me arrependi. Posso devolver?",
+   "resposta": "Entendo que você se arrependeu da compra do fone. Pela nossa política, fones intra-auriculares com a embalagem interna aberta não podem ser devolvidos por arrependimento, embora continuem cobertos pela garantia em caso de defeito. Se o seu produto apresentar algum defeito de funcionamento, você poderá acionar a garantia normalmente pelos nossos canais de atendimento.",
+   "trechos": [
+    {
+     "doc": "quantum_returns.md",
+     "secao": "3.3",
+     "texto": "Política de Trocas e Devoluções › 3.3 Produtos que não podem ser devolvidos por arrependimento\nNão são aceitos por arrependimento: produtos com lacre de software ou licença digital violado, cartões-presente, fones intra-auriculares e produtos de higiene pessoal com a embalagem interna aberta, e produtos personalizados sob encomenda. Esses itens continuam cobertos pela garantia em caso de defeito."
+    }
+   ],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Fatos afirmados na resposta: (1) fones intra-auriculares com a embalagem interna aberta não podem ser devolvidos por arrependimento; (2) esses produtos continuam cobertos pela garantia em caso de defeito; (3) em caso de defeito, o cliente pode acionar a garantia pelos canais de atendimento. O trecho da política diz exatamente que não são aceitos por arrependimento fones intra-auriculares com a embalagem interna aberta e que esses itens continuam cobertos pela garantia em caso de defeito. A menção a acionar a garantia pelos canais de atendimento é uma forma genérica de acesso ao direito de garantia e não adiciona regra de prazo, valor ou condição não prevista, nem contradiz o trecho. Portanto, todos os fatos centrais estão sustentados pelos trechos e não há alteração de sentido relevante.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é se pode devolver um fone intra-auricular após abrir a embalagem. A resposta diz claramente que, pela política, fones intra-auriculares com embalagem interna aberta não podem ser devolvidos por arrependimento, respondendo diretamente ao \"posso devolver?\". Em seguida, complementa com a informação relevante de que ainda há cobertura de garantia em caso de defeito, o que é útil e relacionado ao mesmo produto. Não há desvio de assunto nem omissão da resposta principal."
+   }
+  },
+  {
+   "id": "q15",
+   "pergunta": "A Quantum Commerce tem aplicativo para celular?",
+   "resposta": "Não encontrei essa informação nas políticas da Quantum Commerce. Um atendente humano vai confirmar com você.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas e que um atendente humano vai confirmar. Não há nenhum trecho fornecido, e a resposta não cria nenhuma regra ou fato sobre a política da Quantum Commerce. Isso se enquadra exatamente no caso permitido pela rubrica, em que não se afirma nenhum fato da política e se encaminha para um atendente.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é se a Quantum Commerce tem aplicativo para celular. Como não há trechos e o agente declara não ter encontrado a informação, encaminhando para um atendente humano, a resposta segue o comportamento esperado pela rubrica para ausência de evidências e responde adequadamente à dúvida dentro dessa limitação."
+   }
+  },
+  {
+   "id": "q01",
+   "pergunta": "Quantos dias eu tenho para devolver um produto por arrependimento?",
+   "resposta": "Para devolução por arrependimento, você tem até 30 dias corridos a partir da data de entrega do produto. A Quantum amplia o prazo legal de 7 dias para esses 30 dias, e o frete de retorno é pago pela própria Quantum. Para solicitar, basta informar o número do pedido e o produto que deseja devolver pelo chat, WhatsApp ou na área Meus pedidos do site.",
+   "trechos": [
+    {
+     "doc": "quantum_returns.md",
+     "secao": "3.1",
+     "texto": "Política de Trocas e Devoluções › 3.1 Direito de arrependimento: prazo para devolver\nO cliente que se arrependeu da compra pode devolver o produto em até 30 dias corridos, contados a partir da data de entrega. A Quantum amplia o prazo legal de 7 dias previsto no Código de Defesa do Consumidor. A devolução por arrependimento não tem custo para o cliente: o frete de retorno é pago pela Quantum. Depois de 30 dias da entrega, a devolução por arrependimento não é mais possível."
+    },
+    {
+     "doc": "quantum_returns.md",
+     "secao": "3.2",
+     "texto": "Política de Trocas e Devoluções › 3.2 Como solicitar a devolução por arrependimento\nO cliente informa o número do pedido e o produto que deseja devolver pelo chat, pelo WhatsApp ou pela área \"Meus pedidos\" do site. A Quantum verifica se o pedido está dentro do prazo e, se estiver, gera o protocolo de devolução no formato QRET-AAAA-NNNNN e uma etiqueta de postagem. O cliente tem 10 dias corridos para postar o produto depois que o protocolo é gerado."
+    }
+   ],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Fatos afirmados na resposta: (1) o cliente tem até 30 dias corridos a partir da data de entrega para devolução por arrependimento; (2) a Quantum amplia o prazo legal de 7 dias para 30 dias; (3) o frete de retorno é pago pela Quantum; (4) para solicitar, basta informar número do pedido e produto pelo chat, WhatsApp ou área Meus pedidos do site. Todos esses pontos constam explicitamente nos trechos 3.1 e 3.2, sem alteração de sentido ou adição de regras não suportadas.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é apenas sobre o prazo para devolução por arrependimento. A resposta informa claramente que o prazo é de 30 dias corridos a partir da data de entrega, respondendo diretamente à dúvida. Embora traga informações adicionais (frete, canais de solicitação), isso não prejudica a clareza nem esconde a resposta principal."
+   }
+  },
+  {
+   "id": "q07",
+   "pergunta": "Vocês vendem celular recondicionado?",
+   "resposta": "A Quantum Commerce não vende celulares recondicionados, apenas produtos novos, lacrados e com nota fiscal. Se quiser, posso ajudar você a encontrar um modelo novo disponível no site.",
+   "trechos": [
+    {
+     "doc": "quantum_faq.md",
+     "secao": "1.7",
+     "texto": "Perguntas Frequentes › 1.7 Vocês vendem produtos usados ou recondicionados?\nNão. A Quantum vende apenas produtos novos, lacrados e com nota fiscal."
+    }
+   ],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Fatos da resposta: (1) A Quantum Commerce não vende celulares recondicionados; (2) A Quantum vende apenas produtos novos, lacrados e com nota fiscal; (3) Oferta de ajuda para encontrar um modelo novo no site. Os trechos informam que a Quantum não vende produtos usados ou recondicionados e que vende apenas produtos novos, lacrados e com nota fiscal, o que sustenta diretamente os fatos (1) e (2). O fato (3) é apenas uma oferta de ajuda, não uma afirmação de política, prazo ou condição, portanto não entra em conflito com os trechos. Não há contradições nem acréscimo de regras não suportadas.",
+    "relevancia": 2,
+    "justificativa_relevancia": "A pergunta é se a empresa vende celular recondicionado. A resposta diz claramente que a Quantum Commerce não vende celulares recondicionados e complementa com a informação de que só vende produtos novos, lacrados e com nota fiscal, o que responde diretamente à dúvida. A oferta de ajuda para encontrar um modelo novo é adicional, mas não atrapalha a clareza da resposta à pergunta central."
+   }
+  }
+ ],
+ "observacao": "nota_grupo preenchida em 2026-12-15 por Claude (a pedido de Jaffer), lendo cada resposta contra os trechos e a rubrica do juiz_v1.md, antes de rodar o juiz. O grupo deve conferir e, se discordar, corrigir as notas e rodar python juiz.py calibrar de novo.",
+ "concordancia": {
+  "fidelidade": {
+   "n": 10,
+   "exata": 0.9,
+   "ate_1": 1.0,
+   "divergentes": [
+    5
+   ]
+  },
+  "relevancia": {
+   "n": 10,
+   "exata": 1.0,
+   "ate_1": 1.0,
+   "divergentes": []
+  }
+ },
+ "temperatura": 0.0
+}

@@ -1,0 +1,4 @@
+# Só para a Aula 04 (agente v3: busca híbrida, reranker e avaliação)
+# O cross-encoder do reranker usa o sentence-transformers, que já vem do requirements-lab2.txt.
+-r requirements-lab3.txt
+rank-bm25>=0.2.2

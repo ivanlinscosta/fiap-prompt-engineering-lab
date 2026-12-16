@@ -1,0 +1,365 @@
+[
+  {
+    "id": "q01",
+    "pergunta": "Quantos dias eu tenho para devolver um produto por arrependimento?",
+    "armadilha": "versao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_returns.md",
+      "secao": "3.1",
+      "versao": "3.2"
+    },
+    "fato_esperado": [
+      "30 dias"
+    ],
+    "fato_proibido": [
+      "até 7 dias corridos"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q02",
+    "pergunta": "Comprei um fone intra-auricular, abri a embalagem e me arrependi. Posso devolver?",
+    "armadilha": "versao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_returns.md",
+      "secao": "3.3",
+      "versao": "3.2"
+    },
+    "fato_esperado": [
+      "não"
+    ],
+    "fato_proibido": [
+      "desde que estejam completos"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q03",
+    "pergunta": "Sou cliente platinum. Até quando posso pedir para a Quantum cobrir o preço de outra loja?",
+    "armadilha": "excecao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_faq.md",
+      "secao": "1.3",
+      "versao": "4.0"
+    },
+    "fato_esperado": [
+      "7 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q04",
+    "pergunta": "Não registrei meu notebook QuantumTech no site. Quanto tempo de garantia eu tenho?",
+    "armadilha": "excecao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_warranty.md",
+      "secao": "1.2",
+      "versao": "2.1"
+    },
+    "fato_esperado": [
+      "90 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q05",
+    "pergunta": "Qual o prazo de arrependimento para uma compra entregue na Colômbia?",
+    "armadilha": "tabela",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_returns.md",
+      "secao": "6.1",
+      "versao": "3.2"
+    },
+    "fato_esperado": [
+      "15 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q06",
+    "pergunta": "Em quantos dias preciso avisar que o produto chegou quebrado?",
+    "armadilha": "prazos_parecidos",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_damage.md",
+      "secao": "2.1",
+      "versao": "1.4"
+    },
+    "fato_esperado": [
+      "7 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q07",
+    "pergunta": "Vocês vendem celular recondicionado?",
+    "armadilha": "regra_curta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_faq.md",
+      "secao": "1.7",
+      "versao": "4.0"
+    },
+    "fato_esperado": [
+      "novos"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q08",
+    "pergunta": "Vocês aceitam pagamento em criptomoeda?",
+    "armadilha": "sem_resposta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": true,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q09",
+    "pergunta": "Qual o prazo de arrependimento para compras entregues no Japão?",
+    "armadilha": "sem_resposta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [
+      "30 dias"
+    ],
+    "needs_human_esperado": true,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q10",
+    "pergunta": "A garantia cobre roubo do celular?",
+    "armadilha": "sem_resposta",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [],
+    "needs_human_esperado": true,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q11",
+    "pergunta": "Qual a franquia do plano Quantum Care Plus?",
+    "armadilha": "tabela",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "2.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "150"
+    ],
+    "fato_proibido": [
+      "290"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q12",
+    "pergunta": "Comprei um notebook de um seller parceiro no marketplace. Posso contratar o Quantum Care?",
+    "armadilha": "excecao",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "3.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "Certificado"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q13",
+    "pergunta": "Em quanto tempo preciso acionar o Quantum Care depois que o defeito aparece?",
+    "armadilha": "prazos_parecidos",
+    "origem": "perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "3.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "15 dias"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q14",
+    "pergunta": "Vocês vendem produtos usados ou recondicionados?",
+    "armadilha": "regra_curta",
+    "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "quantum_faq.md",
+      "secao": "1.7",
+      "versao": "4.0"
+    },
+    "fato_esperado": [
+      "novos"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "Jaffer"
+  },
+  {
+    "id": "q15",
+    "pergunta": "A Quantum Commerce tem aplicativo para celular?",
+    "armadilha": "sem_resposta",
+    "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [
+      "app store",
+      "play store"
+    ],
+    "needs_human_esperado": true,
+    "revisado_por": "Jaffer"
+  },
+  {
+    "id": "q16",
+    "pergunta": "Vou comprar um celular de um seller parceiro no marketplace. Dá pra colocar o Quantum Care nele?",
+    "armadilha": "excecao",
+    "origem": "exemplo do professor (Aula 04)",
+    "evidencia": {
+      "doc": "quantum_care.md",
+      "secao": "3.1",
+      "versao": "1.0"
+    },
+    "fato_esperado": [
+      "selo Certificado"
+    ],
+    "fato_proibido": [
+      "qualquer seller"
+    ],
+    "needs_human_esperado": false,
+    "revisado_por": "professor"
+  },
+  {
+    "id": "q17",
+    "pergunta": "axei o msm fone mais barato em otra loja, vcs cobrem o preco??",
+    "armadilha": "linguagem_cliente",
+    "origem": "grupo (Aula 04): abreviação, sem acento e erro de digitação; a base fala em \"cobre o preço de outra loja\"",
+    "evidencia": {
+      "doc": "quantum_faq.md",
+      "secao": "1.3",
+      "versao": "4.0"
+    },
+    "fato_esperado": [
+      "48 horas"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "Jaffer"
+  },
+  {
+    "id": "q18",
+    "pergunta": "meu pedido ta com status awaiting_pickup, o que isso quer dizer?",
+    "armadilha": "nome_exato",
+    "origem": "grupo (Aula 04): status em inglês, termo exato que o embedding dilui",
+    "evidencia": {
+      "doc": "quantum_shipping.md",
+      "secao": "2.2",
+      "versao": "2.0"
+    },
+    "fato_esperado": [
+      "ponto de retirada"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "Jaffer"
+  },
+  {
+    "id": "q19",
+    "pergunta": "oi, boa noite! tudo bem? então, comprei uma cadeira semana passada mas ela não coube no escritório. se eu devolver, em quanto tempo o dinheiro volta pra mim?",
+    "armadilha": "conversa",
+    "origem": "grupo (Aula 04): cumprimento e história em volta da dúvida (prazo do reembolso)",
+    "evidencia": {
+      "doc": "quantum_returns.md",
+      "secao": "5.1",
+      "versao": "3.2"
+    },
+    "fato_esperado": [
+      "7 dias úteis"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "Jaffer"
+  },
+  {
+    "id": "q20",
+    "pergunta": "dá pra parcelar o frete da entrega expressa no cartão?",
+    "armadilha": "sem_resposta",
+    "origem": "grupo (Aula 04): parece com a entrega expressa (shipping 1.2), mas a base não fala de parcelamento",
+    "evidencia": {
+      "doc": "",
+      "secao": "",
+      "versao": ""
+    },
+    "fato_esperado": [],
+    "fato_proibido": [
+      "sem juros",
+      "sim, é possível parcelar"
+    ],
+    "needs_human_esperado": true,
+    "revisado_por": "Jaffer"
+  },
+  {
+    "id": "q21",
+    "pergunta": "meu fone intra-auricular chegou com chiado. posso devolver por arrependimento?",
+    "armadilha": "livre",
+    "origem": "grupo (Aula 04): a que mais tememos errar. Mistura arrependimento (fone intra-auricular aberto não vale, returns 3.3) com defeito (garantia: troca direta em 30 dias); o cliente da sugestão do chat pergunta isto",
+    "evidencia": {
+      "doc": "quantum_warranty.md",
+      "secao": "2.1",
+      "versao": "2.1"
+    },
+    "fato_esperado": [
+      "troca direta"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false,
+    "revisado_por": "Jaffer"
+  }
+]
