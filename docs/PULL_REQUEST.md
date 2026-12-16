@@ -1,4 +1,138 @@
-# Aula 03 · Agente v2 no Qdrant com chunking estrutural
+# Aula 04 · Agente v3 com busca híbrida, reranker e avaliação
+
+Grupo 09
+
+| Nome | RM |
+|---|---|
+| Guiherme | RM377675 |
+| Jaffer | RM377403 |
+| Patrick | RM377517 |
+| Paulo Roberto | RM378334 |
+
+Branch: `feature/grupo-09-aula-04` · PDF da entrega: [`docs/Quantum_Knowledge_Agent_Aula04_Grupo09.pdf`](Quantum_Knowledge_Agent_Aula04_Grupo09.pdf)
+
+O agente v2 (Aula 03) buscava só por significado (embeddings no Qdrant). O v3 junta a busca por **palavras** (BM25) com a busca vetorial pela
+**fusão RRF**, reordena os candidatos com um **reranker** (cross-encoder) e passa a ser avaliado com um **golden set**, um **juiz com LLM calibrado**
+e um **teste de regressão** que bloqueia a versão nova se ela piorar além da tolerância.
+
+## Entregáveis
+
+| # | Entregável | Onde está |
+|---|---|---|
+| 1 | Busca escolhida, com o motivo em números | `backend/results/comparacao_v3.md` (e `.json`): v2, `bm25`, `hibrido` e `hibrido_rerank` nas 31 perguntas (Hit@3, MRR e ms/pergunta) |
+| 2 | `KB_LIMIAR` na escala do reranker | `KB_BACKEND=hibrido`, `KB_CANDIDATOS=20`, `KB_TOP_K=3` e `KB_LIMIAR=-2.29`, com a saída do `calibrar.py --score rerank` em `backend/results/calibracao_rerank.txt` (e `calibracao_rerank_golden.txt`) |
+| 3 | `golden_v3.json` completo | 21 perguntas, q14 a q21 preenchidas pelo grupo, sem `_todo`, com `revisado_por` |
+| 4 | Juiz calibrado | `backend/prompts/juiz_v1.md` e `backend/results/juiz_calibracao.json`: concordância 0,90 (fidelidade) e 1,00 (relevância), meta 0,80 |
+| 5 | Regressão v2 × v3 | `backend/results/regressao_v2_v3.txt` (**LIBERADO**, código de saída 0) |
+| 6 | Placar v2 × v3 | `backend/results/placar_v3.md`, com a decisão e a justificativa |
+| 7 | Quatro limitações do v3, com a camada que falhou | README, "Limitações do v3" |
+| 8 | Prints da página Agente v3 | `docs/prints/18` a `25` (8 prints, com as 8 etapas verdes) |
+
+Também ficaram prontos os TODOs do código: `kb_bm25.py`, `kb_hibrido.py` (RRF), `reranker.py`, `comparar.py` (`--v3`), `juiz.py` e `regressao.py`.
+
+## Resultados
+
+Busca (31 perguntas, 27 com resposta):
+
+| Busca | Hit@3 | MRR | ms/pergunta | Tokens/pergunta |
+|---|---:|---:|---:|---:|
+| v2 (só vetor) | 0,93 | 0,936 | 0,4 | 316 |
+| `bm25` | 0,85 | 0,757 | 0,1 | 314 |
+| `hibrido` (BM25 + vetor, RRF) | 0,96 | 0,858 | 0,5 | 319 |
+| **`hibrido_rerank` (escolhida)** | 0,93 | 0,914 | 76,1 | 310 |
+
+Agente, no mesmo `golden_v3.json` (21 perguntas), com o mesmo LLM e a mesma temperatura:
+
+| | v2 | v3 |
+|---|---:|---:|
+| Respostas certas (de 21) | 18 | 18 |
+| Fidelidade média (juiz, 0 a 1) | 0,810 | 0,833 |
+| Abstenção certa (sem resposta → atendente) | 4 de 5 | 5 de 5 |
+| Tokens de contexto por pergunta | 316 | 310 |
+| Latência p95 do chat (ms) | 4964 | 4068 |
+
+- **Regressão: LIBERADO.** Correção 0,857 → 0,857 (tolerância −0,02), fidelidade 0,810 → 0,833 (tolerância −0,05), nenhum fato proibido.
+  Pioraram: q19 (a pergunta com cumprimento e história foi para o atendente). Melhorou: q10 (roubo), que o v2 respondia sem a base sustentar.
+- **O ganho é pequeno, e o grupo registrou isso.** O Hit@3 não sobe sobre o v2 (0,93) e o MRR cai um pouco (0,936 → 0,914), porque o `fiap-embedding` já
+  acerta quase todas as perguntas bem escritas. O que o v3 traz de concreto é a abstenção certa (5 de 5) e a fidelidade.
+
+## Decisões
+
+- **`hibrido_rerank` em vez de só `hibrido`.** A híbrida tem o melhor Hit@3 (0,96), mas só o score do reranker serve de `KB_LIMIAR`: o score do RRF fica sempre entre 0,01 e 0,03 e não separa
+  "com resposta" de "sem resposta". O custo é 76 ms por pergunta, pequeno perto dos 3 a 5 s do LLM.
+- **Limiar `-2.29` (sugerido pelo `calibrar.py --score rerank`).** O score do reranker é um logit e pode ser negativo, então o `KB_LIMIAR` da Aula 03 (0,55) não vale. Foi testado também um
+  limiar frouxo (`-9.0`) no mesmo golden: empatou em 18 de 21, mas fez o agente responder a q10 com um conselho que a base não traz. Escalar custa menos do que responder sem base, então ficou o `-2.29`.
+  As duas rodadas estão em `backend/results/teste_v3_limiar-2.29.jsonl` e `teste_v3_limiar-9.0.jsonl`.
+- **BM25 que mantém códigos inteiros.** O tokenizador usa minúsculas, tira acentos e mantém `ORD-2026-10005` como um termo só; o `_` separa os termos (`awaiting_pickup` vira `awaiting` e `pickup`), então a pergunta do cliente e o texto da política casam. `buscar` só devolve chunks com score maior que zero (`kb_bm25.py`).
+- **RRF por chave do chunk.** `rrf(k=60)` funde as listas pela chave (doc, versão, seção, estratégia, posição) e guarda a posição em cada lista (`kb_hibrido.py`).
+- **Juiz com temperatura 0,0.** O `llm_client.gerar()` passou a aceitar `temperatura` (padrão 0,1 para o agente). A rubrica trata a abstenção (lista de trechos vazia e "não encontrei") como fidelidade 2 e relevância 2.
+- **Regressão com tolerâncias.** `regressao.py` bloqueia se a correção cair mais de 0,02, a fidelidade mais de 0,05 ou se aparecer um fato proibido (código de saída 1).
+- **Golden do grupo no estilo do cliente.** q17 (fone mais barato em outra loja, com gíria), q18 (`awaiting_pickup`), q19 (conversa longa), q20 (sem resposta: parcelar frete expresso) e q21 (fone com chiado, que depende de duas seções).
+- **Gateway.** O `fiap-fast` foi descontinuado (404): o `.env` local usa `fiap-standard` (o `.env.example` traz o aviso). O gateway aceita 30 requisições e 100 mil tokens por minuto, então `rodar_teste.py` e `juiz.py` ganharam `--pausa`.
+- **`comparar.py`.** Calcula os embeddings das perguntas antes de cronometrar, porque o v2 aparecia com 2,4 s só por pagar a chamada de rede do embedding.
+- **`calibrar.py --golden`.** Inclui as perguntas do golden e as do Raio-X do v2 (escritas do jeito do cliente) na calibração.
+- **README.** Seção 4 com as variáveis novas (`LLM_BASE_URL`, `EMBEDDING_PROVIDER`, `EMBEDDING_DIM`), 4 linhas novas em "Solução de problemas" e a seção 28 preenchida.
+
+## Limitações
+
+| # | Limitação | Camada |
+|---|---|---|
+| 1 | O reranker pontua mal a pergunta do jeito do cliente: com gíria ou conversa, o melhor trecho tem de −5 a −9 (q17 −5,3; q19 −8,7), abaixo das perguntas sem resposta (−3,5 a −0,9). Com `-2.29`, a q17 e a q19 vão para o atendente mesmo com o trecho certo entre os candidatos. Nenhum limiar separa tudo | reranker |
+| 2 | A q21 depende de duas seções (`quantum_returns.md` 3.3 e `quantum_warranty.md` 2.1) e o agente só responde a primeira: a garantia fica em 2º com −3,6, abaixo do limiar, e mesmo com o limiar frouxo a resposta não traz a troca direta | reranker e prompt |
+| 3 | O juiz não enxerga abstenção errada: ele só vê os trechos citados, e quando o agente escala a lista é vazia, então "Não encontrei" recebe 2 e 2 mesmo quando a base responde (q17, q19). Por isso a relevância é 1,000 nas duas versões. A calibração usou 10 respostas quase todas nota 2 | avaliação |
+| 4 | O gateway muda e limita (modelo descontinuado, 30 req/min, `429` que travou uma rodada por mais de 5 minutos); a latência p95 de 4 a 5 s é do gateway, não do agente | integração |
+
+## Pontos para o grupo conferir antes da correção
+
+- **Notas do grupo na calibração do juiz.** As notas dessa amostra (`juiz_calibracao.json`) foram uma primeira leitura feita por Claude, a pedido do Jaffer, antes de rodar o juiz. O campo `observacao` do arquivo diz isso. O grupo precisa conferir.
+- **Decisão no placar.** O `placar_v3.md` marca "o v3 substitui o v2" como proposta, com base na regressão liberada, na abstenção e na fidelidade. A decisão final e o `git tag v3` são do grupo.
+
+## Como rodar
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements-lab4.txt
+cp .env.example .env      # Windows: copy .env.example .env
+# preencher no .env: QUANTUM_API_MODE=real, QUANTUM_LAB_GROUP, LLM_PROVIDER=openai, LLM_BASE_URL, LLM_API_KEY, LLM_MODEL=fiap-standard,
+#   EMBEDDING_PROVIDER=gateway, EMBEDDING_MODEL=fiap-embedding, EMBEDDING_DIM=1536,
+#   KB_BACKEND=hibrido, KB_CANDIDATOS=20, KB_TOP_K=3, KB_LIMIAR=-2.29
+python baixar_kb.py                                                    # só se a pasta dataset/ estiver vazia
+python indexar.py --estrategia structural --colecao quantum_kb --recriar
+python kb_qdrant.py info
+uvicorn main:app --reload --port 8000
+
+# em outro terminal
+cd frontend && cp .env.example .env && npm install && npm run dev     # VITE_API_URL=http://localhost:8000
+# página do v3: http://localhost:5173/#/agente-v3
+```
+
+Para repetir as medições (pare o uvicorn nos scripts que abrem o Qdrant, que trava a pasta para um processo só):
+
+```bash
+python comparar.py --v3                                  # results/comparacao_v3.md
+python calibrar.py --score rerank --golden               # limiar na escala do reranker (sem --golden: só as perguntas da Aula 03)
+python regressao.py teste                                # confere o comparar_versoes()
+
+# baseline: backend com KB_BACKEND=qdrant e o KB_LIMIAR do v2
+python rodar_teste.py --versao v2 --perguntas golden --pausa 8
+python avaliar_respostas.py --versao v2 --teste results/teste_v2_golden.jsonl --salvar results/metricas_v2.json
+python juiz.py avaliar --teste results/teste_v2_golden.jsonl --salvar results/metricas_v2.json --pausa 4
+
+# versão nova: backend com KB_BACKEND=hibrido e o KB_LIMIAR do reranker
+python rodar_teste.py --versao v3 --pausa 8
+python avaliar_respostas.py --versao v3 --salvar results/metricas_v3.json
+python juiz.py calibrar --pausa 4
+python juiz.py avaliar --teste results/teste_v3.jsonl --salvar results/metricas_v3.json --pausa 4
+
+python regressao.py --baseline results/metricas_v2.json --nova results/metricas_v3.json   # código 0 = liberado, 1 = bloqueado
+```
+
+Testes: `pytest` (10 passam) e `npm run build` no front.
+
+<details>
+<summary>Entrega anterior (Aula 03) · agente v2 no Qdrant</summary>
+
 
 Grupo 09
 
@@ -156,5 +290,7 @@ uvicorn main:app --reload --port 8000
 # em outro terminal
 cd frontend && cp .env.example .env && npm install && npm run dev
 ```
+
+</details>
 
 </details>
