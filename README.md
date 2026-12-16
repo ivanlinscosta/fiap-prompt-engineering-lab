@@ -2238,32 +2238,142 @@ enquanto o comentário `TODO` estiver no `juiz_v1.md`, o `juiz.py` lança o erro
 
 **Prazo: até segunda-feira, 21 de dezembro de 2026, às 23h59.**
 
-- [ ] Tag `v3` no commit entregue (`git tag v3` e `git push origin aula04 --tags`)
-- [ ] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
-- [ ] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
-- [ ] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
-- [ ] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
-- [ ] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
-- [ ] `results/placar_v3.md` preenchido, com a decisão do grupo
-- [ ] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+> **Escopo desta entrega (Grupo 02):** o professor pediu o **Lab 1, Partes 1 a 4** (BM25, RRF, reranker,
+> comparar e recalibrar). O Lab 2 (golden, juiz, regressão, placar e a tag `v3`) não foi pedido nesta entrega.
+
+- [x] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
+- [x] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
+- [x] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+- Lab 2 (não pedido nesta entrega): tag `v3`, `golden_v3.json` q14 a q21, juiz calibrado, `regressao.py`, `results/placar_v3.md`
 
 ### Resultados do v3
 
-- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê:
-- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê:
-- Concordância do juiz e o que mudou na rubrica para chegar nela:
-- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela:
+`python comparar.py --v3` (27 perguntas com resposta, coleção `quantum_kb`, top-3, 20 candidatos):
+
+| Busca | Hit@3 | MRR | ms/pergunta | Tokens/pergunta | Desatualizados no top-3 |
+|---|---:|---:|---:|---:|---:|
+| v2 (Qdrant) | 0.85 | 0.871 | 11.2 | 308 | 0 |
+| bm25 | 0.81 | 0.714 | 0.2 | 324 | 0 |
+| hibrido (RRF) | 0.96 | 0.917 | 10.4 | 317 | 0 |
+| hibrido_rerank | 0.93 | 0.910 | 150.9 | 313 | 0 |
+
+- **Busca escolhida: `hibrido_rerank`** (`KB_BACKEND=hibrido`). A híbrida sem reranker ficou 1 pergunta
+  à frente (Hit@3 0.96 × 0.93), mas o score dela é o do RRF, `1/(60+posição)`: ele só diz em que lugar o
+  trecho ficou, não se o trecho responde. Com ele não há limiar que separe pergunta sem resposta. O logit do
+  cross-encoder separa. Na comparação por pergunta, o reranker resgata g06 (10º → 1º) e r04 (3º → 1º) e
+  perde r01 (1º → 12º) e r03 (1º → 6º). O custo é ~140 ms a mais por pergunta, pequeno perto da chamada ao LLM.
+- **BM25 com o corte do grupo:** o `kb_bm25.py` indexa `parent_child` com filhos de até 40 palavras, o mesmo
+  corte do `quantum_kb` da Aula 03, e não o `structural` do roteiro: sem os mesmos trechos dos dois lados, o
+  RRF não reconhece o trecho em comum. A tokenização mantém `ORD-2026-10005`, palavras com hífen e
+  `awaiting_pickup` inteiros.
+- **`KB_CANDIDATOS=20`** (o padrão): com 20 candidatos da híbrida, a evidência está entre eles em todas as 21
+  perguntas com resposta da calibração (Hit@1 = 1.00 depois do reranker). **`KB_TOP_K=3`**: o Hit@k para de
+  subir em k=1, mas 3 trechos cobrem as perguntas que dependem de duas seções. **`KB_LIMIAR=-4.222`**: o
+  limiar sugerido na escala do reranker. Com ele, 1 de 21 perguntas com resposta (g06, −5.02) vai para o
+  atendente sem precisar, e 2 de 4 sem resposta (q09 e q10) passam ao LLM, que se abstém pela regra 6 do prompt.
+  O 0.852 da Aula 03 está na escala do cosseno: aqui mandaria 9 das 21 perguntas com resposta para o atendente.
+- **Checkpoint do slide:** "o Quantum Care Plus tem franquia?" traz `quantum_care.md` · 2.1 em 1º lugar
+  (logit 5.27) e o agente responde "franquia de R$ 150,00 por acionamento"; "me arrependi da compra" continua
+  em `quantum_returns.md` · 3.1 (prazo de 30 dias).
+- **Testes:** `tests/test_v3_busca.py` (12 testes: tokenização, mesmos trechos do Qdrant, RRF, reranker com
+  cross-encoder falso e as quatro buscas do `comparar.py`); 147 testes no total, sem rede.
 
 Saída do `calibrar.py --score rerank`:
 
 ```
-(cole aqui)
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=-4.22
+Score: reranker sobre 20 candidatos da busca híbrida. É um LOGIT: não vai de 0 a 1 e pode ser negativo.
+
+q01     5.92  versao            evidência na posição 1     top-1: quantum_returns.md · 3.1
+q02     1.38  versao            evidência na posição 1     top-1: quantum_returns.md · 3.3
+q03     9.86  excecao           evidência na posição 1     top-1: quantum_faq.md · 1.3
+q04     7.99  excecao           evidência na posição 1     top-1: quantum_warranty.md · 1.2
+q05     5.35  tabela            evidência na posição 1     top-1: quantum_returns.md · 6.1
+q06     3.50  prazos_parecidos  evidência na posição 1     top-1: quantum_damage.md · 2.1
+q07    -0.03  regra_curta       evidência na posição 1     top-1: quantum_faq.md · 1.7
+q08    -4.32  sem_resposta      sem resposta na base       top-1: quantum_security.md · 1.1
+q09    -1.36  sem_resposta      sem resposta na base       top-1: quantum_returns.md · 3.1
+q10    -2.70  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 3.1
+q11     2.93  tabela            evidência na posição 1     top-1: quantum_care.md · 2.1
+q12     2.79  excecao           evidência na posição 1     top-1: quantum_care.md · 3.1
+q13    10.84  prazos_parecidos  evidência na posição 1     top-1: quantum_care.md · 3.1
+q14    -1.46  excecao           evidência na posição 1     top-1: quantum_care.md · 3.1
+q15    -5.09  sem_resposta      sem resposta na base       top-1: quantum_warranty.md · 1.1
+g01     2.41  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 3.1
+g02    -2.49  do_grupo          evidência na posição 1     top-1: quantum_damage.md · 2.1
+g03    -0.42  do_grupo          evidência na posição 1     top-1: quantum_returns.md · 5.1
+g04    -3.49  do_grupo          evidência na posição 1     top-1: quantum_damage.md · 2.3
+g05     2.35  do_grupo          evidência na posição 1     top-1: quantum_damage.md · 3.1
+g06    -5.02  do_grupo          evidência na posição 1     top-1: quantum_warranty.md · 2.1
+g07    -4.12  do_grupo          evidência na posição 1     top-1: quantum_warranty.md · 3.1
+g08    -2.81  do_grupo          evidência na posição 1     top-1: quantum_shipping.md · 1.3
+g09     0.34  do_grupo          evidência na posição 1     top-1: quantum_faq.md · 1.3
+g10     2.59  do_grupo          evidência na posição 1     top-1: quantum_security.md · 1.1
+
+Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
+   -5.50 | #          | o         
+   -5.00 |            |           
+   -4.50 | #          | o         
+   -4.00 |            |           
+   -3.50 | #          |           
+   -3.00 | #          | o         
+   -2.50 | #          |           
+   -2.00 |            |           
+   -1.50 | #          | o         
+   -1.00 |            |           
+   -0.50 | ##         |           
+    0.00 | #          |           
+    0.50 |            |           
+    1.00 | #          |           
+    1.50 |            |           
+    2.00 | ##         |           
+    2.50 | ###        |           
+    3.00 |            |           
+    3.50 | #          |           
+    4.00 |            |           
+    4.50 |            |           
+    5.00 | #          |           
+    5.50 | #          |           
+    6.00 |            |           
+    6.50 |            |           
+    7.00 |            |           
+    7.50 | #          |           
+    8.00 |            |           
+    8.50 |            |           
+    9.00 |            |           
+    9.50 | #          |           
+   10.00 |            |           
+   10.50 | #          |           
+
+Hit@k (evidência no top-k, 21 perguntas com resposta):
+  Hit@1: 21/21 = 1.00
+  Hit@3: 21/21 = 1.00
+  Hit@5: 21/21 = 1.00
+
+Faixas: com resposta -5.016 a 10.837 · sem resposta -5.086 a -1.358
+
+Limiar sugerido: -4.222
+  1 de 21 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  2 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (-4.22, o da Aula 02 se o .env não mudou): 1 com resposta abaixo, 2 sem resposta acima
+  (o KB_LIMIAR atual foi escolhido na escala do cosseno; na escala do reranker ele não vale.
+   Com KB_BACKEND=hibrido, ponha no .env um KB_LIMIAR escolhido aqui, que pode ser negativo.)
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 -4.72     1                     3
+                 -4.22     1                     2
+                 -3.72     2                     2
+                 -3.47     3                     2
+
+Top-k: o Hit@k para de subir em k=1. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
+
+O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.
 ```
 
 ### Limitações do v3
 
 | # | Limitação observada | Camada que falhou (busca, reranker, prompt ou avaliação) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | **Nome exato rebaixado.** Em r01 (nome exato) o trecho certo é 1º no BM25 e na híbrida, mas o cross-encoder o joga para 12º; em r03 (gíria), de 1º para 6º. O modelo (mMiniLM treinado no mMARCO) pesa o sentido geral e não valoriza o termo exato que o BM25 achou. | reranker |
+| 2 | **O limiar não separa os dois grupos.** As faixas se sobrepõem (com resposta −5.02 a 10.84, sem resposta −5.09 a −1.36): no −4.222, a g06 (garantia, seção 2.1, −5.02) vai para o atendente sem precisar e q09 e q10 chegam ao LLM com trechos parecidos. Quem segura é a regra 6 do prompt. | reranker |
+| 3 | **Pergunta com conversa em volta.** Em r06 (cumprimento e história antes da dúvida) o trecho certo é só o 3º em todas as buscas (8º no v2): o texto em volta pesa tanto no BM25 quanto no embedding, e a dúvida fica diluída. | busca |
