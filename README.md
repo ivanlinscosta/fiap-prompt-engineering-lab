@@ -1503,17 +1503,18 @@ backend/
 ├── kb_hibrido.py             # BM25 + Qdrant pelo RRF, com --explicar        TODO rrf (Lab 1 · Parte 2)
 ├── reranker.py               # cross-encoder multilíngue                     TODO reordenar (Lab 1 · Parte 3)
 ├── kb_backend.py             # + KB_BACKEND=hibrido                          completo
-├── comparar.py               # + --v3: v2 × bm25 × hibrido × hibrido_rerank  TODO buscadores_v3 (Lab 1 · Parte 4)
+├── comparar.py               # + --v3: v2 × bm25 × hibrido × hibrido_rerank  completo
 ├── calibrar.py               # + --score rerank                              completo
 ├── raio_x.py                 # + --versao v2: o v2 no jeito do cliente       completo
-├── golden_v3.json            # 15 perguntas migradas, q16 de exemplo, 5 do grupo   TODO (Lab 2 · Parte 1)
-├── prompts/juiz_v1.md        # prompt do juiz: formato pronto, rubrica       TODO (Lab 2 · Parte 2)
-├── juiz.py                   # LLM-as-a-judge, calibração e avaliação        TODO julgar e concordancia (Lab 2 · Parte 2)
+├── golden_v3.json            # 15 perguntas migradas, q16 de exemplo, 5 do grupo   completo
+├── prompts/juiz_v1.md        # prompt do juiz: formato pronto, rubrica       completo
+├── juiz.py                   # LLM-as-a-judge, calibração e avaliação        completo
 ├── avaliar_respostas.py      # + --versao, --teste, --salvar                 completo
 ├── rodar_teste.py            # + --versao v3 e --perguntas golden            completo
-├── regressao.py              # baseline × nova, tolerâncias, código de saída TODO comparar_versoes (Lab 2 · Parte 3)
+├── regressao.py              # baseline × nova, tolerâncias, código de saída completo
 ├── lab_v3_api.py             # rotas /api/lab/v3 da página Agente v3         completo
-└── results/placar_v3.md      # modelo do placar v2 × v3                      a preencher (Lab 2 · Parte 4)
+├── results/placar_v2.md      # placar da linha de base v2                    completo
+└── results/placar_v3.md      # placar v2 × v3 e decisão do grupo             completo (Lab 2 · Parte 4)
 frontend/src/lab/
 ├── PaginaAgenteV3.tsx        # página "Agente v3" (seção 23.1)               completo
 ├── guias_v3.ts               # o guia de cada etapa do stepper               completo

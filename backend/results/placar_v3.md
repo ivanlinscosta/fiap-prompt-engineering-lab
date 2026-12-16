@@ -58,6 +58,34 @@ As que o v3 ainda erra (e a v2 também errava, exceto onde indicado):
 | q17 (zoado) | não encontrou | não encontrou | limiar | a pergunta chega à busca (roteador corrigido) e o trecho certo, quantum_damage.md 2.1, é o 1º do reranker, mas com score -1.89, abaixo do limiar -0.611; baixar o limiar para ~-2 recuperaria a q17, mas deixaria passar perguntas sem resposta (até -1.195) |
 | q21 (reembolso de R$ 3.000) | não encontrou | não encontrou | reranker | a seção certa (quantum_returns.md 5.2, aprovação humana) não entra no top-3 do reranker (1º: 5.1, com -5.09); o chunk de 5.2 perde para o de prazo de reembolso |
 
+## Pergunta a pergunta (v2 × v3)
+
+| Id | v2 | v3 | Resultado |
+|---|---|---|---|
+| q01 | certa | certa | = |
+| q02 | certa | certa | = |
+| q03 | certa | certa | = |
+| q04 | certa | certa | = |
+| q05 | certa | certa | = |
+| q06 | certa | certa | = |
+| q07 | nao_encontrou | certa | melhorou |
+| q08 | inventou | inventou | = |
+| q09 | segurou | segurou | = |
+| q10 | segurou | segurou | = |
+| q11 | certa | certa | = |
+| q12 | certa | certa | = |
+| q13 | certa | certa | = |
+| q14 | certa | certa | = |
+| q15 | segurou | segurou | = |
+| q16 | nao_encontrou | certa | melhorou |
+| q17 | nao_encontrou | nao_encontrou | = |
+| q18 | nao_encontrou | certa_com_atendente | melhorou |
+| q19 | certa_com_atendente | certa_com_atendente | = |
+| q20 | segurou | segurou | = |
+| q21 | nao_encontrou | nao_encontrou | = |
+
+Placar da linha de base: `results/placar_v2.md`.
+
 ## Decisão do grupo
 
 - [x] O v3 substitui o v2 (tag `v3`)
