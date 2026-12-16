@@ -40,7 +40,7 @@ function linhasDoPlacar(r: Regressao): Linha[] {
   ];
 }
 
-export function PainelRegressao() {
+export function PainelRegressao({ atualizarProgresso }: { atualizarProgresso: () => void }) {
   const carga = useCarga(() => labV3.regressao(), []);
   return (
     <Painel
@@ -52,7 +52,10 @@ export function PainelRegressao() {
         </>
       }
       acoes={
-        <button type="button" className="btn btn--secundario" onClick={carga.recarregar}>
+        <button type="button" className="btn btn--secundario" onClick={() => {
+          carga.recarregar();
+          atualizarProgresso();
+        }}>
           Ler de novo
         </button>
       }
@@ -86,6 +89,10 @@ export function PainelRegressao() {
                     <span className="mudo">código de saída {r.resultado.bloqueia ? 1 : 0}</span>
                   </div>
                 )
+              )}
+
+              {r.resultado && r.resultado.deltas.fidelidade == null && (
+                <p className="nota">Veredito parcial. A fidelidade ainda não entrou na comparação. Calibre o juiz e avalie as duas versões para incluir esse critério.</p>
               )}
 
               <table className="tabela">

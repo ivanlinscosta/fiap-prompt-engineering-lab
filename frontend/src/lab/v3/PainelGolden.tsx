@@ -4,7 +4,7 @@ import { Estado, Painel } from '../ui';
 
 const CLASSE: Record<string, string> = { pronta: 'ok', 'falta revisar': 'alerta', 'a fazer': 'mudo' };
 
-export function PainelGolden() {
+export function PainelGolden({ atualizarProgresso }: { atualizarProgresso: () => void }) {
   const carga = useCarga(() => labV3.golden(), []);
   return (
     <Painel
@@ -16,7 +16,10 @@ export function PainelGolden() {
         </>
       }
       acoes={
-        <button type="button" className="btn btn--secundario" onClick={carga.recarregar}>
+        <button type="button" className="btn btn--secundario" onClick={() => {
+          carga.recarregar();
+          atualizarProgresso();
+        }}>
           Ler de novo
         </button>
       }

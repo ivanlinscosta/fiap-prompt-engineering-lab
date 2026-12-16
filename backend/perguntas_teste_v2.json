@@ -185,26 +185,34 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "Quantas tentativas de entrega a transportadora faz antes de mandar o pacote para retirada?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "3.1",
+    "evidencia": "até 3 tentativas de entrega em dias úteis diferentes",
+    "armadilha": "regra_curta",
+    "fato_esperado": [
+      "3 tentativas"
+    ],
+    "fato_proibido": [
+      "2 tentativas",
+      "4 tentativas"
+    ],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "Posso agendar a entrega expressa para domingo de manhã?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "pode agendar para domingo",
+      "não entregamos aos domingos"
+    ],
     "needs_human_esperado": true
   }
 ]

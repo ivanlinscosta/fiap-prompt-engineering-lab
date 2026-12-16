@@ -10,8 +10,8 @@ na política. O juiz lê a pergunta, os trechos que o agente recebeu e a respost
 Um juiz só vale alguma coisa se concordar com quem conhece a política. Por isso ele é CALIBRADO antes de
 ser usado: o grupo dá as notas de uma amostra, o juiz dá as dele, e a concordância diz se dá para confiar.
 
-    julgar(pergunta, trechos, resposta)  -> notas e justificativas do juiz (TODO)
-    concordancia(grupo, juiz)            -> quanto as notas do juiz batem com as do grupo (TODO)
+    julgar(pergunta, trechos, resposta)  -> notas e justificativas do juiz
+    concordancia(grupo, juiz)            -> quanto as notas do juiz batem com as do grupo
 
 CLI:
     python juiz.py calibrar --amostra 10      # 1ª vez: cria results/juiz_calibracao.json para o grupo dar as notas
@@ -23,6 +23,7 @@ O juiz usa o LLM do grupo (llm_client.gerar), com LLM_PROVIDER real: o provedor 
 
 import argparse
 import inspect
+from html import escape
 import json
 import random
 import statistics
@@ -66,6 +67,8 @@ def chamar_llm(prompt: str) -> str:
 
     if config.LLM_PROVIDER == "mock":
         raise RuntimeError("O juiz precisa de um LLM real: o provedor mock não julga. Configure LLM_PROVIDER no .env.")
+    if config.LLM_PROVIDER == "local":
+        return llm_client.gerar(prompt, temperatura=TEMPERATURA, avaliacao=True)
     parametros = inspect.signature(llm_client.gerar).parameters
     for nome in ("temperatura", "temperature"):
         if nome in parametros:
@@ -83,15 +86,31 @@ def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
     Lança ValueError se o LLM não devolver um JSON no formato da seção # FORMATO do prompt, ou se
     alguma nota não for 0, 1 ou 2: uma nota inválida não pode virar média.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Julgue a resposta:
-    #   1. monte o bloco de trechos, um por linha, ex.: '<doc id="quantum_care.md" secao="2.1">texto</doc>'
-    #      (sem trechos, use "(nenhum trecho: o agente não recebeu evidência)");
-    #   2. prompt = modelo_do_prompt().format(pergunta=..., trechos=..., resposta=...);
-    #   3. saida = chamar_llm(prompt). Se vier cercada por ```json ... ```, tire as cercas antes do json.loads;
-    #   4. para cada critério de CRITERIOS, leia dados[criterio]["nota"] e dados[criterio]["justificativa"];
-    #      confira que a nota está em NOTAS (senão, ValueError) e devolva o dicionário do exemplo acima.
-    # Teste: python juiz.py calibrar --amostra 10 (com as notas do grupo preenchidas).
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: julgue a resposta com o LLM em juiz.julgar()")
+    blocos = [
+        f'<doc id="{escape(t["doc"])}" secao="{escape(str(t["secao"]))}">{escape(t["texto"])}</doc>'
+        for t in trechos
+    ]
+    prompt = modelo_do_prompt().format(
+        pergunta=escape(pergunta), resposta=escape(resposta),
+        trechos="\n".join(blocos) or "(nenhum trecho: o agente não recebeu evidência)",
+    )
+    saida = chamar_llm(prompt).strip()
+    if saida.startswith("```") and saida.endswith("```"):
+        saida = saida[3:-3].strip().removeprefix("json").strip()
+    dados = json.loads(saida)
+    resultado = {}
+    for criterio in CRITERIOS:
+        item = dados.get(criterio) if isinstance(dados, dict) else None
+        if not isinstance(item, dict):
+            raise ValueError(f"Critério ausente ou inválido: {criterio}")
+        nota, motivo = item.get("nota"), item.get("justificativa")
+        if type(nota) is not int or nota not in NOTAS:
+            raise ValueError(f"Nota inválida para {criterio}")
+        if not isinstance(motivo, str) or not motivo.strip():
+            raise ValueError(f"Justificativa inválida para {criterio}")
+        resultado[criterio] = nota
+        resultado[f"justificativa_{criterio}"] = motivo.strip()
+    return resultado
 
 
 def concordancia(grupo: list[int], juiz: list[int]) -> dict:
@@ -104,10 +123,14 @@ def concordancia(grupo: list[int], juiz: list[int]) -> dict:
     - divergentes: os índices (0, 1, 2...) em que as notas são diferentes, para o grupo ler e ajustar a rubrica.
     Listas de tamanhos diferentes lançam ValueError.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Calcule as três medidas acima.
-    #   Listas vazias: {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}.
-    # Teste: python juiz.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: calcule a concordância entre grupo e juiz em juiz.concordancia()")
+    diferencas = [abs(g - j) for g, j in zip(grupo, juiz, strict=True)]
+    n = len(diferencas)
+    return {
+        "n": n,
+        "exata": diferencas.count(0) / n if n else 0.0,
+        "ate_1": sum(d <= 1 for d in diferencas) / n if n else 0.0,
+        "divergentes": [i for i, d in enumerate(diferencas) if d],
+    }
 
 
 # ---------------------------------------------------------------- os trechos que o agente recebeu

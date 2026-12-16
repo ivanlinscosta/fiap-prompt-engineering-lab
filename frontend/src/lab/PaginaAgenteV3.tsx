@@ -174,9 +174,9 @@ export function PaginaAgenteV3() {
               {aba === 'busca' && <PainelBuscaV3 />}
               {aba === 'comparacao' && <PainelComparacaoV3 onComparado={progresso.recarregar} />}
               {aba === 'limiar' && <PainelLimiarV3 />}
-              {aba === 'golden' && <PainelGolden />}
-              {aba === 'juiz' && <PainelJuiz />}
-              {aba === 'regressao' && <PainelRegressao />}
+              {aba === 'golden' && <PainelGolden atualizarProgresso={progresso.recarregar} />}
+              {aba === 'juiz' && <PainelJuiz atualizarProgresso={progresso.recarregar} />}
+              {aba === 'regressao' && <PainelRegressao atualizarProgresso={progresso.recarregar} />}
             </div>
           </div>
         </div>

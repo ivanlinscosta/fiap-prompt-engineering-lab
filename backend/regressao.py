@@ -13,7 +13,7 @@ regressão. Um fato proibido é: uma resposta errada sobre política vira reclam
 
 Sai com código 1 quando bloqueia, para rodar em CI (o pipeline para) e com código 0 quando libera.
 
-    comparar_versoes(base, nova)  -> deltas, motivos do bloqueio, perguntas que pioraram (TODO)
+    comparar_versoes(base, nova)  -> deltas, motivos do bloqueio, perguntas que pioraram
 
 Uso:
     python avaliar_respostas.py --versao v2 --teste results/teste_v2_golden.jsonl --salvar results/metricas_v2.json
@@ -58,11 +58,34 @@ def comparar_versoes(base: dict, nova: dict, tolerancias: dict = TOLERANCIAS) ->
       - pioraram: ids que estão nos dois por_pergunta, com "ok" true na base e false na nova. Só informa;
       - bloqueia = existe pelo menos um motivo.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 3] Aplique as regras acima e devolva o dicionário do exemplo.
-    #   Use round(nova[m] - base[m], 3) nos deltas, para o 0.1 + 0.2 do float não decidir nada.
-    #   Cuidado com o limite: uma queda exatamente igual à tolerância NÃO bloqueia.
-    # Teste: python regressao.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 3: compare as duas versões em regressao.comparar_versoes()")
+    deltas = {}
+    motivos = []
+    for metrica, tolerancia in tolerancias.items():
+        antes, depois = base.get(metrica), nova.get(metrica)
+        if antes is None or depois is None:
+            deltas[metrica] = None
+            continue
+        delta = round(depois - antes, 3)
+        deltas[metrica] = delta
+        if delta < -tolerancia:
+            nome = "correção" if metrica == "correcao" else metrica
+            motivos.append(f"{nome} caiu {-delta:.3f} (tolerância {tolerancia})")
+
+    proibidos = nova.get("fatos_proibidos", [])
+    motivos.extend(f"fato proibido em {id_}" for id_ in proibidos)
+    anteriores = base.get("por_pergunta", {})
+    atuais = nova.get("por_pergunta", {})
+    pioraram = sorted(
+        id_ for id_ in anteriores.keys() & atuais.keys()
+        if anteriores[id_]["ok"] and not atuais[id_]["ok"]
+    )
+    return {
+        "deltas": deltas,
+        "motivos": motivos,
+        "pioraram": pioraram,
+        "fatos_proibidos": proibidos,
+        "bloqueia": bool(motivos),
+    }
 
 
 # ---------------------------------------------------------------- verificação

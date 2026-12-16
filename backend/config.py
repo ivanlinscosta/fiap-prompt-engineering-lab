@@ -28,7 +28,7 @@ QUANTUM_LAB_GROUP = _ler("QUANTUM_LAB_GROUP", "anonymous")
 QUANTUM_API_MODE = _ler("QUANTUM_API_MODE", "mock").lower()  # mock | real
 
 # LLM
-LLM_PROVIDER = _ler("LLM_PROVIDER", "mock").lower()  # mock | openai | anthropic | gemini
+LLM_PROVIDER = _ler("LLM_PROVIDER", "mock").lower()  # mock | local | openai | anthropic | gemini
 LLM_API_KEY = _ler("LLM_API_KEY")
 LLM_MODEL = _ler("LLM_MODEL")  # ex.: o mesmo modelo usado na Aula 01
 
@@ -56,7 +56,7 @@ if QUANTUM_API_MODE not in {"mock", "real"}:
 if KB_BACKEND not in {"memoria", "qdrant", "hibrido"}:
     raise ValueError(f"KB_BACKEND inválido: {KB_BACKEND!r}. Use 'memoria', 'qdrant' ou 'hibrido'.")
 
-if LLM_PROVIDER not in {"mock", "openai", "anthropic", "gemini"}:
+if LLM_PROVIDER not in {"mock", "openai", "anthropic", "gemini", "local"}:
     raise ValueError(
-        f"LLM_PROVIDER inválido: {LLM_PROVIDER!r}. Use 'mock', 'openai', 'anthropic' ou 'gemini'."
+        f"LLM_PROVIDER inválido: {LLM_PROVIDER!r}. Use 'mock', 'openai', 'anthropic', 'gemini' ou 'local'."
     )

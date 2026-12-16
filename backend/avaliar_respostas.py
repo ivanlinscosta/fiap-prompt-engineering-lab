@@ -48,7 +48,7 @@ def _busca_da_comparacao(colecao: str) -> dict[str, dict] | None:
             for p in linha["perguntas"]}
 
 
-def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA, golden: bool = False) -> dict:
+def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA, golden: bool = False, versao: str = "v2") -> dict:
     """Classifica as respostas de um teste. golden=True usa o gabarito do golden_v3.json (Aula 04)."""
     if not teste.exists():
         versao = "v3" if golden else "v2"
@@ -87,6 +87,8 @@ def executar(teste: Path = RESULTADOS / "teste_v2.jsonl", saida: Path = SAIDA, g
     contagem = Counter(x["categoria"] for x in linhas)
     divergentes = [x["id"] for x in linhas if x["busca_ok"] and not x["resposta_ok"]]
     dados = {
+        "versao": versao,
+        "gabarito": metricas.GOLDEN.name if golden else metricas.PERGUNTAS_V2.name,
         "colecao": config.QDRANT_COLECAO,
         "fonte_da_busca": "comparacao_chunking.json" if busca else "fontes citadas pelo agente",
         "total": len(linhas),
@@ -125,9 +127,9 @@ def metricas_da_versao(d: dict, versao: str, teste: Path, golden: bool) -> dict:
 
 def markdown(d: dict) -> str:
     md = [
-        "# Avaliação das respostas do agente v2",
+        f"# Avaliação das respostas do agente {d['versao']}",
         "",
-        f"Coleção `{d['colecao']}` · busca medida por: {d['fonte_da_busca']} · gabarito: `perguntas_teste_v2.json`.",
+        f"Coleção `{d['colecao']}` · busca medida por: {d['fonte_da_busca']} · gabarito: `{d['gabarito']}`.",
         "",
         f"**Respostas certas: {d['respostas_certas']} de {d['total']}.** "
         f"Busca certa e resposta errada: {', '.join(d['busca_certa_resposta_errada']) or 'nenhuma'}.",
@@ -157,7 +159,7 @@ def main() -> int:
     # Sem argumentos, a saída é a da Aula 03. Com outra versão ou gabarito, ganha um sufixo para não sobrescrever.
     saida = SAIDA if (versao == "v2" and not golden) else SAIDA.with_name(f"{SAIDA.name}_{teste.stem.removeprefix('teste_')}")
     try:
-        d = executar(teste, saida, golden)
+        d = executar(teste, saida, golden, versao)
     except (FileNotFoundError, ValueError) as erro:
         print(erro)
         return 1

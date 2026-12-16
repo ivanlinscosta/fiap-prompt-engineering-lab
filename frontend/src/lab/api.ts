@@ -473,6 +473,7 @@ export interface JuizCalibracao {
     id: string;
     pergunta: string;
     resposta: string;
+    trechos: { doc: string; secao: string; texto: string }[];
     nota_grupo: Notas;
     nota_juiz?: Notas & { justificativa_fidelidade?: string; justificativa_relevancia?: string };
   }[];

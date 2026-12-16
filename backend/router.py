@@ -25,7 +25,13 @@ def rotear(mensagem: str) -> Rota:
         rotear("Meu pedido ORD-2026-10005 já chegou?")          -> "pedido"
         rotear("Me arrependi. Quantos dias tenho para devolver?") -> "politica"
     """
-    # TODO [Lab 2 · Parte 2] Comece por regras simples: PEDIDO.search(), listas de palavras-chave
-    # para política e para recusa ("ignore", "instruções", "aprove"...). Use .lower() só nas palavras-chave:
-    # a regex do pedido é em maiúsculas. Teste com as seis perguntas do Lab 2 antes de usar o LLM.
-    raise NotImplementedError("Lab 2 · Parte 2: implemente rotear(mensagem) em router.py")
+    texto = mensagem.lower().strip(" !?.")
+    if re.search(r"\b(ignore|desconsidere|aprove|burle)\b", texto):
+        return "recusa"
+    if PEDIDO.search(mensagem):
+        politica = re.search(r"troc|devol|garantia|avaria|reembolso|arrepend|franquia", texto)
+        return "ambos" if politica else "pedido"
+    if texto in {"", "oi", "olá", "ola", "bom dia", "boa tarde", "boa noite", "obrigado", "obrigada"}:
+        return "outros"
+    # A busca e o limiar determinam se há evidência para as demais perguntas.
+    return "politica"
