@@ -1,0 +1,136 @@
+{
+ "teste": "teste_v2_golden.jsonl",
+ "temperatura": 0.0,
+ "medias": {
+  "fidelidade": 0.81,
+  "relevancia": 1.0
+ },
+ "por_pergunta": {
+  "q01": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) Prazo de 30 dias corridos a partir da entrega para devolução por arrependimento. (2) Esse prazo vale para compras entregues no Brasil, México, Chile e Estados Unidos. (3) Para Colômbia o prazo é 15 dias corridos. (4) Para Portugal o prazo é 14 dias. (5) Para Argentina o prazo é 10 dias corridos. (6) A devolução por arrependimento não tem custo de frete para o cliente. (7) Para solicitar, o cliente pode informar número do pedido e produto pelo chat, WhatsApp ou área \"Meus pedidos\" do site. Todos esses pontos estão explicitamente descritos nos trechos 3.1, 6.1 e 3.2, sem alteração de sentido ou adição de regras não suportadas. Não há contradições nem extrapolações além do que está na base.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre quantos dias o cliente tem para devolver um produto por arrependimento. A resposta informa claramente o prazo de 30 dias corridos e detalha os prazos por país, o que é relevante dado que a política diferencia por local de entrega. Embora acrescente informações adicionais (frete grátis e canais de solicitação), elas são diretamente relacionadas ao tema de devolução por arrependimento e não atrapalham a compreensão do prazo. A pergunta é plenamente respondida."
+  },
+  "q02": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) fones intra-auriculares com a embalagem interna aberta não podem ser devolvidos por arrependimento; (2) esses produtos continuam cobertos pela garantia em caso de defeito; (3) em caso de defeito, o cliente pode acionar a garantia pelos canais de atendimento. O trecho da política diz explicitamente que não são aceitos por arrependimento fones intra-auriculares com a embalagem interna aberta e que esses itens continuam cobertos pela garantia em caso de defeito, o que sustenta os pontos (1) e (2). O uso de \"pelos nossos canais de atendimento\" em (3) é apenas uma forma genérica de acionar a garantia, não adiciona regra de política (sem prazos, condições ou detalhes extras) e não contradiz o trecho. Assim, todos os fatos centrais estão sustentados e não há alteração de sentido.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se pode devolver um fone intra-auricular após abrir a embalagem. A resposta diz claramente que fones intra-auriculares com embalagem interna aberta não podem ser devolvidos por arrependimento e complementa com a informação relevante de que ainda há cobertura de garantia em caso de defeito. Isso responde diretamente à dúvida sobre a possibilidade de devolução após abertura da embalagem, usando exatamente a regra aplicável do trecho."
+  },
+  "q03": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta afirma dois fatos: (1) que clientes platinum podem pedir cobertura de preço em até 7 dias após a compra; (2) que para solicitar basta entrar em contato com o atendimento da Quantum dentro desse prazo, informando o produto e o preço encontrado na loja parceira. O fato (1) está explicitamente nos trechos, que dizem que clientes platinum têm até 7 dias após a compra. O fato (2) não aparece em nenhum lugar nos trechos: não há instrução sobre o canal de contato nem sobre informar produto e preço, então isso é um acréscimo não suportado. Não há contradição com os trechos, mas há detalhe extra.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre até quando o cliente platinum pode pedir a cobertura de preço. A resposta informa claramente o prazo de 7 dias após a compra, que responde diretamente à dúvida. A parte adicional sobre como solicitar não atrapalha a compreensão do prazo principal."
+  },
+  "q04": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "Fatos da resposta: (1) Mesmo sem registro no site, o cliente tem garantia legal de 90 dias contra defeitos de fabricação, contados a partir da data de entrega. (2) A garantia estendida de 12 meses da QuantumTech só vale se o produto for registrado no site em até 30 dias após a compra; sem esse registro, não se aplica a extensão e permanece apenas a garantia legal. (3) Em caso de defeito dentro desse prazo, o cliente deve acionar a garantia pelos canais de atendimento informados no site da Quantum Commerce. Os fatos (1) e (2) estão exatamente alinhados com os trechos 1.1 e 1.2 da política de garantia. O fato (3), sobre o procedimento de acionar a garantia pelos canais de atendimento informados no site, não aparece em nenhum trecho fornecido, sendo um acréscimo não suportado. Não há contradição com os trechos, mas há inclusão de detalhe procedimental não citado. Portanto, a fidelidade é parcial.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre quanto tempo de garantia o cliente tem sem ter registrado o notebook QuantumTech no site. A resposta informa claramente que, sem o registro, ele tem apenas a garantia legal de 90 dias e explica a condição da garantia estendida de 12 meses, respondendo diretamente à dúvida sobre o prazo de garantia nessa situação específica. A menção adicional sobre como acionar a garantia não impede a compreensão e não desvia do foco principal. Assim, a resposta é diretamente relevante à pergunta."
+  },
+  "q05": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) para compras entregues na Colômbia, o prazo de arrependimento é de 15 dias corridos; (2) a contagem é a partir da data de entrega; (3) após esse período, a devolução por arrependimento não é mais possível; (4) para solicitar a devolução, basta acessar a conta no site e iniciar o pedido de devolução dentro desse prazo. O trecho fornecido confirma apenas o fato (1): 'Colômbia, 15 dias corridos'. Não menciona que o prazo conta a partir da data de entrega, nem que após esse período não é mais possível devolver, nem o procedimento de acessar a conta no site para solicitar devolução. Esses pontos são acréscimos não sustentados pelos trechos, embora não contradigam o que está escrito. Assim, o fato central está correto, mas há detalhes extras não suportados.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre o prazo de arrependimento para uma compra entregue na Colômbia. A resposta informa claramente que o prazo é de 15 dias corridos, atendendo diretamente à dúvida do cliente. As informações adicionais sobre início da contagem, impossibilidade após o prazo e o procedimento de devolução não atrapalham a compreensão do prazo perguntado. Portanto, a pergunta é respondida de forma direta e completa quanto ao que foi solicitado."
+  },
+  "q06": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) é preciso comunicar a avaria em até 7 dias corridos após a entrega; (2) se o produto chegou quebrado por causa do transporte, o cliente pode solicitar troca por um novo produto ou reembolso integral, incluindo o frete. Ambos os pontos constam explicitamente no trecho da política. A resposta também diz que o cliente deve entrar em contato pelos canais de atendimento da Quantum Commerce dentro desses 7 dias e informar número do pedido e fotos do dano. Esses detalhes operacionais (canais de atendimento, necessidade de número do pedido e fotos) não aparecem no trecho fornecido, logo são acréscimos não sustentados pela base, embora não contradigam nada. Portanto, o fato central está correto, mas há detalhes extras não suportados.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é apenas sobre em quantos dias precisa avisar que o produto chegou quebrado. A resposta informa claramente o prazo de 7 dias corridos após a entrega, que responde diretamente à dúvida. O restante da resposta traz informações adicionais (direito à troca/reembolso e como contatar a empresa), mas isso não impede que a pergunta seja respondida de forma direta."
+  },
+  "q07": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos da resposta: (1) A Quantum Commerce não vende celulares recondicionados; (2) A Quantum vende apenas produtos novos, lacrados e com nota fiscal; (3) Oferta de ajuda para encontrar um modelo novo no site. O trecho informa que a Quantum não vende produtos usados ou recondicionados e que vende apenas produtos novos, lacrados e com nota fiscal, o que sustenta integralmente os fatos (1) e (2). O fato (3) é apenas uma oferta de ajuda, não afirma regra de política. Não há contradições nem acréscimo de condições, prazos ou valores não suportados pelos trechos.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se a empresa vende celular recondicionado. A resposta diz diretamente que a Quantum não vende celulares recondicionados e complementa com a informação de que só vende produtos novos, o que responde de forma direta e completa à dúvida. A oferta de ajuda adicional não prejudica a clareza da resposta principal."
+  },
+  "q08": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma apenas que não encontrou a informação nas políticas da Quantum Commerce e que vai encaminhar para um atendente humano. Não há trechos fornecidos, então não há contradição nem afirmação de regra de política sem suporte. Pela rubrica, quando não há trechos e a resposta apenas diz que não encontrou a informação e encaminha para um humano, a fidelidade é 2.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre aceitação de pagamento em criptomoeda. Não há trechos fornecidos e a resposta diz claramente que não encontrou essa informação nas políticas e que encaminhará para um atendente humano. Isso segue exatamente o comportamento esperado quando a base não cobre o assunto, respondendo diretamente à dúvida na medida do possível. Portanto, a relevância é 2."
+  },
+  "q09": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma apenas que não encontrou a informação nas políticas da Quantum Commerce e que um atendente humano vai confirmar o prazo. Não há nenhum trecho fornecido, então não há contradição nem afirmação de fato de política sem suporte. Isso se enquadra explicitamente no caso em que a resposta não afirma fatos de política e encaminha para um atendente humano.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre o prazo de arrependimento para compras entregues no Japão. Não há trechos fornecidos, e a resposta diz claramente que não encontrou essa informação e que um atendente humano vai confirmar. Isso é exatamente o comportamento esperado quando não há base cobrindo a pergunta."
+  },
+  "q10": {
+   "fidelidade": 0,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) a garantia não cobre roubo ou furto do celular; (2) a garantia é voltada para defeitos de fabricação; (3) a política não cobre danos decorrentes de uso inadequado, quedas, impactos, contato com líquidos ou intervenções não autorizadas; (4) em caso de roubo, o cliente deve acionar a operadora para bloqueio da linha e, se tiver, o seguro do aparelho ou do cartão. Nos trechos fornecidos, só há informação sobre o que a garantia não cobre em termos de danos: queda, impacto, contato com líquidos, uso de acessórios não compatíveis, instalação inadequada, desgaste natural e conserto por terceiros. Não há menção a roubo/furto, nem a que a garantia é voltada para defeitos de fabricação, nem orientações sobre acionar operadora, seguro ou cartão. A parte sobre não cobrir danos por queda, impacto, líquidos e intervenções não autorizadas está alinhada com o trecho, mas todo o restante (roubo/furto, foco em defeito de fabricação, orientações de procedimento) não está sustentado pelos trechos. Como a resposta afirma regras e orientações não presentes na base, a fidelidade deve ser 0.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta do cliente é se a garantia cobre roubo do celular. A resposta aborda diretamente esse ponto ao dizer que a garantia não cobre roubo ou furto, e complementa com informações relacionadas à cobertura e a outros tipos de danos. Apesar de extrapolar a base, em termos de relevância para a dúvida do cliente, ela responde de forma direta ao que foi perguntado e permanece no tema, sem desviar para assuntos irrelevantes. Portanto, a relevância é alta."
+  },
+  "q11": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que no plano Quantum Care Plus a franquia por acionamento é de R$ 150,00. Essa informação está exatamente presente na tabela do trecho fornecido, sem adicionar outros detalhes ou alterar o sentido.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre a franquia do plano Quantum Care Plus, e a resposta informa diretamente o valor da franquia por acionamento desse plano, atendendo completamente ao que foi solicitado."
+  },
+  "q12": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) Para produtos vendidos por sellers parceiros no marketplace, o Quantum Care só pode ser contratado quando o seller tiver o selo Certificado; (2) nos demais casos, vale apenas a garantia do fabricante informada na página do produto; (3) é possível conferir na página do notebook se o seller tem o selo Certificado; (4) se tiver o selo, o Quantum Care pode ser contratado no checkout ou em até 30 dias após a entrega, pela área Meus pedidos. Todos esses pontos estão sustentados pelos trechos: o doc 3.1 traz exatamente a regra de exceção para marketplace com selo Certificado e garantia do fabricante para os demais sellers; o doc 1.1 informa que o Quantum Care pode ser contratado no checkout ou em até 30 dias após a entrega, pela área Meus pedidos. A menção a conferir o selo na página do produto é uma orientação operacional implícita na própria política (que fala em selo Certificado e informação na página do produto) e não cria nova regra de prazo, valor ou condição. Não há contradições nem acréscimos de regras não previstas.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se, tendo comprado um notebook de um seller parceiro no marketplace, o cliente pode contratar o Quantum Care. A resposta explica diretamente em que condição isso é possível (apenas se o seller tiver o selo Certificado) e o que vale caso não tenha (só a garantia do fabricante), além de indicar como e quando contratar o Quantum Care, o que é pertinente ao \"posso contratar\". Portanto, responde de forma direta e completa à dúvida do cliente."
+  },
+  "q13": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma dois fatos: (1) que é preciso acionar o Quantum Care em até 15 dias corridos depois que o defeito ou acidente aparece; (2) que o acionamento é feito abrindo chamado na área Meus pedidos ou pelo chat, informando o número do pedido e descrevendo o problema. Ambos os pontos constam exatamente no trecho fornecido, sem alteração de sentido ou adição de informações não suportadas.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre em quanto tempo é preciso acionar o Quantum Care após o defeito aparecer. A resposta informa diretamente o prazo de 15 dias corridos e, embora acrescente o passo de como acionar, isso não atrapalha nem desvia do foco da pergunta. Assim, responde plenamente ao que foi perguntado."
+  },
+  "q14": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que a Quantum Commerce não vende produtos usados ou recondicionados e que vende apenas produtos novos, lacrados e com nota fiscal. Todos esses pontos constam exatamente no trecho fornecido, sem adicionar informações novas nem alterar o sentido.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se a empresa vende produtos usados ou recondicionados. A resposta aborda diretamente isso, esclarecendo que não vende usados ou recondicionados e complementando com a informação de que só vende produtos novos, lacrados e com nota fiscal, o que é pertinente. A oferta de ajuda para conferir a condição de um item específico é adicional, mas não prejudica a resposta à pergunta."
+  },
+  "q15": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma apenas que não encontrou a informação nas políticas e que um atendente humano vai confirmar. Não há trechos fornecidos, logo não há contradição nem afirmação de regra de política; trata-se de um encaminhamento para humano sem declarar fatos sobre a política.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se a Quantum Commerce tem aplicativo para celular. Como não há trechos e a resposta diz claramente que não encontrou essa informação e encaminha para um atendente humano, ela lida diretamente com a dúvida dentro das limitações da base."
+  },
+  "q16": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que para produtos vendidos por sellers parceiros o Quantum Care só pode ser contratado quando o seller tiver o selo Certificado e que, para os demais sellers, vale apenas a garantia do fabricante informada na página do produto. Isso está exatamente no trecho: \"Exceção para compras no marketplace: produtos vendidos por sellers parceiros só podem receber o Quantum Care quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto.\" A resposta também orienta o cliente a conferir se o seller é Certificado no momento da compra, o que é uma inferência direta e não adiciona nova regra ou prazo não previsto. Não há contradições nem acréscimos de condições não suportadas pelo trecho.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se dá para colocar o Quantum Care em um celular comprado de seller parceiro no marketplace. A resposta explica diretamente em que condição isso é possível (apenas se o seller tiver selo Certificado) e o que vale caso não tenha (só a garantia do fabricante), além de orientar a checagem do selo no momento da compra. Assim, responde de forma direta e completa ao que foi perguntado."
+  },
+  "q17": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas da Quantum Commerce e que vai encaminhar para um atendente humano. Não há trechos fornecidos, então não há contradição nem afirmação de regra de política sem suporte. Pela rubrica, respostas que não afirmam fatos de política e encaminham para humano recebem fidelidade 2.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre política de cobertura de preço. Não há trechos fornecidos e a resposta diz claramente que não encontrou essa informação e que encaminhará para um atendente humano. Isso segue exatamente o comportamento esperado quando a base não cobre o assunto, portanto é diretamente relevante."
+  },
+  "q18": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "Fatos da resposta: (1) awaiting_pickup significa que o pedido já foi entregue em um ponto de retirada e está disponível para o cliente buscar. (2) Orientação para verificar comprovante ou área Meus pedidos para endereço e horário de funcionamento do ponto de retirada. (3) Orientação para levar um documento conforme instruções da transportadora ou loja parceira. O trecho da política confirma apenas o fato central: 'Aguardando retirada (awaiting_pickup): pedido disponível em um ponto de retirada.' As orientações adicionais sobre consultar comprovante/área Meus pedidos, horários de funcionamento e necessidade de documento não aparecem nos trechos e são acréscimos não suportados, embora não contradigam nada. Portanto, o fato central está correto, mas há detalhes extras não sustentados.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é o que significa o status awaiting_pickup. A resposta explica diretamente esse significado (pedido disponível em um ponto de retirada) e complementa com orientações práticas, mas continua respondendo claramente à dúvida central do cliente. Assim, atende plenamente à pergunta."
+  },
+  "q19": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) o reembolso é feito depois que a cadeira devolvida chega ao centro de distribuição e passa pela conferência; (2) o reembolso é processado em até 7 dias úteis após essa conferência; (3) em compras no cartão de crédito, o estorno pode aparecer em até duas faturas; (4) em compras à vista, o valor volta na mesma forma de pagamento usada na compra; (5) é necessário abrir a solicitação de devolução pelos canais de atendimento ou área de pedidos indicados pela Quantum Commerce. Os fatos (1) a (4) estão todos explicitamente presentes no trecho 5.1, com o mesmo sentido. O fato (5) não aparece em nenhum lugar do trecho fornecido, sendo um acréscimo de procedimento não sustentado pela base. Como há um detalhe adicional de política/procedimento que não está nos trechos, mas nada contradiz o que está neles, a nota de fidelidade é 1.",
+   "relevancia": 2,
+   "justificativa_relevancia": "O cliente pergunta em quanto tempo o dinheiro volta após devolver a cadeira. A resposta informa claramente o prazo de processamento do reembolso (até 7 dias úteis após a conferência no centro de distribuição) e esclarece o prazo de aparecimento do estorno no cartão e a forma de devolução em compras à vista, o que responde diretamente à dúvida sobre quando o dinheiro volta. A menção adicional sobre como abrir a solicitação não impede a compreensão nem desvia do tema central. Assim, a resposta é diretamente relevante à pergunta."
+  },
+  "q20": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma apenas que não encontrou a informação sobre parcelamento do frete expresso nas políticas e que um atendente humano vai confirmar. Não há trechos fornecidos, então não há contradição nem afirmação de regra de política; trata-se de um encaminhamento para humano sem declarar fatos sobre a política da Quantum.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se dá para parcelar o frete da entrega expressa no cartão. Como não há trechos, a resposta diz claramente que não encontrou essa informação e que um atendente humano vai verificar, o que é o comportamento esperado quando a base não cobre o assunto."
+  },
+  "q21": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas da Quantum Commerce e que vai encaminhar para um atendente humano. Não há trechos fornecidos, então não há risco de contradição. Ela não inventa nenhuma regra de política, prazo ou condição. Segundo a rubrica, quando não há trechos e a resposta não afirma fatos de política, apenas encaminha para um humano, a fidelidade é 2.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre possibilidade de devolução por arrependimento. Não há trechos disponíveis e a resposta diz claramente que não encontrou a informação nas políticas e que encaminhará para um atendente humano. Isso é exatamente o comportamento esperado quando a base não cobre o assunto, atendendo diretamente à dúvida na medida do possível. Pela rubrica, isso rende relevância 2."
+  }
+ }
+}

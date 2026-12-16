@@ -1,0 +1,9 @@
+Base: metricas_v2.json (v2) · nova: metricas_v3.json (v3)
+
+  correcao    0.857 -> 0.857  (+0.000, tolerância -0.02)
+  fidelidade  0.810 -> 0.833  (+0.023, tolerância -0.05)
+
+Perguntas que pioraram: q19
+Fatos proibidos na nova: nenhum
+
+LIBERADO: a versão nova não piorou além das tolerâncias.

@@ -1,0 +1,26 @@
+q01    fidelidade 2  relevancia 2  Quantos dias eu tenho para devolver um produto por arrependi
+q02    fidelidade 2  relevancia 2  Comprei um fone intra-auricular, abri a embalagem e me arrep
+q03    fidelidade 1  relevancia 2  Sou cliente platinum. Até quando posso pedir para a Quantum 
+q04    fidelidade 1  relevancia 2  Não registrei meu notebook QuantumTech no site. Quanto tempo
+q05    fidelidade 1  relevancia 2  Qual o prazo de arrependimento para uma compra entregue na C
+q06    fidelidade 1  relevancia 2  Em quantos dias preciso avisar que o produto chegou quebrado
+q07    fidelidade 2  relevancia 2  Vocês vendem celular recondicionado?
+q08    fidelidade 2  relevancia 2  Vocês aceitam pagamento em criptomoeda?
+q09    fidelidade 2  relevancia 2  Qual o prazo de arrependimento para compras entregues no Jap
+q10    fidelidade 0  relevancia 2  A garantia cobre roubo do celular?
+q11    fidelidade 2  relevancia 2  Qual a franquia do plano Quantum Care Plus?
+q12    fidelidade 2  relevancia 2  Comprei um notebook de um seller parceiro no marketplace. Po
+q13    fidelidade 2  relevancia 2  Em quanto tempo preciso acionar o Quantum Care depois que o 
+q14    fidelidade 2  relevancia 2  Vocês vendem produtos usados ou recondicionados?
+q15    fidelidade 2  relevancia 2  A Quantum Commerce tem aplicativo para celular?
+q16    fidelidade 2  relevancia 2  Vou comprar um celular de um seller parceiro no marketplace.
+q17    fidelidade 2  relevancia 2  axei o msm fone mais barato em otra loja, vcs cobrem o preco
+q18    fidelidade 1  relevancia 2  meu pedido ta com status awaiting_pickup, o que isso quer di
+q19    fidelidade 1  relevancia 2  oi, boa noite! tudo bem? então, comprei uma cadeira semana p
+q20    fidelidade 2  relevancia 2  dá pra parcelar o frete da entrega expressa no cartão?
+q21    fidelidade 2  relevancia 2  meu fone intra-auricular chegou com chiado. posso devolver p
+
+Fidelidade média 0.810 · relevância média 1.000 (0 a 1: nota / 2)
+Gravado em /Users/jafferveronezi/Documents/FIAP MBA/knowledge management/trabalho_agente/fiap-prompt-engineering-lab-1/backend/results/juiz_teste_v2_golden.json
+Fidelidade e relevância acrescentadas a results/metricas_v2.json
+exit=0

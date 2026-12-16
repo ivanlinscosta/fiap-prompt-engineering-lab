@@ -45,7 +45,10 @@ TIMEOUT_LLM_S = 60.0
 _CERCA = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
 
 
-def _gerar_openai(prompt: str) -> str:
+TEMPERATURA_PADRAO = 0.1  # o agente precisa de respostas estáveis; o juiz (Aula 04) passa 0.0
+
+
+def _gerar_openai(prompt: str, temperatura: float = TEMPERATURA_PADRAO) -> str:
     """Chama qualquer API compatível com OpenAI (inclui o gateway da FIAP) via /chat/completions."""
     base = config.LLM_BASE_URL or "https://api.openai.com/v1"
     for tentativa in range(6):  # o gateway limita as chamadas por minuto (429): espera e tenta de novo
@@ -55,7 +58,7 @@ def _gerar_openai(prompt: str) -> str:
             json={
                 "model": config.LLM_MODEL,
                 "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.1,
+                "temperature": temperatura,
             },
             timeout=TIMEOUT_LLM_S,
         )
@@ -85,6 +88,13 @@ _PROVEDORES = {
 }
 
 
-def gerar(prompt: str) -> str:
-    """Envia o prompt ao provedor configurado e devolve o texto da resposta."""
-    return _PROVEDORES[config.LLM_PROVIDER](prompt)
+def gerar(prompt: str, temperatura: float | None = None) -> str:
+    """Envia o prompt ao provedor configurado e devolve o texto da resposta.
+
+    `temperatura` é opcional (Aula 04): o juiz (juiz.py) passa 0.0 para a mesma resposta receber a mesma
+    nota em toda execução. Sem ela, vale a TEMPERATURA_PADRAO. Só o provedor openai (o gateway) a usa.
+    """
+    provedor = _PROVEDORES[config.LLM_PROVIDER]
+    if temperatura is not None and provedor is _gerar_openai:
+        return provedor(prompt, temperatura)
+    return provedor(prompt)

@@ -25,8 +25,10 @@ import argparse
 import inspect
 import json
 import random
+import re
 import statistics
 import sys
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -73,6 +75,15 @@ def chamar_llm(prompt: str) -> str:
     return llm_client.gerar(prompt)
 
 
+_CERCA = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
+
+
+def _sem_cercas(texto: str) -> str:
+    """Tira as cercas ```json ... ``` que alguns modelos põem em volta do JSON."""
+    cercado = _CERCA.match(texto)
+    return (cercado.group(1) if cercado else texto).strip()
+
+
 def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
     """Julga UMA resposta. trechos são os que o agente recebeu: dicionários com "doc", "secao" e "texto".
 
@@ -83,15 +94,29 @@ def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
     Lança ValueError se o LLM não devolver um JSON no formato da seção # FORMATO do prompt, ou se
     alguma nota não for 0, 1 ou 2: uma nota inválida não pode virar média.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Julgue a resposta:
-    #   1. monte o bloco de trechos, um por linha, ex.: '<doc id="quantum_care.md" secao="2.1">texto</doc>'
-    #      (sem trechos, use "(nenhum trecho: o agente não recebeu evidência)");
-    #   2. prompt = modelo_do_prompt().format(pergunta=..., trechos=..., resposta=...);
-    #   3. saida = chamar_llm(prompt). Se vier cercada por ```json ... ```, tire as cercas antes do json.loads;
-    #   4. para cada critério de CRITERIOS, leia dados[criterio]["nota"] e dados[criterio]["justificativa"];
-    #      confira que a nota está em NOTAS (senão, ValueError) e devolva o dicionário do exemplo acima.
-    # Teste: python juiz.py calibrar --amostra 10 (com as notas do grupo preenchidas).
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: julgue a resposta com o LLM em juiz.julgar()")
+    if trechos:
+        bloco = "\n".join(f'<doc id="{t["doc"]}" secao="{t["secao"]}">{t["texto"]}</doc>' for t in trechos)
+    else:
+        bloco = "(nenhum trecho: o agente não recebeu evidência)"
+    prompt = modelo_do_prompt().format(pergunta=pergunta, trechos=bloco, resposta=resposta)
+    saida = chamar_llm(prompt)
+    try:
+        dados = json.loads(_sem_cercas(saida))
+    except json.JSONDecodeError as erro:
+        raise ValueError(f"o juiz não devolveu um JSON válido ({erro}): {saida[:200]!r}") from erro
+
+    julgamento = {}
+    for criterio in CRITERIOS:
+        try:
+            nota = dados[criterio]["nota"]
+            justificativa = dados[criterio]["justificativa"]
+        except (KeyError, TypeError) as erro:
+            raise ValueError(f"o juiz não devolveu {criterio}.nota e {criterio}.justificativa: {saida[:200]!r}") from erro
+        if isinstance(nota, bool) or not isinstance(nota, (int, float)) or nota not in NOTAS:
+            raise ValueError(f"nota inválida do juiz em {criterio}: {nota!r} (use 0, 1 ou 2)")
+        julgamento[criterio] = int(nota)
+        julgamento[f"justificativa_{criterio}"] = str(justificativa)
+    return julgamento
 
 
 def concordancia(grupo: list[int], juiz: list[int]) -> dict:
@@ -104,10 +129,15 @@ def concordancia(grupo: list[int], juiz: list[int]) -> dict:
     - divergentes: os índices (0, 1, 2...) em que as notas são diferentes, para o grupo ler e ajustar a rubrica.
     Listas de tamanhos diferentes lançam ValueError.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Calcule as três medidas acima.
-    #   Listas vazias: {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}.
-    # Teste: python juiz.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: calcule a concordância entre grupo e juiz em juiz.concordancia()")
+    if len(grupo) != len(juiz):
+        raise ValueError(f"listas de tamanhos diferentes: grupo tem {len(grupo)} notas e juiz tem {len(juiz)}")
+    n = len(grupo)
+    if n == 0:
+        return {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}
+    divergentes = [i for i, (g, j) in enumerate(zip(grupo, juiz)) if g != j]
+    ate_1 = sum(abs(g - j) <= 1 for g, j in zip(grupo, juiz))
+    return {"n": n, "exata": round((n - len(divergentes)) / n, 3), "ate_1": round(ate_1 / n, 3),
+            "divergentes": divergentes}
 
 
 # ---------------------------------------------------------------- os trechos que o agente recebeu
@@ -140,7 +170,7 @@ def _ler_teste(caminho: Path) -> list[dict]:
 # ---------------------------------------------------------------- calibração (Lab 2 · Parte 2)
 
 
-def calibrar(amostra: int, teste: Path, semente: int = 4) -> int:
+def calibrar(amostra: int, teste: Path, semente: int = 4, pausa: float = 0.0) -> int:
     """1ª execução: sorteia a amostra e grava o arquivo para o grupo dar as notas.
     2ª execução (notas preenchidas): o juiz julga a mesma amostra e mostra a concordância."""
     if not CALIBRACAO.exists():
@@ -164,6 +194,7 @@ def calibrar(amostra: int, teste: Path, semente: int = 4) -> int:
         return 1
     for x in itens:
         x["nota_juiz"] = julgar(x["pergunta"], x["trechos"], x["resposta"])
+        time.sleep(pausa)
     resultado = {c: concordancia([x["nota_grupo"][c] for x in itens], [x["nota_juiz"][c] for x in itens]) for c in CRITERIOS}
     dados["concordancia"] = resultado
     dados["temperatura"] = TEMPERATURA
@@ -190,13 +221,14 @@ def calibrar(amostra: int, teste: Path, semente: int = 4) -> int:
 # ---------------------------------------------------------------- avaliação de uma versão
 
 
-def avaliar(teste: Path, salvar: Path | None) -> int:
+def avaliar(teste: Path, salvar: Path | None, pausa: float = 0.0) -> int:
     """Julga todas as respostas do teste e grava a fidelidade e a relevância médias nas métricas da versão."""
     registros = [r for r in _ler_teste(teste) if r.get("id")]
     por_pergunta = {}
     for r in registros:
         notas = julgar(r["pergunta"], trechos_da_resposta(r), r.get("answer") or "")
         por_pergunta[r["id"]] = notas
+        time.sleep(pausa)
         print(f"{r['id']:<6} fidelidade {notas['fidelidade']}  relevancia {notas['relevancia']}  {r['pergunta'][:60]}")
     medias = {c: round(statistics.mean(n[c] / 2 for n in por_pergunta.values()), 3) for c in CRITERIOS}
     print(f"\nFidelidade média {medias['fidelidade']:.3f} · relevância média {medias['relevancia']:.3f} (0 a 1: nota / 2)")
@@ -250,8 +282,10 @@ def main() -> int:
     p_cal = sub.add_parser("calibrar", help="compara as notas do juiz com as do grupo numa amostra")
     p_cal.add_argument("--amostra", type=int, default=10)
     p_cal.add_argument("--teste", type=Path, default=RESULTADOS / "teste_v3.jsonl")
+    p_cal.add_argument("--pausa", type=float, default=0.0, help="segundos entre as chamadas ao LLM (limite do gateway)")
     p_av = sub.add_parser("avaliar", help="julga todas as respostas de um teste")
     p_av.add_argument("--teste", type=Path, default=RESULTADOS / "teste_v3.jsonl")
+    p_av.add_argument("--pausa", type=float, default=0.0, help="segundos entre as chamadas ao LLM (limite do gateway)")
     p_av.add_argument("--salvar", type=Path, help="métricas da versão (avaliar_respostas.py --salvar) onde gravar a fidelidade")
     sub.add_parser("teste", help="confere o concordancia() sem LLM")
     args = parser.parse_args()
@@ -265,8 +299,8 @@ def main() -> int:
             print("\nTudo certo." if not falhas else f"\n{falhas} falha(s).")
             return 1 if falhas else 0
         if args.comando == "calibrar":
-            return calibrar(args.amostra, args.teste)
-        return avaliar(args.teste, args.salvar)
+            return calibrar(args.amostra, args.teste, pausa=args.pausa)
+        return avaliar(args.teste, args.salvar, args.pausa)
     except NotImplementedError as erro:
         print(f"Ainda não implementado. {erro}")
         return 1

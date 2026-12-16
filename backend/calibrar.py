@@ -16,6 +16,11 @@ KB_CANDIDATOS da busca híbrida, exatamente o que o agente compara com o KB_LIMI
 KB_BACKEND=hibrido. ATENÇÃO: esse score é um LOGIT. Não vai de 0 a 1 e pode ser negativo; um
 KB_LIMIAR de 0,83 (escala do cosseno) não significa nada nessa escala. Grava results/calibracao_rerank.json.
     python calibrar.py --score rerank
+    python calibrar.py --score rerank --golden    # inclui o golden_v3.json e as perguntas do Raio-X do v2
+
+Com --golden, a calibração enxerga também as perguntas escritas do jeito do cliente (gíria, sem acento,
+conversa em volta). O reranker dá scores bem mais baixos a elas do que às perguntas "bem comportadas" da
+Aula 03: um limiar calibrado só com estas últimas manda para o atendente perguntas que a base responde.
 """
 
 import argparse
@@ -85,6 +90,8 @@ def main() -> int:
     parser.add_argument("--sem-filtro", action="store_true", help="inclui trechos substituídos")
     parser.add_argument("--score", choices=sorted(ESCALAS), default="cosseno",
                         help="rerank (Aula 04): o score do reranker sobre a busca híbrida, que é um logit")
+    parser.add_argument("--golden", action="store_true",
+                        help="Aula 04: calibra com o golden_v3.json e as perguntas do Raio-X do v2, no lugar das da Aula 03")
     args = parser.parse_args()
     rerank = args.score == "rerank"
     escala = ESCALAS[args.score]
@@ -92,7 +99,12 @@ def main() -> int:
         print("--sem-filtro não vale com --score rerank: a busca híbrida só traz trechos vigentes.")
         return 1
 
-    perguntas = metricas.carregar_perguntas(args.arquivo, incluir_grupo=True)
+    if args.golden:
+        import raio_x
+
+        perguntas = metricas.carregar_golden(avisar=False) + [{**q, "tem_resposta": True} for q in raio_x.PERGUNTAS_V2]
+    else:
+        perguntas = metricas.carregar_perguntas(args.arquivo, incluir_grupo=True)
     print(f"Coleção {args.colecao} · {'sem filtro' if args.sem_filtro else 'status = vigente'}"
           f" · KB_TOP_K={config.KB_TOP_K} · KB_LIMIAR={config.KB_LIMIAR:.2f}")
     if rerank:

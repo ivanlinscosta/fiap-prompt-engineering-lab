@@ -59,16 +59,26 @@ def rrf(listas: dict[str, list[dict]], k_rrf: int = K_RRF) -> list[dict]:
 
     Os scores originais não entram na conta: só a posição.
     """
-    # TODO [Aula 04 · Lab 1 · Parte 2] Escreva a fusão:
-    #   1. percorra cada lista com enumerate(lista, start=1) e acumule, por chave(t),
-    #      1 / (k_rrf + posicao) num dicionário de scores;
-    #   2. guarde também, por chave(t), a posição em cada lista (as que faltarem ficam None) e um
-    #      exemplar do trecho. Prefira o da lista "vetor" (o payload do Qdrant), se houver;
-    #   3. monte a lista final com {**trecho, "score": s, "score_rrf": s, "posicoes": {...}}, tire o
-    #      "origem" que o BM25 põe (o trecho agora vem das duas) e ordene do maior para o menor score.
-    #   Cada chave aparece UMA vez na saída, mesmo que o trecho esteja nas duas listas.
-    # Teste: python kb_hibrido.py teste
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 2: funda as listas pelo RRF em kb_hibrido.rrf()")
+    pontos: dict[tuple, float] = {}
+    posicoes: dict[tuple, dict[str, int | None]] = {}
+    exemplares: dict[tuple, dict] = {}
+    nomes = list(listas)
+    for nome, lista in listas.items():
+        for posicao, trecho in enumerate(lista, start=1):
+            c = chave(trecho)
+            if c in posicoes and posicoes[c][nome] is not None:
+                continue  # o mesmo trecho duas vezes na mesma lista: só a melhor posição conta
+            pontos[c] = pontos.get(c, 0.0) + 1 / (k_rrf + posicao)
+            posicoes.setdefault(c, {n: None for n in nomes})[nome] = posicao
+            # O payload do Qdrant ("vetor") é o exemplar preferido; senão, o primeiro que apareceu.
+            if c not in exemplares or nome == "vetor":
+                exemplares[c] = trecho
+    fundida = [
+        {**{k: v for k, v in exemplares[c].items() if k != "origem"},
+         "score": pontos[c], "score_rrf": pontos[c], "posicoes": posicoes[c]}
+        for c in pontos
+    ]
+    return sorted(fundida, key=lambda t: t["score"], reverse=True)
 
 
 def buscar(pergunta: str, k: int = K_PADRAO, colecao: str = config.QDRANT_COLECAO) -> list[dict]:

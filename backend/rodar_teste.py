@@ -14,6 +14,7 @@ Com o backend no ar (uvicorn main:app --port 8000):
     python rodar_teste.py --versao v2
     python rodar_teste.py --versao v3
     python rodar_teste.py --url http://localhost:8000 --saida results/teste_v1.jsonl
+    python rodar_teste.py --versao v3 --pausa 8      # o gateway limita a chave (30 req/min, 100 mil tokens/min)
 """
 
 import argparse
@@ -60,6 +61,8 @@ def main() -> int:
     parser.add_argument("--perguntas", choices=["v1", "v2", "golden"],
                         help="padrão: as da versão (v3 usa o golden_v3.json)")
     parser.add_argument("--saida", type=Path, help="padrão: results/teste_<versao>.jsonl")
+    parser.add_argument("--pausa", type=float, default=0.0,
+                        help="segundos de espera entre as perguntas, para não estourar o limite do gateway (429)")
     args = parser.parse_args()
     padrao = {"v1": "v1", "v2": "v2", "v3": "golden"}[args.versao]
     conjunto = args.perguntas or padrao
@@ -111,6 +114,8 @@ def main() -> int:
             print(f"{i}. [{registro['intent']}]{armadilha} {pergunta}  ({latencia_ms} ms){humano}")
             print(f"   {registro['answer']}")
             print(f"   fontes: {fontes}\n")
+            if args.pausa and i < len(perguntas):
+                time.sleep(args.pausa)
 
     print(f"Resultados gravados em {args.saida}")
     return 0

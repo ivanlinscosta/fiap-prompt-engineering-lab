@@ -58,11 +58,28 @@ def comparar_versoes(base: dict, nova: dict, tolerancias: dict = TOLERANCIAS) ->
       - pioraram: ids que estão nos dois por_pergunta, com "ok" true na base e false na nova. Só informa;
       - bloqueia = existe pelo menos um motivo.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 3] Aplique as regras acima e devolva o dicionário do exemplo.
-    #   Use round(nova[m] - base[m], 3) nos deltas, para o 0.1 + 0.2 do float não decidir nada.
-    #   Cuidado com o limite: uma queda exatamente igual à tolerância NÃO bloqueia.
-    # Teste: python regressao.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 3: compare as duas versões em regressao.comparar_versoes()")
+    deltas: dict[str, float | None] = {}
+    motivos: list[str] = []
+    for metrica, tolerancia in tolerancias.items():
+        if metrica in base and metrica in nova:
+            delta = round(nova[metrica] - base[metrica], 3)
+            deltas[metrica] = delta
+            # Uma queda exatamente igual à tolerância NÃO bloqueia: só passar dela.
+            if delta < -tolerancia:
+                rotulo = {"correcao": "correção"}.get(metrica, metrica)
+                motivos.append(f"{rotulo} caiu {-delta:.3f} (tolerância {tolerancia})")
+        else:
+            deltas[metrica] = None  # o juiz não rodou numa das versões: sem métrica, sem bloqueio
+
+    fatos_proibidos = list(nova.get("fatos_proibidos", []))
+    motivos += [f"fato proibido em {id_}" for id_ in fatos_proibidos]
+
+    por_base, por_nova = base.get("por_pergunta", {}), nova.get("por_pergunta", {})
+    pioraram = [id_ for id_, r in por_base.items()
+                if id_ in por_nova and r.get("ok") is True and por_nova[id_].get("ok") is False]
+
+    return {"deltas": deltas, "motivos": motivos, "pioraram": pioraram,
+            "fatos_proibidos": fatos_proibidos, "bloqueia": bool(motivos)}
 
 
 # ---------------------------------------------------------------- verificação

@@ -244,10 +244,13 @@ A API da Quantum é pública; a única chave secreta do projeto é a do LLM.
 | `QUANTUM_API_URL` | URL de produção + `/api/v1` | URL base da API da Quantum Commerce. |
 | `QUANTUM_LAB_GROUP` | `anonymous` | Nome do grupo, enviado no cabeçalho `X-Lab-Group` (a API não usa chave). |
 | `LLM_PROVIDER` | `mock` | `mock`, `openai`, `anthropic` ou `gemini`. |
+| `LLM_BASE_URL` | vazio | Só para gateways compatíveis com a API da OpenAI (ex.: o FIAP AI Gateway, `https://.../v1`). Vazio = endpoint oficial do provedor. |
 | `LLM_API_KEY` | vazio | Chave do provedor de LLM. |
 | `LLM_MODEL` | vazio | Nome do modelo, o mesmo usado na Aula 01. |
-| `EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` | Modelo de embeddings da base de conhecimento. |
-| `KB_LIMIAR` | `0.80` | Score mínimo para aceitar um trecho como evidência. |
+| `EMBEDDING_PROVIDER` | `local` | `local` = sentence-transformers; `gateway` = API de embeddings do gateway (usa `LLM_BASE_URL` e `LLM_API_KEY`). |
+| `EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` | Modelo de embeddings da base de conhecimento (com o gateway FIAP: `fiap-embedding`). |
+| `EMBEDDING_DIM` | `1536` | Só com `EMBEDDING_PROVIDER=gateway`: dimensão dos vetores do gateway (o modelo local tem 384). |
+| `KB_LIMIAR` | `0.80` | Score mínimo para aceitar um trecho como evidência. Com `KB_BACKEND=hibrido` (Aula 04) o score é o do reranker, um logit que pode ser negativo: recalibre com `python calibrar.py --score rerank`. |
 | `DATASET_DIR` | `../dataset` | Pasta onde o `baixar_kb.py` grava os `quantum_*.md`. |
 | `KB_BACKEND` | `memoria` | Aula 03. `memoria` = busca do v1 em `kb_index/`; `qdrant` = agente v2 no Qdrant, com o prompt `agente_v2.md`. Aula 04: `hibrido` = agente v3 (BM25 + Qdrant + reranker), com o mesmo prompt do v2. |
 | `KB_TOP_K` | `3` | Aula 03. Quantos trechos a busca do v2 devolve. Escolhido no Lab 1 · Parte 4. |
@@ -2074,6 +2077,18 @@ Ponham no `.env` `KB_BACKEND=hibrido` e o `KB_LIMIAR` escolhido aqui (sim, pode 
 reiniciem o uvicorn e perguntem no chat "o Quantum Care Plus tem franquia?". A resposta tem que dizer
 **R$ 150,00**.
 
+O `calibrar.py` usa as perguntas da Aula 03, todas bem escritas. Rode também com as perguntas do jeito do
+cliente (o `golden_v3.json` e as do Raio-X do v2) e compare:
+
+```bash
+python calibrar.py --score rerank --golden
+```
+
+O reranker dá scores bem mais baixos a perguntas com gíria ou conversa em volta, mesmo quando o trecho certo
+está entre os candidatos. Um limiar escolhido só com as perguntas bem escritas manda essas para o atendente;
+um limiar baixo o bastante para deixá-las passar também deixa passar as perguntas sem resposta. Não existe
+corte que separe tudo: decidam testando os dois no golden (Lab 2) e olhando o que cada erro custa.
+
 | Pergunta para o grupo | Onde olhar |
 |---|---|
 | Qual busca vai para o v3: `hibrido` ou `hibrido_rerank`? | Hit@3, MRR e ms/pergunta do `comparacao_v3.md` |
@@ -2150,6 +2165,11 @@ python juiz.py calibrar --amostra 10                  # 1ª vez: cria results/ju
 # o grupo preenche nota_grupo de cada resposta, SEM olhar o juiz
 python juiz.py calibrar --amostra 10                  # 2ª vez: o juiz julga e mostra a concordância
 ```
+
+> **Limite do gateway.** A chave do grupo no FIAP AI Gateway aceita 30 requisições e 100 mil tokens por
+> minuto. O `rodar_teste.py` e o `juiz.py` têm `--pausa <segundos>` para espaçar as chamadas
+> (`python rodar_teste.py --versao v3 --pausa 8`, `python juiz.py avaliar ... --pausa 4`). Sem ela, um
+> `429` faz o `llm_client.py` esperar até um minuto por tentativa.
 
 O formato da saída (números ilustrativos):
 
@@ -2273,6 +2293,10 @@ enquanto o comentário `TODO` estiver no `juiz_v1.md`, o `juiz.py` lança o erro
 | `KeyError` no `.format` do juiz | Chaves `{ }` simples no `juiz_v1.md` | Dobre as chaves (seção 7.2). |
 | `teste_v3.jsonl não existe` | O teste fim a fim ainda não rodou | `python rodar_teste.py --versao v3` com o backend no ar e `KB_BACKEND=hibrido` |
 | A regressão avisa "não foram medidas nas mesmas perguntas" | A linha de base rodou nas perguntas da Aula 03 | `python rodar_teste.py --versao v2 --perguntas golden` com `KB_BACKEND=qdrant` |
+| `404` com `model ... has been deprecated` no `llm_client` (gateway FIAP) | O `LLM_MODEL` aponta para um modelo que o gateway descontinuou (o `fiap-fast` passou a devolver 404) | `curl $LLM_BASE_URL/models` lista os modelos vigentes; use `fiap-standard` no `LLM_MODEL` e reinicie o uvicorn. |
+| `429 Too Many Requests` no gateway, rodadas de teste que travam | A chave aceita 30 req/min e 100 mil tokens/min; o `fiap-standard` gasta tokens de raciocínio | `--pausa 8` no `rodar_teste.py` e `--pausa 4` no `juiz.py`. |
+| As primeiras perguntas de uma rodada viram "Tive um problema para responder" em menos de 1 s | O uvicorn anterior ainda estava encerrando (preso num retry de 429) e segurava a pasta do Qdrant | Confira `ps aux \| grep uvicorn` antes de subir outro, e olhe o log: `already accessed by another instance of Qdrant client`. |
+| Com `hibrido`, o chat manda para o atendente perguntas com gíria ou conversa em volta que a base responde | O reranker pontua essas perguntas bem abaixo das bem escritas (−5 a −9) e o limiar calibrado só com as da Aula 03 as corta | `python calibrar.py --score rerank --golden`, e leia a seção 24 · Parte 4. |
 | `fidelidade —` na regressão | O `juiz.py avaliar` não rodou numa das versões | Rode com `--salvar` apontando para o `metricas_v*.json` de cada versão. |
 
 ---
@@ -2281,32 +2305,103 @@ enquanto o comentário `TODO` estiver no `juiz_v1.md`, o `juiz.py` lança o erro
 
 **Prazo: até segunda-feira, 21 de dezembro de 2026, às 23h59.**
 
-- [ ] Tag `v3` no commit entregue (`git tag v3` e `git push origin aula04 --tags`)
-- [ ] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
-- [ ] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
-- [ ] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
-- [ ] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
-- [ ] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
-- [ ] `results/placar_v3.md` preenchido, com a decisão do grupo
-- [ ] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+- [ ] Tag `v3` no commit entregue (`git tag v3` e `git push origin aula04 --tags`): falta o grupo confirmar a decisão e dar a tag
+- [x] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
+- [x] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
+- [x] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
+- [x] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
+- [x] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
+- [x] `results/placar_v3.md` preenchido, com a decisão do grupo
+- [x] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
 
 ### Resultados do v3
 
-- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê:
-- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê:
-- Concordância do juiz e o que mudou na rubrica para chegar nela:
-- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela:
+- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê: **`hibrido_rerank`** (BM25 + Qdrant pelo RRF e reranker, o que o `KB_BACKEND=hibrido` executa). Nas 31 perguntas da comparação: v2 Hit@3 0,93 · MRR 0,936 · 0,4 ms; `hibrido` 0,96 · 0,858 · 0,5 ms; `hibrido_rerank` 0,93 · 0,914 · 76 ms. O Hit@3 não melhora sobre o v2, porque o `fiap-embedding` já acerta quase todas as perguntas bem escritas. O reranker ganha nas de gíria (r05: do 7º para o 1º) e perde na `pending` (r01: do 1º para o 12º) e na conversa (r06: do 1º para o 4º). Ficou com ele porque só o score do reranker serve de `KB_LIMIAR`: o score do RRF fica sempre entre 0,01 e 0,03. Detalhes em `results/comparacao_v3.md`.
+- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê: `KB_CANDIDATOS=20` e `KB_TOP_K=3` (os padrões; o Hit@1 já é 21/21 nas perguntas da Aula 03) e `KB_LIMIAR=-2.29`, o sugerido pelo `calibrar.py --score rerank`: nenhuma pergunta bem escrita com resposta fica abaixo. Foi testado também um limiar frouxo (`-9.0`, que deixa passar até a gíria e a conversa) no mesmo golden: empatou em 18 de 21, mas fez o agente responder a q10 (roubo) com um conselho que a base não traz (operadora) e a q19 só pela metade. Como escalar para um atendente custa menos do que responder o que a base não sustenta, ficou o `-2.29`. As duas rodadas estão em `results/teste_v3_limiar-2.29.jsonl` e `results/teste_v3_limiar-9.0.jsonl`.
+- Concordância do juiz e o que mudou na rubrica para chegar nela: fidelidade 0,90 e relevância 1,00 (n = 10, temperatura 0,0), na primeira calibração, sem mudar a rubrica. A única divergência (q05, fidelidade) é o juiz estar certo: a resposta diz que o prazo conta "a partir da data de entrega", e o trecho 6.1 não diz isso. A nota do grupo foi mantida. **As notas do grupo dessa amostra foram uma primeira leitura feita por Claude, a pedido do Jaffer, antes de rodar o juiz; o grupo precisa conferir** (`results/juiz_calibracao.json`, campo `observacao`). Quase todas as 10 respostas são notas 2, então a amostra testa pouco os casos ruins.
+- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela: **LIBERADO** (código 0). Correção 0,857 → 0,857, fidelidade 0,810 → 0,833, nenhum fato proibido. Pioraram: q19 (a pergunta com cumprimento e história foi para o atendente). A abstenção certa foi de 4 para 5 de 5 (o v2 inventava a q10). Decisão em `results/placar_v3.md`.
 
-Saída do `calibrar.py --score rerank`:
+Saída do `calibrar.py --score rerank` (perguntas da Aula 03 e do grupo, a que escolheu o limiar):
 
 ```
-(cole aqui)
+Faixas: com resposta -1.897 a 10.953 · sem resposta -3.507 a -1.195
+
+Limiar sugerido: -2.291
+  0 de 21 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  1 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (-2.29, o da Aula 02 se o .env não mudou): 0 com resposta abaixo, 1 sem resposta acima
+  (o KB_LIMIAR atual foi escolhido na escala do cosseno; na escala do reranker ele não vale.
+   Com KB_BACKEND=hibrido, ponha no .env um KB_LIMIAR escolhido aqui, que pode ser negativo.)
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 -2.79     0                     2
+                 -2.29     0                     1
+                 -1.79     1                     1
+                 -1.54     1                     1
+```
+
+Saída do `calibrar.py --score rerank --golden` (inclui o golden da Aula 04 e as do Raio-X do v2, escritas do jeito do cliente). O limiar sugerido sobe para −0,74, mas cortaria 5 perguntas com resposta; por isso ele não foi adotado:
+
+```
+Faixas: com resposta -8.725 a 10.528 · sem resposta -3.507 a -0.869
+
+Limiar sugerido: -0.740
+  5 de 22 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  0 de 5 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (-2.29, o da Aula 02 se o .env não mudou): 4 com resposta abaixo, 2 sem resposta acima
+  (o KB_LIMIAR atual foi escolhido na escala do cosseno; na escala do reranker ele não vale.
+   Com KB_BACKEND=hibrido, ponha no .env um KB_LIMIAR escolhido aqui, que pode ser negativo.)
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 -2.29     4                     2
+                 -1.24     5                     2
+                 -0.74     5                     0
+                 -0.24     7                     0
+                  0.01     8                     0
 ```
 
 ### Limitações do v3
 
 | # | Limitação observada | Camada que falhou (busca, reranker, prompt ou avaliação) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O reranker pontua mal as perguntas do jeito do cliente: com gíria ou conversa em volta, o melhor trecho tem de −5 a −9 (q17 −5,3; q19 −8,7; r03 −6,9; r06 −7,2), abaixo das perguntas sem resposta (−3,5 a −0,9). Com o `KB_LIMIAR=-2.29`, a q17 ("axei o msm fone mais barato...") e a q19 ("oi, boa noite!... em quanto tempo o dinheiro volta") vão para o atendente, mesmo com o trecho certo entre os candidatos (1º e 3º da híbrida). Na q19 o reranker ainda rebaixa o trecho certo (`quantum_returns.md` 5.1) para o 5º lugar. Não existe limiar que separe tudo: com −9,0 a q17 passa a sair certa, mas a q10 volta a receber resposta. | reranker |
+| 2 | A q21 ("meu fone intra-auricular chegou com chiado. posso devolver por arrependimento?") depende de duas seções (`quantum_returns.md` 3.3 e `quantum_warranty.md` 2.1) e o agente só responde a primeira: diz que o fone "continua coberto pela garantia", mas não diz que o chiado dá direito a troca direta em 30 dias. A garantia (2.1) fica em 2º no reranker com −3,6, abaixo do limiar; com o limiar frouxo ela entra no prompt, e a resposta ainda não traz a troca direta. | reranker (o limiar corta o 2º trecho) e prompt |
+| 3 | O juiz não enxerga uma abstenção errada: ele só recebe os trechos que o agente citou, e quando o agente escala essa lista é vazia, então "Não encontrei essa informação" recebe fidelidade 2 e relevância 2 mesmo quando a base responde (q17, q19). Por isso a relevância média é 1,000 nas duas versões e a fidelidade quase não distingue o v3 do v2 (0,833 contra 0,810). A correção por regras (18 de 21 nas duas) é a única métrica que mostra essas falhas. Além disso, a calibração do juiz usou 10 respostas quase todas nota 2. | avaliação |
+| 4 | A v3 depende de um gateway que muda e limita: o `fiap-fast` foi descontinuado (404) e passou-se para o `fiap-standard`; a chave aceita 30 requisições e 100 mil tokens por minuto, e um `429` já travou uma rodada de teste por mais de 5 minutos. Os testes precisam de `--pausa`, e os números de latência (p95 de 4 a 5 s) são do gateway, não do agente. | integração |
+
+### Prints da página Agente v3
+
+Todos com o painel **Agente v3 completo** (as 8 etapas verdes: BM25, fusão RRF, reranker, comparar e recalibrar, golden set, juiz calibrado, regressão e placar), `KB_BACKEND=hibrido`, 20 candidatos, top-k 3 e limiar −2,29 (escala do reranker). O PDF da entrega, com os mesmos prints, está em [`docs/Quantum_Knowledge_Agent_Aula04_Grupo09.pdf`](docs/Quantum_Knowledge_Agent_Aula04_Grupo09.pdf).
+
+**Raio-X do v2.** O v2 achou o trecho certo em 4 de 6 perguntas do jeito do cliente. Erra a **gíria**: na r03 ("o celular chegou todo zoado") o trecho certo cai em 8º e na r05 ("o rastreio tá parado há 12 dias úteis") em 7º, fora do top-3 que vai para o prompt.
+
+![Página Agente v3: progresso com as 8 etapas verdes e o Raio-X do v2, com 4 de 6 e a gíria como ponto fraco](docs/prints/18-agente-v3-raio-x.png)
+
+**Busca, lado a lado.** A pergunta "o pedido tá pending faz tempo" nas quatro buscas: o v2 e a híbrida acertam em 1º (`quantum_shipping.md` 2.2), o BM25 em 2º, e o reranker derruba o trecho certo (cai para 12º). É o caso em que o modelo "mais forte" piora o resultado.
+
+![Painel Busca: v2, BM25, híbrida com RRF e híbrida com reranker para a pergunta com pending](docs/prints/19-agente-v3-busca.png)
+
+**Comparação.** Hit@3 0,93 (v2), 0,85 (BM25), 0,96 (híbrida) e 0,93 (híbrida + reranker); MRR 0,936, 0,757, 0,858 e 0,914; tempo 0,4, 0,1, 0,5 e 76,1 ms por pergunta. O maior MRR é do v2, e o reranker custa cerca de 150 vezes mais tempo que a híbrida.
+
+![Painel Comparação: Hit@3, MRR e tempo das quatro buscas, com a posição do trecho certo por pergunta](docs/prints/20-agente-v3-comparacao.png)
+
+**Limiar na escala do reranker.** `KB_LIMIAR` = −2,29 (sugerido −2,29): 0 de 21 perguntas com resposta ficam abaixo, 1 de 4 sem resposta fica acima, e Hit@1, Hit@3 e Hit@5 são 21. A linha tracejada é o zero: trechos certos com score negativo são normais nessa escala.
+
+![Painel Limiar: dispersão dos scores do reranker com e sem resposta e o limiar em −2,29](docs/prints/21-agente-v3-limiar.png)
+
+**Golden set.** 21 de 21 perguntas prontas e revisadas, 5 sem resposta (`needs_human`), cobrindo as armadilhas versão, exceção, tabela, prazos parecidos, regra curta, sem resposta, linguagem do cliente, nome exato, conversa e livre. As do grupo são q14, q15 e q17 a q21.
+
+![Painel Golden: 21 de 21 prontas, 5 sem resposta e as perguntas por armadilha](docs/prints/22-agente-v3-golden.png)
+
+**Juiz.** Concordância exata com o grupo de 0,90 na fidelidade e 1,00 na relevância (n = 10, meta 0,80, temperatura 0,0). A única divergência é a q05, em que o juiz está certo: "a partir da data de entrega" não está no trecho 6.1.
+
+![Painel Juiz: concordância 0,90 na fidelidade e 1,00 na relevância, com as notas do grupo e do juiz](docs/prints/23-agente-v3-juiz.png)
+
+**Regressão e placar.** **LIBERADO** (código de saída 0): correção 0,857 → 0,857, fidelidade 0,810 → 0,833 (tolerâncias −0,02 e −0,05), abstenção certa de 4 para 5 de 5, tokens 316 → 310 e latência p95 4964 → 4068 ms.
+
+![Painel Regressão: veredito LIBERADO e o placar v2 × v3](docs/prints/24-agente-v3-regressao.png)
+
+**Pergunta a pergunta.** O v3 corrige a q10 (o v2 inventava), piora a q19 (a pergunta com cumprimento e história foi para o atendente) e mantém erradas a q17 e a q21. O painel marca a q19 como "piorou".
+
+![Painel Regressão, pergunta a pergunta: q10 corrigida, q19 piorou, q17 e q21 erradas nas duas versões](docs/prints/25-agente-v3-regressao-por-pergunta.png)
+
