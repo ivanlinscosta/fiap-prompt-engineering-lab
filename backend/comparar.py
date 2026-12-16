@@ -74,12 +74,17 @@ def medir(resultados: list[dict], pergunta: dict) -> dict:
     - tokens: o custo do contexto, metricas.tokens() dos textos que iriam ao prompt;
     - desatualizados: quantos dos K primeiros têm status diferente de "vigente".
     """
-    # TODO [Aula 03 · Lab 2 · Parte 3] Calcule as cinco métricas acima.
-    #   Os textos que iriam ao prompt são metricas.contexto(c) dos K primeiros, sem repetir: no
-    #   parent_child, o mesmo pai pode vir duas vezes (list(dict.fromkeys(...)) tira a repetição).
-    #   O status pode faltar nos trechos do v1: use c.get("status", "vigente").
-    # Teste: python comparar.py. A linha do v1 e as das coleções aparecem com Hit@3, MRR e tokens.
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 3: calcule as métricas de uma pergunta em comparar.medir()")
+    top = resultados[:K]
+    pos = metricas.posicao(resultados, pergunta)
+    # metricas.contexto(c) de cada c do top, sem repetir (no parent_child o mesmo pai pode vir duas vezes)
+    contextos = list(dict.fromkeys(metricas.contexto(c) for c in top))
+    return {
+        "posicao": pos,
+        "hit3": pos is not None and pos <= K,
+        "rr": 1 / pos if pos else 0,
+        "tokens": metricas.tokens(contextos),
+        "desatualizados": sum(c.get("status", "vigente") != "vigente" for c in top),
+    }
 
 
 def avaliar(
@@ -264,13 +269,16 @@ def buscadores_v3() -> dict[str, Callable[[str], list[dict]]]:
     def v2(pergunta: str) -> list[dict]:
         return kb_qdrant.buscar(pergunta, k=K_MRR, filtro_vigente=True)
 
-    # TODO [Aula 04 · Lab 1 · Parte 4] Escreva as outras três buscas, no mesmo formato da v2:
-    #   - bm25: kb_bm25.buscar(pergunta, k=K_MRR);
-    #   - hibrido: kb_hibrido.buscar(pergunta, k=config.KB_CANDIDATOS);
-    #   - hibrido_rerank: reranker.reordenar(pergunta, <os candidatos da hibrido>).
-    #   E devolva {"v2": v2, "bm25": bm25, "hibrido": hibrido, "hibrido_rerank": hibrido_rerank}.
-    # Teste: python comparar.py --v3
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 4: escreva as buscas bm25, hibrido e hibrido_rerank em comparar.buscadores_v3()")
+    def bm25(pergunta: str) -> list[dict]:
+        return kb_bm25.buscar(pergunta, k=K_MRR)
+
+    def hibrido(pergunta: str) -> list[dict]:
+        return kb_hibrido.buscar(pergunta, k=config.KB_CANDIDATOS)
+
+    def hibrido_rerank(pergunta: str) -> list[dict]:
+        return reranker.reordenar(pergunta, kb_hibrido.buscar(pergunta, k=config.KB_CANDIDATOS))
+
+    return {"v2": v2, "bm25": bm25, "hibrido": hibrido, "hibrido_rerank": hibrido_rerank}
 
 
 def perguntas_v3() -> list[dict]:
