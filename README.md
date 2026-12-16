@@ -2244,7 +2244,7 @@ enquanto o comentário `TODO` estiver no `juiz_v1.md`, o `juiz.py` lança o erro
 
 - [x] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
 - [x] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
-- [x] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+- [x] Três limitações do v3, cada uma com a camada que falhou: consulta, busca, ordenação, geração ou avaliação
 - Lab 2 (não pedido nesta entrega): tag `v3`, `golden_v3.json` q14 a q21, juiz calibrado, `regressao.py`, `results/placar_v3.md`
 
 ### Resultados do v3
@@ -2371,10 +2371,27 @@ Top-k: o Hit@k para de subir em k=1. Um k maior só acrescenta tokens ao prompt;
 O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.
 ```
 
+### Prints da página Agente v3
+
+Tirados em http://localhost:5174/#/agente-v3, com `KB_BACKEND=hibrido`, 20 candidatos, top-3 e limiar −4,22.
+
+| # | Painel | O que mostra | Print |
+|---|---|---|---|
+| 1 | Progresso | As 4 etapas do Lab 1 verdes (BM25, Fusão RRF, Reranker, Comparar e recalibrar); o reranker "reordena certo · ligado no agente" | [ver](docs/prints/aula04/1-progresso.png) |
+| 2 | Busca · v2 e BM25 | r01 "o pedido tá pending faz tempo": o v2 deixa a `quantum_shipping.md` · 2.2 em 5º (cosseno 0,867, colado nos outros); o BM25 acha o termo exato `pending` e a põe em 1º | [ver](docs/prints/aula04/2-busca-v2-bm25.png) |
+| 3 | Busca · híbrida e reranker | A mesma pergunta: o RRF junta as duas listas e a 2.2 fica em 1º (BM25 1º · vetor 5º); o reranker a tira do top-10. É a limitação 1 abaixo | [ver](docs/prints/aula04/3-busca-hibrida-rerank.png) |
+| 4 | Comparação | Hit@3 das quatro buscas: v2 0,85 · bm25 0,81 · híbrido 0,96 · híbrido + rerank 0,93 | [ver](docs/prints/aula04/4-comparacao.png) |
+| 5 | Comparação · MRR e tempo | MRR 0,871 · 0,714 · 0,917 · 0,910; o reranker custa ~148 ms por pergunta contra ~10 ms | [ver](docs/prints/aula04/5-comparacao-tempo.png) |
+| 6 | Comparação · por pergunta | Posição do trecho certo em cada pergunta; na g06 a híbrida deixa em 10º e o reranker sobe para 1º | [ver](docs/prints/aula04/6-comparacao-por-pergunta.png) |
+| 7 | Limiar | −4,22 na escala do reranker: 1 de 21 com resposta abaixo, 2 de 4 sem resposta acima, Hit@1 · Hit@3 · Hit@5 = 21 · 21 · 21 | [ver](docs/prints/aula04/7-limiar.png) |
+
+> Os prints 4 a 6 vêm de uma execução da comparação pela página (15/12, 22:03). Hit@3 e MRR são os mesmos do
+> `results/comparacao_v3.md` (20:42); só os ms variam de uma execução para outra.
+
 ### Limitações do v3
 
-| # | Limitação observada | Camada que falhou (busca, reranker, prompt ou avaliação) |
+| # | Limitação observada | Camada que falhou (consulta, busca, ordenação, geração ou avaliação, como no slide 48) |
 |---|---|---|
-| 1 | **Nome exato rebaixado.** Em r01 (nome exato) o trecho certo é 1º no BM25 e na híbrida, mas o cross-encoder o joga para 12º; em r03 (gíria), de 1º para 6º. O modelo (mMiniLM treinado no mMARCO) pesa o sentido geral e não valoriza o termo exato que o BM25 achou. | reranker |
-| 2 | **O limiar não separa os dois grupos.** As faixas se sobrepõem (com resposta −5.02 a 10.84, sem resposta −5.09 a −1.36): no −4.222, a g06 (garantia, seção 2.1, −5.02) vai para o atendente sem precisar e q09 e q10 chegam ao LLM com trechos parecidos. Quem segura é a regra 6 do prompt. | reranker |
-| 3 | **Pergunta com conversa em volta.** Em r06 (cumprimento e história antes da dúvida) o trecho certo é só o 3º em todas as buscas (8º no v2): o texto em volta pesa tanto no BM25 quanto no embedding, e a dúvida fica diluída. | busca |
+| 1 | **Nome exato rebaixado.** Em r01 (nome exato) o trecho certo é 1º no BM25 e na híbrida, mas o cross-encoder o joga para 12º; em r03 (gíria), de 1º para 6º. O modelo (mMiniLM treinado no mMARCO) pesa o sentido geral e não valoriza o termo exato que o BM25 achou. | ordenação (reranker) |
+| 2 | **O limiar não separa os dois grupos.** As faixas se sobrepõem (com resposta −5.02 a 10.84, sem resposta −5.09 a −1.36): no −4.222, a g06 (garantia, seção 2.1, −5.02) vai para o atendente sem precisar e q09 e q10 chegam ao LLM com trechos parecidos. Quem segura é a regra 6 do prompt. | ordenação (score do reranker no limiar) |
+| 3 | **Pergunta com conversa em volta.** Em r06 (cumprimento e história antes da dúvida) o trecho certo é só o 3º em todas as buscas (8º no v2): o texto em volta pesa tanto no BM25 quanto no embedding, e a dúvida fica diluída. Sem reescrever a pergunta antes da busca (slide 10), nenhuma das buscas resolve. | consulta |
