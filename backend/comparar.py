@@ -20,12 +20,18 @@ Uso (pare o uvicorn antes, ou use o botão "Rodar comparação" da página Agent
     python indexar.py --varredura
     python comparar.py
     python comparar.py --colecoes quantum_kb_fixed quantum_kb_structural
+
+Aula 04 · Lab 1 · Parte 4: o agente v2 contra as buscas do v3, nas mesmas perguntas (as da Aula 03, as
+do grupo e as do Raio-X do v2), com Hit@3, MRR e milissegundos por pergunta. O grupo completa
+buscadores_v3() (TODO). Grava results/comparacao_v3.md e results/comparacao_v3.json.
+    python comparar.py --v3
 """
 
 import argparse
 import json
 import statistics
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
@@ -239,12 +245,135 @@ def executar(colecoes: list[str], perguntas: list[dict], saida: Path = SAIDA, ec
     return dados
 
 
+# ---------------------------------------------------------------- Aula 04 · Lab 1 · Parte 4
+
+SAIDA_V3 = metricas.BASE_DIR / "results" / "comparacao_v3"
+ESTRATEGIAS_V3 = ("v2", "bm25", "hibrido", "hibrido_rerank")
+
+
+def buscadores_v3() -> dict[str, Callable[[str], list[dict]]]:
+    """Uma função de busca por estratégia: recebe a pergunta e devolve a lista ordenada (a melhor
+    primeiro), com pelo menos K_MRR itens quando a busca tiver tantos. O v2 já está pronto, de exemplo.
+
+        v2              o agente da Aula 03: Qdrant, só vigentes
+        bm25            só palavras (kb_bm25, Lab 1 · Parte 1)
+        hibrido         BM25 + Qdrant fundidos pelo RRF (kb_hibrido, Lab 1 · Parte 2)
+        hibrido_rerank  a híbrida com KB_CANDIDATOS candidatos, reordenada pelo reranker (Lab 1 · Parte 3):
+                        é exatamente o que o agente faz com KB_BACKEND=hibrido, antes do corte em KB_TOP_K
+    """
+    import kb_bm25
+    import kb_hibrido
+    import reranker
+
+    def v2(pergunta: str) -> list[dict]:
+        return kb_qdrant.buscar(pergunta, k=K_MRR, filtro_vigente=True)
+
+    # TODO [Aula 04 · Lab 1 · Parte 4] Escreva as outras três buscas, no mesmo formato da v2:
+    #   - bm25: kb_bm25.buscar(pergunta, k=K_MRR);
+    #   - hibrido: kb_hibrido.buscar(pergunta, k=config.KB_CANDIDATOS);
+    #   - hibrido_rerank: reranker.reordenar(pergunta, <os candidatos da hibrido>).
+    #   E devolva {"v2": v2, "bm25": bm25, "hibrido": hibrido, "hibrido_rerank": hibrido_rerank}.
+    # Teste: python comparar.py --v3
+    raise NotImplementedError("Aula 04 · Lab 1 · Parte 4: escreva as buscas bm25, hibrido e hibrido_rerank em comparar.buscadores_v3()")
+
+
+def perguntas_v3() -> list[dict]:
+    """As perguntas da Aula 03 (com as do grupo) e as do Raio-X do v2, que vêm no jeito do cliente."""
+    import raio_x
+
+    perguntas = metricas.carregar_perguntas(incluir_grupo=True, avisar=False)
+    return perguntas + [{**p, "tem_resposta": True} for p in raio_x.PERGUNTAS_V2]
+
+
+def executar_v3(perguntas: list[dict], saida: Path = SAIDA_V3, eco: bool = False) -> dict:
+    """Mede cada estratégia de buscadores_v3() com o medir() da Aula 03 e o tempo por pergunta."""
+    import kb_bm25
+
+    chunks = kb_bm25.chunks()
+    palavras = round(statistics.mean(len(c["texto"].split()) for c in chunks), 1)
+    resultados = []
+    for nome, buscar in buscadores_v3().items():
+        buscar("aquecimento: carrega os modelos antes de medir o tempo")
+        tempos: list[float] = []
+
+        def cronometrado(pergunta: str, buscar=buscar) -> list[dict]:
+            inicio = time.perf_counter()
+            res = buscar(pergunta)
+            tempos.append((time.perf_counter() - inicio) * 1000)
+            return res
+
+        r = avaliar(nome, perguntas, True, cronometrado, len(chunks), palavras)
+        r["estrategia"] = nome
+        r["ms_por_pergunta"] = round(statistics.mean(tempos), 1)
+        resultados.append(r)
+        if eco:
+            print(f"{nome:<16} Hit@{K} {r['hit3_evidencia']:.2f}  MRR {r['mrr']:.3f}  {r['ms_por_pergunta']:>7.1f} ms/pergunta"
+                  f"  tokens {r['tokens_por_pergunta']:>4}  desatualizados {r['desatualizados_top3']}")
+    dados = {"gerado_em": datetime.now().strftime("%Y-%m-%d %H:%M"), "k": K, "candidatos": config.KB_CANDIDATOS,
+             "colecao": config.QDRANT_COLECAO, "resultados": resultados}
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    saida.with_suffix(".md").write_text(markdown_v3(dados, perguntas), encoding="utf-8")
+    saida.with_suffix(".json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
+    return dados
+
+
+def markdown_v3(dados: dict, perguntas: list[dict]) -> str:
+    rs = dados["resultados"]
+    md = [
+        "# Agente v2 × buscas do v3",
+        "",
+        f"Gerado por `python comparar.py --v3` em {dados['gerado_em']} · coleção `{dados['colecao']}` · "
+        f"{len(perguntas)} perguntas ({sum(p['tem_resposta'] for p in perguntas)} com resposta) · top-{K} · "
+        f"{dados['candidatos']} candidatos para o reranker.",
+        "",
+        f"| Estratégia | Hit@{K} | MRR | ms/pergunta | Tokens/pergunta | Desatualizados no top-{K} |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    md += [f"| {r['estrategia']} | {r['hit3_evidencia']:.2f} | {r['mrr']:.3f} | {r['ms_por_pergunta']:.1f} | "
+           f"{r['tokens_por_pergunta']} | {r['desatualizados_top3']} |" for r in rs]
+    md += [
+        "",
+        "## Posição do trecho certo por pergunta",
+        "",
+        f"`—` = fora do top-{K_MRR}.",
+        "",
+        "| Pergunta | Armadilha | " + " | ".join(r["estrategia"] for r in rs) + " |",
+        "|---|---|" + "---|" * len(rs),
+    ]
+    for i, p in enumerate(perguntas):
+        if p["tem_resposta"]:
+            md.append(f"| {p['id']} | {p['armadilha']} | " + " | ".join(str(r["perguntas"][i]["posicao_evidencia"] or "—") for r in rs) + " |")
+    md += ["", "## Decisão do grupo", "", "- Estratégia escolhida para o agente v3 e por quê (com os números acima):", ""]
+    return "\n".join(md)
+
+
+def _main_v3() -> int:
+    try:
+        executar_v3(perguntas_v3(), eco=True)
+    except NotImplementedError as erro:
+        print(f"Ainda não implementado. {erro}")
+        return 1
+    except ImportError as erro:
+        print(f"Dependência ausente ({erro.name}). Rode: pip install -r requirements-lab4.txt")
+        return 1
+    except RuntimeError as erro:
+        if "already accessed" in str(erro):
+            print("A pasta do Qdrant está em uso (o uvicorn?). Pare o servidor e rode de novo.")
+            return 1
+        raise
+    print(f"\nGravado em {SAIDA_V3.with_suffix('.md')} e {SAIDA_V3.with_suffix('.json').name}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compara o v1 do grupo e as estratégias de chunking no Qdrant")
     parser.add_argument("--colecoes", nargs="+", help=f"padrão: as que existirem entre {', '.join(PADRAO)}")
     parser.add_argument("--arquivo", type=Path, default=metricas.PERGUNTAS_V2)
     parser.add_argument("--saida", type=Path, default=SAIDA)
+    parser.add_argument("--v3", action="store_true", help="Aula 04: v2 × bm25 × hibrido × hibrido_rerank")
     args = parser.parse_args()
+    if args.v3:
+        return _main_v3()
 
     perguntas = metricas.carregar_perguntas(args.arquivo, incluir_grupo=True)
     try:

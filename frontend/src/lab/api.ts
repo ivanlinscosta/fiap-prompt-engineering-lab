@@ -280,7 +280,9 @@ async function pedir<T>(caminho: string, init?: RequestInit): Promise<T> {
       /* corpo não é JSON */
     }
     if (resp.status === 404 && !detalhe.includes('coleção') && !detalhe.includes('Documento')) {
-      detalhe = 'Rotas /api/lab não encontradas. Atualize o backend com a branch aula03 e reinicie o uvicorn.';
+      detalhe = caminho.startsWith('/v3/')
+        ? 'Rotas /api/lab/v3 não encontradas. Atualize o backend com a branch aula04 e reinicie o uvicorn.'
+        : 'Rotas /api/lab não encontradas. Atualize o backend com a branch aula03 e reinicie o uvicorn.';
     }
     throw new ErroLab(detalhe || `Erro HTTP ${resp.status}`, resp.status);
   }
@@ -350,3 +352,172 @@ export function useCarga<T>(buscar: () => Promise<T>, deps: unknown[], ativo = t
   const recarregar = useCallback(() => setVersao((v) => v + 1), []);
   return { dados, erro, carregando, recarregar };
 }
+
+// ---------------------------------------------------------------- Aula 04 · página Agente v3 (/api/lab/v3)
+
+export interface ConfigV3 {
+  kb_backend: string;
+  kb_top_k: number;
+  kb_limiar: number;
+  kb_candidatos: number;
+  colecao: string;
+  reranker: string;
+  reranker_baixado: boolean;
+  llm: string;
+}
+
+export interface ProgressoV3 {
+  config: ConfigV3;
+  passos: Passo[];
+}
+
+export interface RaioXV2 {
+  k: number;
+  hit: number;
+  total: number;
+  linhas: {
+    id: string;
+    armadilha: string;
+    pergunta: string;
+    posicao: number | null;
+    acertou: boolean;
+    esperado: string;
+    top: { doc: string; secao: string; score: number }[];
+  }[];
+}
+
+export interface ItemV3 {
+  doc: string;
+  secao: string;
+  versao: string;
+  status: string;
+  posicao: number;
+  texto: string;
+  score: number;
+  posicoes?: Record<string, number | null>;
+  score_busca?: number;
+}
+
+export interface BuscaV3 {
+  limiar: number;
+  top_k: number;
+  kb_backend: string;
+  colunas: { nome: string; titulo: string; itens: ItemV3[]; erro: string | null; ms: number | null }[];
+}
+
+export interface PerguntaV3 {
+  id: string;
+  pergunta: string;
+  armadilha: string;
+  esperado: string;
+}
+
+export interface LinhaV3 {
+  estrategia: string;
+  hit3_evidencia: number;
+  mrr: number;
+  ms_por_pergunta: number;
+  tokens_por_pergunta: number;
+  desatualizados_top3: number;
+  perguntas: { id: string; armadilha: string; tem_resposta: boolean; posicao_evidencia: number | null }[];
+}
+
+export interface ComparacaoV3 {
+  disponivel: boolean;
+  gerado_em?: string;
+  candidatos?: number;
+  colecao?: string;
+  resultados?: LinhaV3[];
+}
+
+export interface CalibracaoV3 {
+  itens: { id: string; pergunta: string; armadilha: string; tem_resposta: boolean; score: number; posicao: number | null; top1: string }[];
+  limiar_atual: number;
+  limiar_sugerido: number | null;
+  hits: Record<string, number>;
+  com_resposta: number;
+  kb_backend: string;
+  candidatos: number;
+}
+
+export interface ItemGolden {
+  id: string;
+  pergunta: string;
+  armadilha: string;
+  origem: string;
+  evidencia: { doc?: string; secao?: string; versao?: string };
+  fato_esperado: string[];
+  fato_proibido: string[];
+  needs_human_esperado: boolean | null;
+  revisado_por: string;
+  estado: 'pronta' | 'falta revisar' | 'a fazer';
+  todo: string;
+}
+
+export interface Golden {
+  total: number;
+  prontas: number;
+  erro: string | null;
+  itens: ItemGolden[];
+}
+
+type Notas = { fidelidade: number | null; relevancia: number | null };
+
+export interface JuizCalibracao {
+  disponivel: boolean;
+  minimo: number;
+  temperatura: number;
+  llm: string;
+  teste?: string;
+  itens?: {
+    id: string;
+    pergunta: string;
+    resposta: string;
+    nota_grupo: Notas;
+    nota_juiz?: Notas & { justificativa_fidelidade?: string; justificativa_relevancia?: string };
+  }[];
+  concordancia?: Record<'fidelidade' | 'relevancia', { n: number; exata: number; ate_1: number; divergentes: number[] }>;
+}
+
+export interface MetricasVersao {
+  versao: string;
+  gerado_em: string;
+  total: number;
+  respostas_certas: number;
+  correcao: number;
+  abstencao_certa: string;
+  latencia_p95_ms: number | null;
+  fatos_proibidos: string[];
+  fidelidade?: number;
+  relevancia?: number;
+  por_pergunta: Record<string, { categoria: string; ok: boolean; fato_proibido: boolean; fidelidade?: number }>;
+}
+
+export interface Regressao {
+  base: MetricasVersao | null;
+  nova: MetricasVersao | null;
+  tolerancias: Record<string, number>;
+  resultado: {
+    deltas: Record<string, number | null>;
+    motivos: string[];
+    pioraram: string[];
+    fatos_proibidos: string[];
+    bloqueia: boolean;
+  } | null;
+  erro: string | null;
+  comparacao: ComparacaoV3 | null;
+  placar: boolean;
+}
+
+export const labV3 = {
+  progresso: () => pedir<ProgressoV3>('/v3/progresso'),
+  raioX: () => pedir<RaioXV2>('/v3/raio-x'),
+  perguntas: () => pedir<PerguntaV3[]>('/v3/perguntas'),
+  busca: (pergunta: string) => post<BuscaV3>('/v3/busca', { pergunta }),
+  comparacao: () => pedir<ComparacaoV3>('/v3/comparacao'),
+  comparar: () => post<ComparacaoV3>('/v3/comparar', {}),
+  calibracao: () => pedir<CalibracaoV3>('/v3/calibracao'),
+  golden: () => pedir<Golden>('/v3/golden'),
+  juiz: () => pedir<JuizCalibracao>('/v3/juiz'),
+  regressao: () => pedir<Regressao>('/v3/regressao'),
+};

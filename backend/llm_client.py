@@ -22,8 +22,9 @@ _INSTRUCAO_JSON = (
 )
 
 # Lê as tags <doc ...> que como_xml() coloca no prompt, para o mock citar uma fonte de verdade.
+# O score do reranker da Aula 04 pode ser negativo.
 _DOC = re.compile(
-    r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>[\d.]+)"[^>]*>'
+    r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>-?[\d.]+)"[^>]*>'
 )
 _CERCA_JSON = re.compile(r"\A```(?:json)?\s*(.*?)\s*```\Z", re.IGNORECASE | re.DOTALL)
 

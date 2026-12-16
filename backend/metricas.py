@@ -1,9 +1,10 @@
-"""Funções de avaliação usadas por calibrar.py, comparar.py, raio_x.py e avaliar_respostas.py (Aula 03).
-Completo.
+"""Funções de avaliação usadas por calibrar.py, comparar.py, raio_x.py e avaliar_respostas.py (Aula 03),
+e por juiz.py e regressao.py (Aula 04). Completo.
 
-Duas fontes de perguntas:
+Três fontes de perguntas:
   - perguntas_teste_v2.json: as armadilhas da Aula 03, com a evidência exigida e o gabarito da resposta;
-  - perguntas_teste.json: as 10 perguntas que o grupo escreveu na Aula 02 (doc e seção esperados).
+  - perguntas_teste.json: as 10 perguntas que o grupo escreveu na Aula 02 (doc e seção esperados);
+  - golden_v3.json (Aula 04): o conjunto de avaliação do v3, com origem e revisor de cada gabarito.
 
 Um chunk "acerta" uma pergunta da v2 quando é do doc esperado e contém a evidência exigida. Comparar
 pela evidência, e não pela seção, vale para qualquer estratégia de chunking: um chunk fixo pode
@@ -13,6 +14,7 @@ para não punir os cortes que não respeitam seções.
 """
 
 import json
+import math
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -20,7 +22,11 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 PERGUNTAS_V2 = BASE_DIR / "perguntas_teste_v2.json"
 PERGUNTAS_GRUPO = BASE_DIR / "perguntas_teste.json"  # as do grupo, da Aula 02
+GOLDEN = BASE_DIR / "golden_v3.json"  # Aula 04
 ARMADILHAS = {"excecao", "versao", "tabela", "sem_resposta", "prazos_parecidos", "regra_curta", "do_grupo"}
+ARMADILHAS_V3 = ARMADILHAS | {"linguagem_cliente", "nome_exato", "conversa", "livre"}
+CAMPOS_GOLDEN = ("id", "pergunta", "armadilha", "origem", "evidencia", "fato_esperado", "fato_proibido",
+                 "needs_human_esperado", "revisado_por")
 
 
 def carregar_perguntas(caminho: Path = PERGUNTAS_V2, incluir_grupo: bool = False, avisar: bool = True) -> list[dict]:
@@ -58,6 +64,41 @@ def perguntas_do_grupo(caminho: Path = PERGUNTAS_GRUPO) -> list[dict]:
     ]
 
 
+def carregar_golden(caminho: Path = GOLDEN, avisar: bool = True) -> list[dict]:
+    """Lê o golden_v3.json e devolve as perguntas no formato interno (o mesmo de carregar_perguntas()).
+
+    Entradas com "pergunta" vazia (os TODOs do grupo) são ignoradas com um aviso. A evidência do golden é
+    {doc, secao, versao}: um chunk acerta quando é desse doc, dessa versão e começa nessa seção (ou traz
+    o título dela), sem texto literal.
+    """
+    todas = json.loads(Path(caminho).read_text(encoding="utf-8"))
+    validas = [p for p in todas if p.get("pergunta", "").strip()]
+    pendentes = [p.get("id", "?") for p in todas if not p.get("pergunta", "").strip()]
+    if avisar and pendentes:
+        print(f"Aviso: {len(pendentes)} pergunta(s) ainda em branco em {Path(caminho).name}: {', '.join(pendentes)}.\n")
+    saida = []
+    for p in validas:
+        faltando = [c for c in CAMPOS_GOLDEN if c not in p]
+        if faltando:
+            sys.exit(f"Pergunta {p.get('id')}: faltam os campos {', '.join(faltando)} em {Path(caminho).name}.")
+        if p["armadilha"] not in ARMADILHAS_V3:
+            sys.exit(f"Pergunta {p['id']}: armadilha deve ser uma de {sorted(ARMADILHAS_V3)}.")
+        ev = p["evidencia"]
+        tem_resposta = bool(ev.get("doc"))
+        if tem_resposta and not (ev.get("secao") and ev.get("versao") and p["fato_esperado"]):
+            sys.exit(f"Pergunta {p['id']}: com evidência, exige evidencia.secao, evidencia.versao e fato_esperado.")
+        if not tem_resposta and not p["needs_human_esperado"]:
+            sys.exit(f"Pergunta {p['id']}: sem evidência (sem resposta na base), needs_human_esperado deve ser true.")
+        saida.append({
+            "id": p["id"], "pergunta": p["pergunta"], "armadilha": p["armadilha"], "origem": p["origem"],
+            "tem_resposta": tem_resposta, "doc_esperado": ev.get("doc", ""), "secao_esperada": ev.get("secao", ""),
+            "versao_esperada": ev.get("versao", ""), "evidencia": "",
+            "fato_esperado": p["fato_esperado"], "fato_proibido": p["fato_proibido"],
+            "needs_human_esperado": p["needs_human_esperado"], "revisado_por": p["revisado_por"],
+        })
+    return saida
+
+
 def normalizar(texto: str) -> str:
     return " ".join(texto.lower().split())
 
@@ -70,6 +111,8 @@ def contexto(chunk: dict) -> str:
 def acerta(chunk: dict, pergunta: dict) -> bool:
     if not pergunta.get("tem_resposta") or chunk["doc"] != pergunta["doc_esperado"]:
         return False
+    if pergunta.get("versao_esperada") and chunk.get("versao", pergunta["versao_esperada"]) != pergunta["versao_esperada"]:
+        return False  # golden_v3.json: a versão substituída do mesmo doc e seção não vale
     if pergunta.get("evidencia"):
         return normalizar(pergunta["evidencia"]) in normalizar(contexto(chunk))
     # Pergunta do grupo: só doc e seção. Vale o chunk que começa na seção ou que traz o título dela.
@@ -103,13 +146,13 @@ def histograma(grupos: dict[str, list[float]], marcas: str = "#o", passo: float 
     if not todos:
         return []
     linhas = []
-    faixa = int(min(todos) / passo) * passo
+    faixa = math.floor(min(todos) / passo) * passo  # floor: com scores negativos (reranker), int() pularia a 1ª faixa
     while faixa <= max(todos) + 1e-9:
         barras = []
         for marca, valores in zip(marcas, grupos.values()):
             qtd = sum(1 for v in valores if faixa - 1e-9 <= v < faixa + passo - 1e-9)
             barras.append(f"{marca * qtd:<10}")
-        linhas.append(f"  {faixa:.2f} | " + " | ".join(barras))
+        linhas.append(f"  {faixa:{'6.2f' if min(todos) < 0 else '.2f'}} | " + " | ".join(barras))
         faixa += passo
     return linhas
 
@@ -124,6 +167,12 @@ CATEGORIAS = {
     "segurou": "sem resposta na base, e o agente pediu um atendente",
     "inventou": "sem resposta na base, e o agente respondeu mesmo assim",
 }
+
+
+def tem_fato_proibido(resposta: str, pergunta: dict) -> bool:
+    """A resposta traz algum dos fatos proibidos do gabarito? É o que a regressao.py bloqueia."""
+    texto = normalizar(resposta)
+    return any(normalizar(f) in texto for f in pergunta.get("fato_proibido", []))
 
 
 def avaliar_resposta(resposta: str, needs_human: bool, pergunta: dict) -> str | None:

@@ -18,9 +18,9 @@ export const COR = {
   textoSec: '#b7b7be',
 };
 
-/** Caixa de erro. Um TODO pendente (HTTP 501 ou mensagem "Aula 03 · ...") aparece como aviso, não como falha. */
+/** Caixa de erro. Um TODO pendente (HTTP 501 ou mensagem "Aula 03 · ..." / "Aula 04 · ...") aparece como aviso, não como falha. */
 export function CaixaErro({ erro }: { erro: ErroLab }) {
-  const todo = erro.status === 501 || erro.message.includes('Aula 03 ·');
+  const todo = erro.status === 501 || erro.message.includes('Aula 03 ·') || erro.message.includes('Aula 04 ·');
   return (
     <div className={`faixa ${todo ? 'faixa--todo' : 'faixa--erro'}`} role="status">
       <strong>{todo ? 'Ainda é TODO. ' : 'Erro. '}</strong>

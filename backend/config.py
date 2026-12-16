@@ -47,11 +47,15 @@ QDRANT_URL = _ler("QDRANT_URL")  # opcional: servidor Qdrant (ex.: http://localh
 QDRANT_COLECAO = _ler("QDRANT_COLECAO", "quantum_kb")
 DATASET_LAB3_DIR = (BASE_DIR / _ler("DATASET_LAB3_DIR", "../dataset_lab3")).resolve()
 
+# Agente v3 (Aula 04): KB_BACKEND=hibrido = BM25 + Qdrant (RRF) + reranker.
+# KB_CANDIDATOS é quantos trechos a busca híbrida entrega ao reranker; o agente fica com os KB_TOP_K melhores.
+KB_CANDIDATOS = int(_ler("KB_CANDIDATOS", "20"))
+
 if QUANTUM_API_MODE not in {"mock", "real"}:
     raise ValueError(f"QUANTUM_API_MODE inválido: {QUANTUM_API_MODE!r}. Use 'mock' ou 'real'.")
 
-if KB_BACKEND not in {"memoria", "qdrant"}:
-    raise ValueError(f"KB_BACKEND inválido: {KB_BACKEND!r}. Use 'memoria' ou 'qdrant'.")
+if KB_BACKEND not in {"memoria", "qdrant", "hibrido"}:
+    raise ValueError(f"KB_BACKEND inválido: {KB_BACKEND!r}. Use 'memoria', 'qdrant' ou 'hibrido'.")
 
 if LLM_PROVIDER not in {"mock", "openai", "anthropic", "gemini"}:
     raise ValueError(
