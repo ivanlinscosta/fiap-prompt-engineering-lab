@@ -10,9 +10,9 @@ dando mais peso aos termos raros na base (IDF) e descontando os trechos longos.
     indice()                -> o BM25Okapi sobre os chunks tokenizados, montado uma vez (completo)
     buscar(pergunta, k=20)  -> top-k com score BM25, sem os trechos de score <= 0 (TODO)
 
-O índice fica em memória e é montado na primeira busca (é rápido: são ~50 chunks). Ele usa
-chunkers.gerar("structural"), o mesmo corte que o grupo indexou no Qdrant na Aula 03. Se o grupo
-indexou o quantum_kb com outro max_palavras, ajuste MAX_PALAVRAS: os dois lados precisam ter os
+O índice fica em memória e é montado na primeira busca (é rápido: são ~90 chunks). Ele usa
+chunkers.gerar("parent_child", max_filho=40), o mesmo corte que o grupo 02 indexou no Qdrant na
+Aula 03 (ESTRATEGIA e PARAMETROS, abaixo): os dois lados precisam ter os
 mesmos trechos, ou a fusão do Lab 1 · Parte 2 não reconhece o mesmo trecho nas duas listas.
 
 CLI:
@@ -32,9 +32,10 @@ from functools import lru_cache
 
 import chunkers
 
-# O mesmo corte do agente v2 (Aula 03 · Lab 2). Mude se o grupo escolheu outro max_palavras.
-ESTRATEGIA = "structural"
-MAX_PALAVRAS = 120
+# O mesmo corte do agente v2 (Aula 03 · Lab 2). O grupo 02 indexou o quantum_kb com parent_child
+# (filhos de até 40 palavras), e não com o structural do roteiro: o BM25 precisa dos MESMOS trechos.
+ESTRATEGIA = "parent_child"
+PARAMETROS = {"max_filho": 40}
 
 # Quantos candidatos a busca devolve por padrão: é o que vai para a fusão (kb_hibrido.py).
 K_PADRAO = 20
@@ -47,7 +48,7 @@ def chunks() -> tuple[dict, ...]:
     São os mesmos pontos que estão na coleção do Qdrant (o mesmo chunkers.gerar() do indexar.py),
     sem os substituídos: o BM25 não tem filtro de payload, então a vigência é garantida aqui.
     """
-    todos = chunkers.gerar(ESTRATEGIA, max_palavras=MAX_PALAVRAS)
+    todos = chunkers.gerar(ESTRATEGIA, **PARAMETROS)
     return tuple(c for c in todos if c["status"] == "vigente")
 
 
@@ -67,14 +68,9 @@ def tokenizar(texto: str) -> list[str]:
         "ord", "2026" e "10005" faria o código casar com qualquer trecho que cite o ano 2026;
       - pontuação, "|" das tabelas e "›" do caminho de títulos não viram termo.
     """
-    # TODO [Aula 04 · Lab 1 · Parte 1] Escreva a tokenização:
-    #   1. texto em minúsculas e sem acento (use _sem_acento, que já está pronta);
-    #   2. re.findall com um padrão que pega sequências de letras e dígitos, opcionalmente ligadas
-    #      por hífen. Dica: r"[a-z0-9]+(?:-[a-z0-9]+)*". O "_" de "awaiting_pickup" pode ficar dentro
-    #      do termo se vocês acrescentarem "_" às duas classes de caracteres: decidam e justifiquem;
-    #   3. devolva a lista de termos (com repetições: o BM25 conta a frequência).
-    # Teste: python kb_bm25.py tokens "Meu pedido ORD-2026-10005 não chegou" e python kb_bm25.py teste
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 1: escreva a tokenização em kb_bm25.tokenizar()")
+    # O "_" fica dentro do termo: "awaiting_pickup" é um status inteiro, como o ORD com hífen. Cortado em
+    # "awaiting" e "pickup", ele casaria com qualquer trecho sobre retirada ("pickup" de loja, de transportadora).
+    return re.findall(r"[a-z0-9_]+(?:-[a-z0-9_]+)*", _sem_acento(texto.lower()))
 
 
 @lru_cache(maxsize=1)
@@ -95,14 +91,10 @@ def buscar(pergunta: str, k: int = K_PADRAO) -> list[dict]:
     que aparecem em mais da metade da base, que o BM25Okapi pune com IDF negativo. Sem esse corte,
     uma pergunta sem nenhum termo em comum ainda devolveria k trechos "encontrados".
     """
-    # TODO [Aula 04 · Lab 1 · Parte 1] Busque no índice:
-    #   1. scores = indice().get_scores(tokenizar(pergunta)): um score por chunk, na ordem de chunks();
-    #   2. filtre ANTES de montar o top-k: só os índices com score > 0;
-    #   3. ordene esses índices pelo score, do maior para o menor, e fique com os k primeiros;
-    #   4. devolva [{**chunks()[i], "score": float(scores[i]), "origem": "bm25"} ...].
-    #   Cuidado: copie o chunk com {**c}; não altere o dicionário de chunks(), que é compartilhado.
-    # Teste: python kb_bm25.py buscar "Quantum Care Plus franquia". O 1º lugar é quantum_care.md · 2.1.
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 1: busque no índice BM25 em kb_bm25.buscar()")
+    scores = indice().get_scores(tokenizar(pergunta))
+    positivos = [i for i, s in enumerate(scores) if s > 0]  # o corte vem ANTES do top-k
+    melhores = sorted(positivos, key=lambda i: scores[i], reverse=True)[:k]
+    return [{**chunks()[i], "score": float(scores[i]), "origem": "bm25"} for i in melhores]
 
 
 # ---------------------------------------------------------------- verificação (Lab 1 · Parte 1)

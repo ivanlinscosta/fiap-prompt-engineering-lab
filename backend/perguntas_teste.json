@@ -1,16 +1,12 @@
 [
-  {
-    "pergunta": "Me arrependi. Quantos dias tenho para devolver?",
-    "doc_esperado": "quantum_returns.md",
-    "secao_esperada": "3.1"
-  },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" }
+  {"pergunta": "Me arrependi. Quantos dias tenho para devolver?", "doc_esperado": "quantum_returns.md", "secao_esperada": "3.1"},
+  {"pergunta": "O fone veio quebrado, dá pra trocar?", "doc_esperado": "quantum_damage.md", "secao_esperada": "2.1"},
+  {"pergunta": "Em quanto tempo o dinheiro do reembolso cai na minha conta?", "doc_esperado": "quantum_returns.md", "secao_esperada": "5.1"},
+  {"pergunta": "A caixa chegou toda rasgada, posso recusar a entrega?", "doc_esperado": "quantum_damage.md", "secao_esperada": "2.3"},
+  {"pergunta": "A transportadora perdeu meu pacote, e agora?", "doc_esperado": "quantum_damage.md", "secao_esperada": "3.1"},
+  {"pergunta": "Comprei faz uma semana e o aparelho parou de funcionar. O que vocês fazem?", "doc_esperado": "quantum_warranty.md", "secao_esperada": "2.1"},
+  {"pergunta": "A garantia cobre se eu derrubar o celular na água?", "doc_esperado": "quantum_warranty.md", "secao_esperada": "3.1"},
+  {"pergunta": "Quanto preciso gastar para não pagar frete?", "doc_esperado": "quantum_shipping.md", "secao_esperada": "1.3"},
+  {"pergunta": "Achei o mesmo notebook mais barato em outra loja. Vocês cobrem?", "doc_esperado": "quantum_faq.md", "secao_esperada": "1.3"},
+  {"pergunta": "Pediram minha senha por telefone em nome da Quantum. É normal?", "doc_esperado": "quantum_security.md", "secao_esperada": "1.1"}
 ]
