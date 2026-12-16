@@ -15,6 +15,7 @@ MBA em AI Agents, Knowledge Management and Prompt Engineering · FIAP
 |---|---|---|---|
 | Aula 02 · agente v1 | https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pull/1 | `main` | [seção 16](#16-entrega-do-agente-v1) |
 | Aula 03 · agente v2 | https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pull/13 | `aula03` | [seção 22](#22-entrega-do-agente-v2) |
+| Aula 04 · agente v3 (Lab 1) | https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pull/22 | `aula04` | [seção 28](#28-entrega-do-agente-v3) |
 
 **Repositório do grupo:** https://github.com/Mahz13/fiap-quantum-agent-grupo-02
 
