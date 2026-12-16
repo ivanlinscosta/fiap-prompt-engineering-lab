@@ -2384,6 +2384,8 @@ Tirados em http://localhost:5174/#/agente-v3, com `KB_BACKEND=hibrido`, 20 candi
 | 5 | Comparação · MRR e tempo | MRR 0,871 · 0,714 · 0,917 · 0,910; o reranker custa ~148 ms por pergunta contra ~10 ms | [ver](docs/prints/aula04/5-comparacao-tempo.png) |
 | 6 | Comparação · por pergunta | Posição do trecho certo em cada pergunta; na g06 a híbrida deixa em 10º e o reranker sobe para 1º | [ver](docs/prints/aula04/6-comparacao-por-pergunta.png) |
 | 7 | Limiar | −4,22 na escala do reranker: 1 de 21 com resposta abaixo, 2 de 4 sem resposta acima, Hit@1 · Hit@3 · Hit@5 = 21 · 21 · 21 | [ver](docs/prints/aula04/7-limiar.png) |
+| 8 | Busca · checkpoint do slide 23 | "o Quantum Care Plus tem franquia?": a `quantum_care.md` · 2.1 (a tabela com a franquia) em 1º no v2 (0,898) e no BM25 (12,77) | [ver](docs/prints/aula04/8-checkpoint-franquia.png) |
+| 9 | Chat com fonte | "Me arrependi. Quantos dias tenho para devolver?" → 30 dias corridos, fonte `quantum_returns.md` · 3.1 com score 2,41: o logit do reranker, sinal de que o chat já usa o v3 (`KB_BACKEND=hibrido`) | [ver](docs/prints/aula04/9-chat-com-fonte.png) |
 
 > Os prints 4 a 6 vêm de uma execução da comparação pela página (15/12, 22:03). Hit@3 e MRR são os mesmos do
 > `results/comparacao_v3.md` (20:42); só os ms variam de uma execução para outra.
