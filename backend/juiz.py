@@ -66,11 +66,26 @@ def chamar_llm(prompt: str) -> str:
 
     if config.LLM_PROVIDER == "mock":
         raise RuntimeError("O juiz precisa de um LLM real: o provedor mock não julga. Configure LLM_PROVIDER no .env.")
+    # Alterado GRUPO 3 — Antes: uma única chamada ao llm_client.gerar(); qualquer erro do gateway derrubava a avaliação.
+    # Foi alterado: a chamada passou a ser repetida, com espera crescente, quando o gateway responde 429
+    #   (limite de requisições) ou 5xx.
+    # Por quê: o juiz.py avaliar faz uma chamada por pergunta em sequência (21 de uma vez) e o gateway da FIAP limita
+    #   a taxa; sem nova tentativa, o 429 interrompia a avaliação no meio e a regressão ficava sem a fidelidade.
+    # Como ficou: até 5 tentativas, esperando 5, 10, 20 e 40 s; outros erros (chave inválida, JSON) sobem na hora,
+    #   porque repetir não resolveria.
+    import time
+
+    import httpx
+
     parametros = inspect.signature(llm_client.gerar).parameters
-    for nome in ("temperatura", "temperature"):
-        if nome in parametros:
-            return llm_client.gerar(prompt, **{nome: TEMPERATURA})
-    return llm_client.gerar(prompt)
+    extra = next(({nome: TEMPERATURA} for nome in ("temperatura", "temperature") if nome in parametros), {})
+    for tentativa in range(5):
+        try:
+            return llm_client.gerar(prompt, **extra)
+        except httpx.HTTPStatusError as erro:
+            if erro.response.status_code not in (429, 500, 502, 503, 504) or tentativa == 4:
+                raise
+            time.sleep(5 * 2**tentativa)
 
 
 def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
@@ -91,7 +106,40 @@ def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
     #   4. para cada critério de CRITERIOS, leia dados[criterio]["nota"] e dados[criterio]["justificativa"];
     #      confira que a nota está em NOTAS (senão, ValueError) e devolva o dicionário do exemplo acima.
     # Teste: python juiz.py calibrar --amostra 10 (com as notas do grupo preenchidas).
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: julgue a resposta com o LLM em juiz.julgar()")
+    # Alterado GRUPO 3 — Antes: a função levantava NotImplementedError (TODO da Aula 04 · Lab 2 · Parte 2).
+    # Foi alterado: implementado o juiz: monta o prompt, chama o LLM, limpa as cercas de código,
+    #   faz o json.loads e valida as notas.
+    # Por quê: a regra do avaliar_respostas.py só procura fatos no texto; o juiz lê pergunta, trechos e
+    #   resposta e vê o que a regra não vê (a resposta acerta o prazo mas inventa uma condição).
+    # Como ficou:
+    #   - sem trechos usa o texto "(nenhum trecho...)", para o juiz avaliar se a abstenção foi correta;
+    #   - o prompt sai de modelo_do_prompt().format(...), cujas chaves { } do JSON estão dobradas;
+    #   - o LLM às vezes cerca o JSON com ```json: as cercas são tiradas antes do json.loads;
+    #   - uma nota fora de NOTAS (0, 1, 2) ou um JSON fora do formato lança ValueError: uma nota inválida
+    #     não pode virar média, senão a regressão decide em cima de lixo.
+    if trechos:
+        bloco = "\n".join(f'<doc id="{t["doc"]}" secao="{t["secao"]}">{t["texto"]}</doc>' for t in trechos)
+    else:
+        bloco = "(nenhum trecho: o agente não recebeu evidência)"
+    prompt = modelo_do_prompt().format(pergunta=pergunta, trechos=bloco, resposta=resposta)
+    saida = chamar_llm(prompt).strip()
+    if saida.startswith("```"):
+        linhas = saida.splitlines()[1:]
+        if linhas and linhas[-1].strip().startswith("```"):
+            linhas = linhas[:-1]
+        saida = "\n".join(linhas).strip()
+    try:
+        dados = json.loads(saida)
+        resultado: dict = {}
+        for criterio in CRITERIOS:
+            nota = dados[criterio]["nota"]
+            if isinstance(nota, bool) or nota not in NOTAS:
+                raise ValueError(f"nota inválida em {criterio}: {nota!r} (use 0, 1 ou 2)")
+            resultado[criterio] = int(nota)
+            resultado[f"justificativa_{criterio}"] = str(dados[criterio]["justificativa"])
+    except (json.JSONDecodeError, KeyError, TypeError) as erro:
+        raise ValueError(f"O juiz não respondeu no formato do prompt ({erro}): {saida[:200]!r}") from erro
+    return resultado
 
 
 def concordancia(grupo: list[int], juiz: list[int]) -> dict:
@@ -107,7 +155,21 @@ def concordancia(grupo: list[int], juiz: list[int]) -> dict:
     # TODO [Aula 04 · Lab 2 · Parte 2] Calcule as três medidas acima.
     #   Listas vazias: {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}.
     # Teste: python juiz.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: calcule a concordância entre grupo e juiz em juiz.concordancia()")
+    # Alterado GRUPO 3 — Antes: a função levantava NotImplementedError (TODO da Aula 04 · Lab 2 · Parte 2).
+    # Foi alterado: implementadas as três medidas de concordância entre as notas do grupo e as do juiz.
+    # Por quê: um juiz só serve se concordar com quem conhece a política; a concordância EXATA decide se
+    #   ele pode ser usado (meta 0,80) e a "até 1 ponto" mostra se os erros são pequenos ou grosseiros.
+    # Como ficou: listas de tamanhos diferentes lançam ValueError (não dá para comparar), listas vazias
+    #   devolvem zeros e "divergentes" lista os índices em que as notas diferem, para o grupo ler a
+    #   justificativa do juiz e ajustar a rubrica (as notas do grupo nunca mudam para agradar o juiz).
+    if len(grupo) != len(juiz):
+        raise ValueError(f"As listas têm tamanhos diferentes: grupo {len(grupo)}, juiz {len(juiz)}")
+    n = len(grupo)
+    if n == 0:
+        return {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}
+    divergentes = [i for i, (g, j) in enumerate(zip(grupo, juiz)) if g != j]
+    ate_1 = sum(abs(g - j) <= 1 for g, j in zip(grupo, juiz))
+    return {"n": n, "exata": (n - len(divergentes)) / n, "ate_1": ate_1 / n, "divergentes": divergentes}
 
 
 # ---------------------------------------------------------------- os trechos que o agente recebeu

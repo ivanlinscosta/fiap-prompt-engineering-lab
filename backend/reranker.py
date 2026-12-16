@@ -67,7 +67,26 @@ def reordenar(pergunta: str, candidatos: list[dict]) -> list[dict]:
     #   5. ordene do maior para o menor "score" e devolva.
     # Teste: python reranker.py "o rastreio tá parado há 12 dias úteis". O quantum_damage.md · 3.1,
     # 3º na busca híbrida, sobe para o 1º lugar.
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 3: reordene os candidatos com o cross-encoder em reranker.reordenar()")
+    # Alterado GRUPO 3 — Antes: a função apenas levantava NotImplementedError (TODO da Aula 04 · Lab 1 · Parte 3).
+    # Foi alterado: implementada a reordenação dos candidatos com o cross-encoder.
+    # Por quê: o bi-encoder do Qdrant nunca vê pergunta e trecho juntos; o cross-encoder lê o par e mede
+    #   quanto o trecho responde à pergunta, o que corrige erros de gíria e de conversa em volta da dúvida.
+    #   Ele é lento, por isso roda só nos candidatos da busca híbrida, nunca na base inteira.
+    # Como ficou: sem candidatos devolve [] sem carregar o modelo; com candidatos, um predict() em lote
+    #   dos pares (pergunta, texto do chunk, que já traz o caminho de títulos). Cada candidato vira um NOVO
+    #   dicionário (os recebidos não são alterados) com "score_busca" (score antigo), "score" e
+    #   "score_rerank" (logit do reranker). O "score" é o que o LIMIAR do agent.py compara, por isso o
+    #   KB_LIMIAR precisa ser recalibrado na escala do logit (calibrar.py --score rerank).
+    if not candidatos:
+        return []
+    pares = [(pergunta, c["texto"]) for c in candidatos]
+    logits = modelo().predict(pares)
+    novos = [
+        {**c, "score_busca": c["score"], "score": float(s), "score_rerank": float(s)}
+        for c, s in zip(candidatos, logits)
+    ]
+    novos.sort(key=lambda t: t["score"], reverse=True)
+    return novos
 
 
 def _cli() -> int:

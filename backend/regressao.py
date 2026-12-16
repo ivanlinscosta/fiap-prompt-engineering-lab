@@ -62,7 +62,32 @@ def comparar_versoes(base: dict, nova: dict, tolerancias: dict = TOLERANCIAS) ->
     #   Use round(nova[m] - base[m], 3) nos deltas, para o 0.1 + 0.2 do float não decidir nada.
     #   Cuidado com o limite: uma queda exatamente igual à tolerância NÃO bloqueia.
     # Teste: python regressao.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 3: compare as duas versões em regressao.comparar_versoes()")
+    # Alterado GRUPO 3 — Antes: a função levantava NotImplementedError (TODO da Aula 04 · Lab 2 · Parte 3).
+    # Foi alterado: implementada a regra que decide se a versão nova pode substituir a base.
+    # Por quê: trocar o v2 pelo v3 só é seguro se o v3 não piorar o que o v2 já fazia. A decisão vira
+    #   regra automática (código de saída 1 para o CI) em vez de impressão de quem olhou a tabela.
+    # Como ficou:
+    #   - deltas = nova - base, com round(..., 3), para o erro do float (0.1 + 0.2) não decidir nada;
+    #   - uma queda MAIOR que a tolerância bloqueia; igual à tolerância NÃO bloqueia (o LLM varia um pouco
+    #     entre execuções, então uma pergunta a menos em 50 não é regressão);
+    #   - métrica ausente em uma das versões (o juiz não rodou) vira delta None e não bloqueia;
+    #   - todo fato proibido na nova bloqueia sem tolerância: resposta errada sobre política vira reclamação;
+    #   - "pioraram" só informa: certas na base (ok true) e erradas na nova (ok false), em ordem de id.
+    deltas: dict = {}
+    motivos: list[str] = []
+    for metrica, tolerancia in tolerancias.items():
+        if metrica in base and metrica in nova:
+            deltas[metrica] = round(nova[metrica] - base[metrica], 3)
+            if deltas[metrica] < -tolerancia:
+                motivos.append(f"{metrica} caiu {-deltas[metrica]:.3f} (tolerância {tolerancia})")
+        else:
+            deltas[metrica] = None
+    fatos_proibidos = list(nova.get("fatos_proibidos", []))
+    motivos += [f"fato proibido em {i}" for i in fatos_proibidos]
+    por_base, por_nova = base.get("por_pergunta", {}), nova.get("por_pergunta", {})
+    pioraram = sorted(i for i in por_base if i in por_nova and por_base[i].get("ok") and not por_nova[i].get("ok"))
+    return {"deltas": deltas, "motivos": motivos, "pioraram": pioraram,
+            "fatos_proibidos": fatos_proibidos, "bloqueia": bool(motivos)}
 
 
 # ---------------------------------------------------------------- verificação

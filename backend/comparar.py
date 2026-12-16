@@ -279,7 +279,26 @@ def buscadores_v3() -> dict[str, Callable[[str], list[dict]]]:
     #   - hibrido_rerank: reranker.reordenar(pergunta, <os candidatos da hibrido>).
     #   E devolva {"v2": v2, "bm25": bm25, "hibrido": hibrido, "hibrido_rerank": hibrido_rerank}.
     # Teste: python comparar.py --v3
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 4: escreva as buscas bm25, hibrido e hibrido_rerank em comparar.buscadores_v3()")
+    # Alterado GRUPO 3 — Antes: a função levantava NotImplementedError (TODO da Aula 04 · Lab 1 · Parte 4).
+    # Foi alterado: escritas as três buscas que faltavam (bm25, hibrido e hibrido_rerank), no mesmo
+    #   formato da v2: recebem a pergunta e devolvem a lista ordenada, a melhor primeiro.
+    # Por quê: para escolher a busca do v3 pelos números (Hit@3, MRR e ms/pergunta), as quatro estratégias
+    #   precisam passar pelo MESMO medir() da Aula 03, com as mesmas perguntas e o mesmo cronômetro.
+    # Como ficou:
+    #   - bm25: só palavras, K_MRR itens (o suficiente para o MRR olhar até a posição 10);
+    #   - hibrido: BM25 + Qdrant pelo RRF, com KB_CANDIDATOS itens (é o que alimentaria o reranker);
+    #   - hibrido_rerank: os mesmos candidatos da híbrida reordenados pelo cross-encoder. Fica igual ao
+    #     que o agente faz com KB_BACKEND=hibrido, antes do corte em KB_TOP_K.
+    def bm25(pergunta: str) -> list[dict]:
+        return kb_bm25.buscar(pergunta, k=K_MRR)
+
+    def hibrido(pergunta: str) -> list[dict]:
+        return kb_hibrido.buscar(pergunta, k=config.KB_CANDIDATOS)
+
+    def hibrido_rerank(pergunta: str) -> list[dict]:
+        return reranker.reordenar(pergunta, kb_hibrido.buscar(pergunta, k=config.KB_CANDIDATOS))
+
+    return {"v2": v2, "bm25": bm25, "hibrido": hibrido, "hibrido_rerank": hibrido_rerank}
 
 
 def perguntas_v3() -> list[dict]:

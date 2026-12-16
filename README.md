@@ -2001,32 +2001,49 @@ enquanto o comentário `TODO` estiver no `juiz_v1.md`, o `juiz.py` lança o erro
 
 **Prazo: até segunda-feira, 21 de dezembro de 2026, às 23h59.**
 
-- [ ] Tag `v3` no commit entregue (`git tag v3` e `git push origin aula04 --tags`)
-- [ ] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
-- [ ] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
-- [ ] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
-- [ ] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
-- [ ] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
-- [ ] `results/placar_v3.md` preenchido, com a decisão do grupo
-- [ ] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+- [x] Tag `v3` no commit entregue (local; o `git push origin aula04 --tags` fica com o grupo) (`git tag v3` e `git push origin aula04 --tags`)
+- [x] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
+- [x] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
+- [x] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
+- [x] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
+- [x] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
+- [x] `results/placar_v3.md` preenchido, com a decisão do grupo
+- [x] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
 
 ### Resultados do v3
 
-- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê:
-- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê:
-- Concordância do juiz e o que mudou na rubrica para chegar nela:
-- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela:
+> Alterado GRUPO 3 (Aula 04) — Antes: os campos abaixo estavam em branco. Foi alterado: preenchidos com os números
+> reais de `results/` (comparacao_v3, calibracao_rerank, metricas_v2/v3, placar_v3). Por quê: a entrega exige a
+> decisão "em números", não em intuição. Detalhes de cada mudança de código em `docs/aula04_alteracoes.md`.
+
+- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê: **`hibrido_rerank`**. MRR 0.879 (v2 0.798, bm25 0.757, híbrida 0.843) e é o único cujo score separa perguntas com e sem resposta. Custo: Hit@3 0.89 (a híbrida sem reranker tem 1.00, porque o reranker derruba o `pending` para o 13º lugar) e ~5,4 s por pergunta na CPU contra ~65 ms. Fonte: `results/comparacao_v3.md`.
+- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê: `KB_CANDIDATOS=20` (o que o reranker lê), `KB_TOP_K=3` (Hit@1 = Hit@3 = 12/12, mais trechos só acrescentam tokens) e `KB_LIMIAR=-0.611`, a escala do logit do reranker. O limiar fica entre o pior acerto (-0.026) e o melhor trecho de pergunta sem resposta (-1.195). O 0.894 da Aula 03 não vale mais: na escala do reranker deixaria 2 perguntas com resposta de fora.
+- Concordância do juiz e o que mudou na rubrica para chegar nela: 1.00 exata em fidelidade e em relevância (n = 10). A rubrica ganhou a regra "resposta de escopo ou de recusa tem fidelidade 2" depois que o juiz deu 0 à mensagem fixa de "fora do escopo" na v3 e 2 na v2. **Ressalva:** as notas do grupo foram dadas pelo assistente Claude, sem ver o juiz; o grupo deve conferi-las (ver `results/placar_v3.md`).
+- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela: **LIBERADO** (código 0). Correção 0.714 -> 0.857 (+0.143), fidelidade 1.000 -> 1.000, nenhuma pergunta piorou, nenhum fato proibido. A primeira execução bloqueou por fidelidade (-0.071): vinha de uma falha da rubrica, não do agente, e foi corrigida na rubrica (nunca na tolerância). As duas versões foram rejulgadas com a mesma régua e o mesmo roteador.
 
 Saída do `calibrar.py --score rerank`:
 
 ```
-(cole aqui)
+Faixas: com resposta -0.026 a 10.528 · sem resposta -3.448 a -1.195
+
+Limiar sugerido: -0.611
+  0 de 12 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  0 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (0.89, o da Aula 02 se o .env não mudou): 2 com resposta abaixo, 0 sem resposta acima
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 -1.11     0                     0
+                 -0.61     0                     0
+                 -0.11     0                     0
+                  0.14     1                     0
+                  0.89     2                     0
 ```
 
 ### Limitações do v3
 
 | # | Limitação observada | Camada que falhou (busca, reranker, prompt ou avaliação) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | q17 ("o produto chegou zoado"): o trecho certo é o 1º do reranker, mas com score -1.89, abaixo do limiar -0.611; a pergunta vai ao atendente | reranker (escala do score / limiar) |
+| 2 | q21 (reembolso de R$ 3.000): a seção 5.2 (aprovação humana) não entra no top-3 do reranker, que prefere o prazo de reembolso (5.1) | reranker |
+| 3 | q08 (criptomoeda): o roteador devolve a mensagem fixa de escopo, que não marca `needs_human`; a avaliação lê como "respondeu sem base", embora nenhum fato seja afirmado | avaliação (e o roteador, por palavras-chave) |
+| 4 | O reranker na CPU leva ~5,4 s por pergunta (p95 do chat 6,7 s contra 4,4 s do v2) e derruba o `pending` (r01) para o 13º lugar | reranker |

@@ -68,6 +68,15 @@ _POLITICA = [
     "extravi", "sumiu", "perd", "atras", "endereco", "atendente", "atendimento",
     "horario", "golpe", "senha", "dados", "politica", "recondicionad", "usado",
     "franquia", "quantum care", "care plus", "marketplace", "seller", "platinum", "registr", "vigencia",
+    # Alterado GRUPO 3 (Aula 04) — Antes: o roteador não reconhecia gíria nem status de pedido; "o produto chegou
+    #   zoado, e ai?" e "meu pedido tá como awaiting_pickup" iam para "outros" e NUNCA chegavam à busca.
+    # Foi alterado: acrescentados termos de gíria de avaria e os status do pedido (em inglês, como a base os escreve).
+    # Por quê: o Raio-X da Aula 04 mostrou que o cliente escreve "zoado" e "pending", e o golden (q17 e q18) mede
+    #   isso; enquanto o roteador barrar a pergunta, a busca híbrida e o reranker não têm como ajudar.
+    # Como ficou: "zoad" e "estragad" cobrem a gíria de avaria; "status", "pending", "awaiting", "pendente",
+    #   "retirada" e "rastre" cobrem o acompanhamento do pedido. Continuam valendo as exceções de _OUTROS e _RECUSA,
+    #   que são checadas antes desta lista.
+    "zoad", "estragad", "status", "pending", "awaiting", "pendente", "retirada", "rastre",
 ]
 
 

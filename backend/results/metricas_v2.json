@@ -1,0 +1,142 @@
+{
+ "versao": "v2",
+ "gerado_em": "2026-12-15 21:28",
+ "teste": "teste_v2_golden.jsonl",
+ "gabarito": "golden_v3.json",
+ "total": 21,
+ "respostas_certas": 15,
+ "correcao": 0.714,
+ "abstencao_certa": "4 de 5",
+ "latencia_p95_ms": 4385,
+ "fatos_proibidos": [],
+ "por_pergunta": {
+  "q01": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q02": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q03": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q04": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q05": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q06": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q07": {
+   "categoria": "nao_encontrou",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q08": {
+   "categoria": "inventou",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q09": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q10": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q11": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q12": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q13": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q14": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q15": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q16": {
+   "categoria": "nao_encontrou",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q17": {
+   "categoria": "nao_encontrou",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q18": {
+   "categoria": "nao_encontrou",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q19": {
+   "categoria": "certa_com_atendente",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q20": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q21": {
+   "categoria": "nao_encontrou",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 2
+  }
+ },
+ "fidelidade": 1.0,
+ "relevancia": 0.738
+}

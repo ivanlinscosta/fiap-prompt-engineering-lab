@@ -74,7 +74,18 @@ def tokenizar(texto: str) -> list[str]:
     #      do termo se vocês acrescentarem "_" às duas classes de caracteres: decidam e justifiquem;
     #   3. devolva a lista de termos (com repetições: o BM25 conta a frequência).
     # Teste: python kb_bm25.py tokens "Meu pedido ORD-2026-10005 não chegou" e python kb_bm25.py teste
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 1: escreva a tokenização em kb_bm25.tokenizar()")
+    # Alterado GRUPO 3 — Antes: a função apenas levantava NotImplementedError (TODO da Aula 04 · Lab 1 · Parte 1).
+    # Foi alterado: implementada a tokenização com minúsculas, remoção de acentos e re.findall.
+    # Por quê: o BM25 compara termos exatos, então a pergunta e os chunks precisam passar pela MESMA
+    #   normalização; sem remover acento, "não" (chunk) e "nao" (cliente sem acento) seriam termos diferentes.
+    # Decisão sobre "_": NÃO incluímos "_" nas classes de caracteres. O cliente escreve "awaiting pickup" ou
+    #   "pending", quase nunca "awaiting_pickup"; se o "_" fizesse parte do termo, o código da base
+    #   ("awaiting_pickup") não casaria com a pergunta em linguagem natural. Assim "awaiting_pickup" vira os
+    #   termos "awaiting" e "pickup", que casam com as duas formas de escrever.
+    # Por que o hífen: o padrão [a-z0-9]+(?:-[a-z0-9]+)* mantém "ord-2026-10005" e "intra-auriculares"
+    #   inteiros; cortar em "ord", "2026" e "10005" faria o código casar com qualquer trecho que cite 2026.
+    # Como ficou: lista de termos com repetições (o BM25 conta a frequência), sem pontuação, "|" nem "›".
+    return re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", _sem_acento(texto.lower()))
 
 
 @lru_cache(maxsize=1)
@@ -102,7 +113,19 @@ def buscar(pergunta: str, k: int = K_PADRAO) -> list[dict]:
     #   4. devolva [{**chunks()[i], "score": float(scores[i]), "origem": "bm25"} ...].
     #   Cuidado: copie o chunk com {**c}; não altere o dicionário de chunks(), que é compartilhado.
     # Teste: python kb_bm25.py buscar "Quantum Care Plus franquia". O 1º lugar é quantum_care.md · 2.1.
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 1: busque no índice BM25 em kb_bm25.buscar()")
+    # Alterado GRUPO 3 — Antes: a função apenas levantava NotImplementedError (TODO da Aula 04 · Lab 1 · Parte 1).
+    # Foi alterado: implementada a busca no índice BM25 com corte de score <= 0 e top-k.
+    # Por quê: get_scores() devolve um score para TODOS os chunks. Score 0 significa "nenhum termo da
+    #   pergunta neste trecho" e o BM25Okapi dá IDF negativo a termos presentes em mais da metade da base;
+    #   sem filtrar antes do top-k, uma pergunta sem nada em comum com a base ainda devolveria k trechos
+    #   "encontrados" e o agente trataria lixo como evidência.
+    # Como ficou: só entram os chunks com score > 0, ordenados do maior para o menor; cada resultado é uma
+    #   CÓPIA do chunk ({**c}) com "score" e "origem": "bm25", para não alterar o cache compartilhado de chunks().
+    todos = chunks()
+    scores = indice().get_scores(tokenizar(pergunta))
+    positivos = [i for i, s in enumerate(scores) if s > 0]
+    positivos.sort(key=lambda i: scores[i], reverse=True)
+    return [{**todos[i], "score": float(scores[i]), "origem": "bm25"} for i in positivos[:k]]
 
 
 # ---------------------------------------------------------------- verificação (Lab 1 · Parte 1)
