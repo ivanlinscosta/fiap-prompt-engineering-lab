@@ -5,6 +5,7 @@ no formato ChatResponse (o formato é pedido na seção # FORMATO de prompts/age
 
 Provedores (LLM_PROVIDER no .env):
   - mock: já funciona, sem chave. Devolve um JSON válido para testar o fluxo de ponta a ponta.
+  - local: llama-server em 127.0.0.1:8091, com saída JSON restrita.
   - openai | anthropic | gemini: substitua pelo llm_client.py da Aula 01.
 """
 
@@ -14,7 +15,8 @@ import re
 import config
 
 # Lê as tags <doc ...> que como_xml() coloca no prompt, para o mock citar uma fonte de verdade.
-_DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>[\d.]+)">')
+# O score pode ser negativo: com KB_BACKEND=hibrido (Aula 04) ele é o logit do reranker.
+_DOC = re.compile(r'<doc id="(?P<doc>[^"]+)" secao="(?P<secao>[^"]+)" score="(?P<score>-?[\d.]+)"[^>]*>')
 
 
 def _gerar_mock(prompt: str) -> str:
@@ -60,6 +62,45 @@ _PROVEDORES = {
 }
 
 
-def gerar(prompt: str) -> str:
+def _gerar_local(prompt: str, temperatura: float, avaliacao: bool) -> str:
+    """Servidor llama.cpp local com saída restrita ao esquema do agente ou do juiz."""
+    import httpx
+    from schemas import ChatResponse
+
+    esquema = ChatResponse.model_json_schema()
+    esquema["required"] = list(esquema["properties"])
+    if avaliacao:
+        criterio = {
+            "type": "object",
+            "properties": {
+                "justificativa": {"type": "string", "minLength": 1},
+                "nota": {"type": "integer", "enum": [0, 1, 2]},
+            },
+            "required": ["justificativa", "nota"],
+        }
+        esquema = {
+            "type": "object",
+            "properties": {"fidelidade": criterio, "relevancia": criterio},
+            "required": ["fidelidade", "relevancia"],
+        }
+    resp = httpx.post(
+        "http://127.0.0.1:8091/v1/chat/completions",
+        json={
+            "model": config.LLM_MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": temperatura,
+            "max_tokens": 384,
+            "json_schema": esquema,
+        },
+        timeout=180,
+        trust_env=False,
+    )
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"]
+
+
+def gerar(prompt: str, temperatura: float = 0.0, *, avaliacao: bool = False) -> str:
     """Envia o prompt ao provedor configurado e devolve o texto da resposta."""
+    if config.LLM_PROVIDER == "local":
+        return _gerar_local(prompt, temperatura, avaliacao)
     return _PROVEDORES[config.LLM_PROVIDER](prompt)
