@@ -67,7 +67,15 @@ def reordenar(pergunta: str, candidatos: list[dict]) -> list[dict]:
     #   5. ordene do maior para o menor "score" e devolva.
     # Teste: python reranker.py "o rastreio tá parado há 12 dias úteis". O quantum_damage.md · 3.1,
     # 3º na busca híbrida, sobe para o 1º lugar.
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 3: reordene os candidatos com o cross-encoder em reranker.reordenar()")
+    if not candidatos:
+        return []
+    pares = [(pergunta, c["texto"]) for c in candidatos]
+    scores = modelo().predict(pares)
+    novos = [
+        {**c, "score_busca": c.get("score"), "score": float(s), "score_rerank": float(s)}
+        for c, s in zip(candidatos, scores)
+    ]
+    return sorted(novos, key=lambda t: t["score"], reverse=True)
 
 
 def _cli() -> int:

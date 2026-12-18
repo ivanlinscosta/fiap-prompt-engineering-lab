@@ -52,6 +52,14 @@ export function PainelBuscaV3() {
 
   const hibrida = resultado?.colunas.find((c) => c.nome === 'hibrido')?.itens ?? [];
 
+  // Ajuste do grupo-01 (fora do enunciado; manter num merge futuro): as colunas compartilham as mesmas
+  // linhas da grade (CSS subgrid, ver .colunas--alinhadas no lab.css). Assim o 1º lugar de cada busca
+  // fica na mesma altura que o 1º das outras, e o 2º com o 2º, mesmo quando um item tem uma linha extra
+  // (ex.: "BM25 1 · vetor 3") ou o título de uma coluna quebra em duas linhas.
+  // linhas = título + explicação + o maior ranking entre as colunas (aviso de erro ou lista vazia = 1).
+  const linhas =
+    2 + Math.max(1, ...(resultado?.colunas ?? []).map((c) => (c.erro ? 1 : Math.max(1, c.itens.length))));
+
   return (
     <Painel
       titulo="Busca: as quatro estratégias lado a lado"
@@ -108,9 +116,9 @@ export function PainelBuscaV3() {
       )}
       {erro && <CaixaErro erro={erro} />}
       {resultado && (
-        <div className={`colunas colunas--4 ${buscando ? 'lab-recarregando' : ''}`}>
+        <div className={`colunas colunas--4 colunas--alinhadas ${buscando ? 'lab-recarregando' : ''}`}>
           {resultado.colunas.map((c) => (
-            <section key={c.nome} className="coluna-busca">
+            <section key={c.nome} className="coluna-busca" style={{ gridRow: `span ${linhas}` }}>
               <h3 className="lab-h3">
                 {c.titulo} {c.ms !== null && <span className="mudo">· {fmt(c.ms, 0)} ms</span>}
               </h3>

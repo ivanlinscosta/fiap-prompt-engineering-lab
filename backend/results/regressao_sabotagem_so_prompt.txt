@@ -1,0 +1,10 @@
+Base: metricas_v2.json (v2) · nova: metricas_v3_sabotagem.json (v3)
+
+  correcao    0.952 -> 0.905  (-0.047, tolerância -0.02)
+  fidelidade  0.762 -> 0.857  (+0.095, tolerância -0.05)
+
+Perguntas que pioraram: q19
+Fatos proibidos na nova: nenhum
+
+BLOQUEADO:
+  - correcao caiu 0.047 (tolerância 0.02)

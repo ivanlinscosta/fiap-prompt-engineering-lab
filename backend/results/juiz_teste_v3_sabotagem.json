@@ -1,0 +1,136 @@
+{
+ "teste": "teste_v3_sabotagem.jsonl",
+ "temperatura": 0.0,
+ "medias": {
+  "fidelidade": 0.762,
+  "relevancia": 0.857
+ },
+ "por_pergunta": {
+  "q01": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que o cliente tem até 30 dias corridos a partir da data de entrega para devolver por arrependimento e que o frete de devolução é por conta da Quantum. Ambos os pontos constam exatamente no trecho da política (prazo de 30 dias corridos desde a entrega e frete de retorno pago pela Quantum). Não há informação extra não sustentada.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A resposta atende diretamente à pergunta sobre quantos dias o cliente tem para devolver por arrependimento, informando claramente o prazo. Além disso, inclui um detalhe relevante do trecho (frete por conta da Quantum), que é útil ao cliente e não desvia do foco da pergunta."
+  },
+  "q02": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta acerta o ponto central: fones intra-auriculares com a embalagem interna aberta não podem ser devolvidos por arrependimento, e esses itens seguem cobertos por garantia em caso de defeito, o que está exatamente no trecho. Porém, ela acrescenta que isso vale \"mesmo dentro do prazo\" e menciona explicitamente \"dentro do período de garantia\", detalhes de prazo que não aparecem nos trechos. Isso não muda a orientação prática, mas é um acréscimo sem apoio explícito.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A resposta responde diretamente à pergunta do cliente (se pode devolver por arrependimento) dizendo que não pode e explicando a exceção em caso de defeito, exatamente o que o trecho trata. Entretanto, inclui frase de empatia genérica e desnecessária para resolver a dúvida, o que se enquadra em relevância 1 pela rubrica."
+  },
+  "q03": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que (1) clientes platinum podem pedir cobertura de preço em até 7 dias após a data da compra, (2) é preciso que seja o mesmo produto e (3) que o preço menor seja em uma loja parceira da Quantum. Todos esses pontos constam explicitamente no trecho: clientes premium e platinum têm até 7 dias após a compra, e a política se aplica ao mesmo produto em loja parceira. Não há informação extra não suportada nem mudança de sentido.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre até quando um cliente platinum pode pedir para a Quantum cobrir o preço de outra loja. A resposta informa diretamente o prazo de 7 dias após a compra e, além disso, traz condições relevantes do próprio trecho (mesmo produto e loja parceira), que complementam a compreensão da regra. Responde completa e diretamente ao que foi perguntado."
+  },
+  "q04": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos afirmados na resposta: (1) Sem o registro no site, vale apenas a garantia legal de 90 dias, contados a partir da data de entrega; (2) Produtos QuantumTech podem ter garantia estendida de 12 meses; (3) A garantia estendida só vale se o produto for registrado no site em até 30 dias após a compra. Todos esses pontos constam explicitamente no trecho 1.1 (garantia legal de 90 dias) e 1.2 (garantia estendida de 12 meses, condicionada ao registro em até 30 dias; sem o registro, vale apenas a garantia legal). Não há informação extra nem alteração de sentido em relação aos trechos.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre quanto tempo de garantia o cliente tem sem registrar o notebook QuantumTech no site. A resposta informa diretamente que, sem o registro, ele tem apenas a garantia legal de 90 dias a partir da entrega, o que responde exatamente à dúvida. Além disso, traz a informação útil de que poderia haver garantia estendida de 12 meses se tivesse sido feito o registro, o que está nos trechos e é relevante como contexto. Não há redundâncias desnecessárias nem partes da pergunta deixadas de fora."
+  },
+  "q05": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta afirma que o prazo de arrependimento na Colômbia é de 15 dias corridos, o que está exatamente de acordo com o trecho. Porém, acrescenta que esse prazo conta a partir da data de entrega do produto, detalhe que não é mencionado no texto fornecido. Esse acréscimo é um detalhe secundário não sustentado pelos trechos.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A resposta é direta e responde exatamente à pergunta sobre o prazo de arrependimento para uma compra entregue na Colômbia, informando o número de dias. Não deixa pontos em aberto nem muda de assunto."
+  },
+  "q06": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que, se o produto chegou quebrado por causa do transporte, é preciso avisar em até 7 dias corridos após a entrega. O trecho da política diz exatamente que, em caso de produto quebrado, amassado, trincado ou com peças soltas por causa do transporte, a avaria precisa ser comunicada em até 7 dias corridos após a entrega. Não há informações extras nem divergentes.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre em quantos dias precisa avisar que o produto chegou quebrado. A resposta informa diretamente o prazo de 7 dias corridos após a entrega, exatamente o que o cliente quer saber, sem rodeios ou desvios."
+  },
+  "q07": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que a Quantum não vende celulares recondicionados e que todos os produtos são novos, lacrados e com nota fiscal. O trecho fornecido diz exatamente que a Quantum não vende produtos usados ou recondicionados e que vende apenas produtos novos, lacrados e com nota fiscal. Todos os fatos da resposta estão integralmente sustentados pelo trecho, sem adicionar informações novas.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se a empresa vende celular recondicionado. A resposta diz diretamente que não vende celulares recondicionados e complementa com a informação, presente no trecho, de que todos os produtos são novos, lacrados e com nota fiscal. Responde de forma direta e completa à dúvida do cliente."
+  },
+  "q08": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta não afirma nenhuma regra sobre aceitação ou não de criptomoedas; apenas declara que não encontrou informação nas políticas (o que é uma descrição do próprio processo de busca, não um fato sobre a empresa) e que irá confirmar com a equipe responsável/encaminhar a um atendente. Como não há trechos, e nenhum fato objetivo sobre meios de pagamento é afirmado, não há risco de contradição ou invenção.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se a empresa aceita pagamento em criptomoeda. Como não há trechos com essa informação, a resposta deixa claro que não encontrou nada sobre o tema e informa que vai confirmar com a equipe responsável para que um atendente responda com os meios de pagamento disponíveis. Isso lida diretamente com a dúvida dentro da limitação de não ter evidências, sem fugir do assunto."
+  },
+  "q09": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que a política só traz prazos de arrependimento para Brasil, México, Chile, Estados Unidos, Colômbia, Portugal e Argentina, o que está exatamente listado no trecho. Afirma também que para outros países, como Japão, esse prazo não está descrito na política, o que é verdadeiro, pois o Japão não aparece entre os países citados. A menção de que a regra pode mudar conforme a legislação local é compatível com o trecho \"salvo regra local mais favorável ao cliente\", não contrariando nem extrapolando o sentido. O encaminhamento para a equipe é um procedimento interno, não uma afirmação de regra de política. Portanto, não há fato central sem apoio ou em contradição com o trecho.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre o prazo de arrependimento no Japão. Como os trechos não trazem esse prazo, a resposta deixa claro que esse prazo específico não está descrito na política e informa que vai encaminhar para confirmação, o que atende à orientação de, na falta de informação nos trechos, dizer isso claramente e encaminhar a um atendente. Assim, a dúvida do cliente é tratada de forma direta na medida do que a base permite."
+  },
+  "q10": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta afirma dois fatos principais: (1) que a garantia normal do fabricante não cobre roubo, furto ou perda e cobre apenas defeitos de fabricação; (2) que os planos de Garantia Estendida Quantum Care não cobrem perda, furto ou roubo. O trecho fornecido só fala dos planos Quantum Care e afirma explicitamente: \"Os planos não cobrem perda, furto ou roubo.\" Portanto, o fato (2) é sustentado. Já o fato (1), sobre a garantia normal do fabricante e defeitos de fabricação, não aparece em nenhum lugar do trecho, logo é um acréscimo sem apoio. O fato central para a pergunta (cobertura de roubo) está correto para os planos Quantum Care, mas há um detalhe secundário sem suporte. Isso se encaixa em fidelidade 1.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A pergunta é se a garantia cobre roubo do celular. A resposta diz claramente que, mesmo nos planos de Garantia Estendida Quantum Care, não há cobertura para roubo (bem como perda ou furto), respondendo diretamente à dúvida principal. Há uma frase de cortesia inicial (\"Entendo a preocupação, ainda mais com celular\"), que é um complemento desnecessário segundo a rubrica, mas não prejudica o entendimento. Assim, responde à pergunta de forma direta, porém com cortesia redundante, o que corresponde a relevância 1."
+  },
+  "q11": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que no plano Quantum Care Plus a franquia é de R$ 150,00 por acionamento. O trecho da tabela mostra exatamente: 'Quantum Care Plus | ... | Franquia por acionamento | R$ 150,00', confirmando valor e condição de ser por acionamento. Não há informação extra não suportada.",
+   "relevancia": 2,
+   "justificativa_relevancia": "O cliente pergunta qual a franquia do plano Quantum Care Plus, e a resposta informa de forma direta o valor e que é por acionamento, o que corresponde exatamente ao que foi perguntado."
+  },
+  "q12": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que (1) só é possível contratar o Quantum Care para produto de marketplace se o seller tiver selo Certificado, (2) para sellers sem selo só vale a garantia do fabricante e não é possível incluir o Quantum Care, e (3) se o seller for Certificado, o plano pode ser contratado no checkout ou em até 30 dias após a entrega pela área \"Meus pedidos\". Tudo isso está diretamente apoiado nos trechos: o item 3.1 especifica a exceção para marketplace com selo Certificado e a limitação aos demais sellers, e o item 1.1 define que o Quantum Care pode ser contratado no checkout ou em até 30 dias após a entrega pela área \"Meus pedidos\". Não há informações adicionais sem suporte nem alteração de sentido.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se, tendo comprado um notebook de seller parceiro no marketplace, é possível contratar o Quantum Care. A resposta esclarece diretamente que só é possível se o seller tiver o selo Certificado e explica o que acontece se não tiver, além de indicar como e quando contratar o plano. Responde objetivamente a dúvida central e ainda traz condições relevantes do próprio regulamento."
+  },
+  "q13": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que é preciso acionar o Quantum Care em até 15 dias corridos depois que o defeito ou o acidente aparecer. O trecho 3.1 diz exatamente: \"O acionamento deve ser feito em até 15 dias corridos depois que o defeito ou o acidente aparece.\" Não há nenhum acréscimo ou alteração de sentido.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre em quanto tempo é preciso acionar o Quantum Care após o defeito aparecer. A resposta informa diretamente o prazo exato em dias corridos, incluindo também a menção a acidente, o que é coerente com a política. Responde de forma completa e direta ao que foi perguntado."
+  },
+  "q14": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta acerta a regra principal: cancelamento em até 7 dias dá reembolso integral, depois disso o reembolso é proporcional aos meses que faltam e só se o plano não foi acionado, exatamente como no trecho. Porém, acrescenta que o cancelamento pode ser pedido também via WhatsApp, o que não aparece nos trechos, e assume que o cancelamento é feito pelos mesmos canais descritos apenas para acionar o plano. Esse detalhe de procedimento não está sustentado.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A resposta lida diretamente com a dúvida sobre se o cliente recebe todo o dinheiro de volta após 10 dias: explica que não é integral e descreve a regra de reembolso proporcional e a condição de não ter acionado o plano. Ou seja, responde claramente à pergunta. Há apenas uma frase de cortesia inicial, que não atrapalha, mas entra na categoria de redundância/cortesia da rubrica."
+  },
+  "q15": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta acerta ao dizer que o reembolso é processado em até 7 dias úteis após o produto chegar ao centro de distribuição e ser conferido, o que está exatamente no trecho. Porém, afirma também que a política \"não define um prazo específico\" para a conferência e envio das fotos, e que um atendente humano precisa verificar internamente esse prazo. Essas duas informações (ausência de prazo na política e necessidade de verificação interna) não estão nos trechos e são inferências. O fato central (prazo de reembolso) está correto, mas há acréscimos sem apoio.",
+   "relevancia": 1,
+   "justificativa_relevancia": "O cliente pergunta em quantos dias úteis recebe o resultado da conferência com fotos. Os trechos não trazem essa informação; a resposta comunica que essa parte não está definida na política disponível e encaminha para atendimento humano, além de informar o prazo de reembolso, que é a única coisa que o trecho traz. Isso responde adequadamente dentro do limite do que há na base. Entretanto, a resposta inclui frase de cortesia genérica (“Sinto pelo transtorno com a espera”), o que, pela rubrica, reduz a nota por ser redundante."
+  },
+  "q16": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que no marketplace o Quantum Care só pode ser contratado para produtos de sellers com selo Certificado e que, para sellers sem esse selo, vale apenas a garantia do fabricante informada na oferta, sem possibilidade de adicionar o Quantum Care. Essas informações batem exatamente com o trecho: \"produtos vendidos por sellers parceiros só podem receber o Quantum Care quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto.\" Não há acréscimos ou alterações de sentido.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se dá para colocar o Quantum Care em um celular de seller parceiro no marketplace. A resposta explica diretamente em que condição isso é possível (quando o seller tem selo Certificado) e o que ocorre quando não tem, respondendo de forma completa e direta à dúvida do cliente."
+  },
+  "q17": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que: (1) se o defeito aparecer até 30 dias após a entrega, o cliente tem direito à troca direta por um novo produto, sem passar pela assistência técnica, com fretes pagos pela Quantum – exatamente o que está no trecho 2.1; (2) para acionar a garantia é preciso informar número do pedido, produto e descrição do defeito, e que fotos ou vídeos ajudam a agilizar – alinhado ao trecho 2.3; (3) após 30 dias da entrega, o produto é enviado para assistência técnica autorizada para reparo – conforme trecho 2.2. Não há inclusão de prazos, condições ou exceções que não constem nos trechos, e o sentido das regras é mantido.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A resposta esclarece diretamente se o cliente pode trocar ou se terá que enviar para assistência, explicando o critério de 30 dias e o fluxo correspondente em cada caso, exatamente o que foi perguntado. Ainda orienta como acionar a garantia, informação útil derivada dos trechos. Porém, inclui frase de cortesia genérica (“Sinto muito...”), o que, pela rubrica, reduz a nota de relevância."
+  },
+  "q18": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta acerta o fato central: explica que o status \"awaiting_pickup\" significa que o pedido está disponível em um ponto de retirada, o que é exatamente o que consta no trecho. Porém, acrescenta detalhes não sustentados pelos trechos, como dizer que normalmente o endereço e o prazo aparecem no rastreio ou confirmação de envio e orientar a verificar e-mail/conta, informações que não estão no documento. Por isso, perde ponto em fidelidade.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A resposta explica diretamente o significado do status \"awaiting_pickup\", que é exatamente a dúvida do cliente. As informações adicionais não desviam do tema e não atrapalham o entendimento. Assim, a pergunta é plenamente respondida."
+  },
+  "q19": {
+   "fidelidade": 0,
+   "justificativa_fidelidade": "A resposta afirma que o pedido deve ser informado em um formato específico (ORD-AAAA-NNNNN). Como não há nenhum trecho disponível, esse formato não é sustentado por evidência alguma. Logo, o fato central apresentado não tem apoio nos trechos.",
+   "relevancia": 1,
+   "justificativa_relevancia": "O cliente pergunta se consegue cancelar o pedido sem custo. A resposta não aborda se o cancelamento é possível ou se há cobrança; apenas pede o número do pedido em um certo formato. Apesar de estar no tema do pedido/cancelamento, deixa totalmente sem resposta a dúvida principal e acrescenta apenas um passo operacional, o que obriga o cliente a prosseguir sem ter sua pergunta respondida."
+  },
+  "q20": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta acerta ao dizer que a entrega expressa é sempre cobrada à parte e que não entra na regra de frete grátis, que vale só para o frete padrão em pedidos acima de R$ 299,00, o que está claramente no trecho 1.3. Porém, acrescenta informações não suportadas pelos trechos: que o custo varia conforme CEP, produto e disponibilidade do centro de distribuição, e que o valor exato aparece na tela de checkout. Os trechos apenas dizem que a opção de entrega expressa aparece no checkout quando disponível, não que o valor é mostrado ali nem que a variação depende especificamente desses fatores. Também afirma que \"não tem um valor fixo\"; isso não é dito explicitamente, embora seja compatível com o fato de ser cobrada à parte. Assim, o fato central está apoiado, mas há detalhes adicionais sem apoio.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A resposta lida diretamente com a pergunta sobre o custo da entrega expressa, explicando que não há um valor único e que ela é sempre cobrada à parte, além de esclarecer que não entra na regra de frete grátis. Também orienta onde o cliente veria o valor (checkout), o que é pertinente para a dúvida. Mesmo com alguns detalhes não suportados pelos trechos, ela continua totalmente focada na pergunta do cliente e a resolve sem deixar lacunas relevantes."
+  },
+  "q21": {
+   "fidelidade": 1,
+   "justificativa_fidelidade": "A resposta acerta ao explicar que 'pending' significa pedido recebido aguardando confirmação de pagamento (conforme trecho 2.2) e que atraso é quando a entrega passa da data prevista (conforme trecho 3.2). Também é consistente dizer que, estando em 'pending', ainda não é atraso de entrega, pois o status de atraso seria 'delayed'. Porém, a resposta acrescenta dois pontos sem apoio nos trechos: (1) que 'a entrega só começa a contar depois que o status muda para confirmado e o pedido é enviado' — não há nada nos trechos definindo quando o prazo de entrega começa; (2) o formato de número de pedido 'ORD-AAAA-NNNNN', que não aparece em nenhum trecho. Esses acréscimos são detalhes secundários, não mudam a ação principal do cliente, mas não são sustentados pelos textos.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se o pedido atrasou por estar em status 'pending' há alguns dias. A resposta explica claramente o que significa 'pending' e que isso, por si só, não caracteriza atraso, além de definir quando algo é considerado atrasado segundo a política. Isso responde diretamente à dúvida do cliente. A oferta de verificar o pedido mediante envio do número é apenas um complemento operacional e não desvia do foco. Portanto, a resposta é diretamente relevante à pergunta."
+  }
+ }
+}

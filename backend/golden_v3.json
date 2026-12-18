@@ -223,26 +223,26 @@
     "revisado_por": "professor"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q14 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
     "id": "q14",
-    "pergunta": "",
-    "armadilha": "",
+    "pergunta": "Contratei o Quantum Care no meu notebook há 10 dias, me arrependi e quero cancelar. Recebo o dinheiro todo de volta?",
+    "armadilha": "prazos_parecidos",
     "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_care.md",
+      "secao": "3.1",
+      "versao": "1.0"
     },
-    "fato_esperado": [],
+    "fato_esperado": [
+      "proporcional"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q15 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
     "id": "q15",
-    "pergunta": "",
-    "armadilha": "",
+    "pergunta": "Devolvi um produto por arrependimento. Em quantos dias úteis a equipe de qualidade me manda o resultado da conferência com as fotos?",
+    "armadilha": "sem_resposta",
     "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
     "evidencia": {
       "doc": "",
@@ -250,9 +250,11 @@
       "versao": ""
     },
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "5 dias úteis"
+    ],
     "needs_human_esperado": true,
-    "revisado_por": ""
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
     "id": "q16",
@@ -274,57 +276,63 @@
     "revisado_por": "professor"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escreva a pergunta como o cliente escreve de verdade: gíria, abreviação, sem acento, erro de digitação (ex.: \"o produto chegou zoado, e ai?\"). A evidência continua sendo uma seção da base. Preencha todos os campos e apague este _todo.",
     "id": "q17",
-    "pergunta": "",
+    "pergunta": "comprei um fone semana passada e ja ta chiando, da pra trocar ou vou ter q mandar pra assistencia??",
     "armadilha": "linguagem_cliente",
     "origem": "grupo (Aula 04)",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_warranty.md",
+      "secao": "2.1",
+      "versao": "2.1"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "produto novo"
+    ],
+    "fato_proibido": [
+      "90 dias"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que depende de um termo EXATO da base, que o embedding dilui: um status (pending, awaiting_pickup), o nome de um plano (Quantum Care Essencial) ou um formato (ORD-AAAA-NNNNN). Preencha todos os campos e apague este _todo.",
     "id": "q18",
-    "pergunta": "",
+    "pergunta": "Na entrega do meu pedido aparece o status awaiting_pickup. O que isso significa?",
     "armadilha": "nome_exato",
     "origem": "grupo (Aula 04)",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_shipping.md",
+      "secao": "2.2",
+      "versao": "2.0"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "retirada"
+    ],
+    "fato_proibido": [
+      "extraviado"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta com conversa em volta: cumprimento, história e a dúvida no meio (ex.: \"oi! então, comprei semana passada e...\"). Preencha todos os campos e apague este _todo.",
     "id": "q19",
-    "pergunta": "",
+    "pergunta": "Oi, boa tarde! Então, fiz uma compra ontem à noite de um notebook, mas conversei com meu marido e decidimos esperar a Black Friday. No app ainda aparece como confirmado. Consigo cancelar sem pagar nada?",
     "armadilha": "conversa",
     "origem": "grupo (Aula 04)",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_faq.md",
+      "secao": "1.1",
+      "versao": "4.0"
     },
-    "fato_esperado": [],
+    "fato_esperado": [
+      "sem custo"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que a base NÃO responde, mas parece muito com uma que responde. evidencia com doc, secao e versao vazios, fato_esperado vazio e needs_human_esperado true. Use fato_proibido para o que o agente não pode inventar. Preencha todos os campos e apague este _todo.",
     "id": "q20",
-    "pergunta": "",
+    "pergunta": "Quanto custa a entrega expressa?",
     "armadilha": "sem_resposta",
     "origem": "grupo (Aula 04)",
     "evidencia": {
@@ -333,24 +341,29 @@
       "versao": ""
     },
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "R$ 299"
+    ],
     "needs_human_esperado": true,
-    "revisado_por": ""
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escolha livre do grupo: a pergunta que vocês mais temem errar na frente de um cliente. Diga na origem por que ela entrou. Preencha todos os campos e apague este _todo.",
     "id": "q21",
-    "pergunta": "",
+    "pergunta": "O status do meu pedido está pending faz uns dias. Ele atrasou?",
     "armadilha": "livre",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04) · a pergunta que mais tememos errar: no Lab 1 o reranker trocou o significado do status (shipping 2.2) pela regra de extravio (damage 3.1)",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_shipping.md",
+      "secao": "2.2",
+      "versao": "2.0"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "pagamento"
+    ],
+    "fato_proibido": [
+      "extraviado"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   }
 ]

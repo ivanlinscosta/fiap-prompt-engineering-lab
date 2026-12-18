@@ -185,26 +185,30 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "Contratei o Quantum Care no meu notebook há 10 dias, me arrependi e quero cancelar. Recebo o dinheiro todo de volta?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
+    "doc_esperado": "quantum_care.md",
+    "secao_esperada": "3.1",
+    "evidencia": "o reembolso é proporcional aos meses que faltam e só vale se o plano nunca tiver sido acionado",
+    "armadilha": "prazos_parecidos",
+    "fato_esperado": [
+      "proporcional"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "Devolvi um produto por arrependimento. Em quantos dias úteis a equipe de qualidade me manda o resultado da conferência com as fotos?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "5 dias úteis"
+    ],
     "needs_human_esperado": true
   }
 ]

@@ -91,7 +91,28 @@ def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
     #   4. para cada critério de CRITERIOS, leia dados[criterio]["nota"] e dados[criterio]["justificativa"];
     #      confira que a nota está em NOTAS (senão, ValueError) e devolva o dicionário do exemplo acima.
     # Teste: python juiz.py calibrar --amostra 10 (com as notas do grupo preenchidas).
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: julgue a resposta com o LLM em juiz.julgar()")
+    if trechos:
+        bloco = "\n".join(f'<doc id="{t["doc"]}" secao="{t["secao"]}">{t["texto"]}</doc>' for t in trechos)
+    else:
+        bloco = "(nenhum trecho: o agente não recebeu evidência)"
+    prompt = modelo_do_prompt().format(pergunta=pergunta, trechos=bloco, resposta=resposta)
+    saida = chamar_llm(prompt).strip()
+    if saida.startswith("```"):
+        saida = saida.strip("`").removeprefix("json").strip()
+    try:
+        dados = json.loads(saida)
+    except json.JSONDecodeError as erro:
+        raise ValueError(f"O juiz não devolveu um JSON válido: {saida[:200]}") from erro
+
+    notas: dict = {}
+    for criterio in CRITERIOS:
+        item = dados.get(criterio) or {}
+        nota = item.get("nota")
+        if nota not in NOTAS or isinstance(nota, bool):
+            raise ValueError(f"Nota inválida do juiz em {criterio}: {nota!r} (use 0, 1 ou 2)")
+        notas[criterio] = nota
+        notas[f"justificativa_{criterio}"] = str(item.get("justificativa", ""))
+    return notas
 
 
 def concordancia(grupo: list[int], juiz: list[int]) -> dict:
@@ -107,7 +128,14 @@ def concordancia(grupo: list[int], juiz: list[int]) -> dict:
     # TODO [Aula 04 · Lab 2 · Parte 2] Calcule as três medidas acima.
     #   Listas vazias: {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}.
     # Teste: python juiz.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: calcule a concordância entre grupo e juiz em juiz.concordancia()")
+    if len(grupo) != len(juiz):
+        raise ValueError(f"Listas de tamanhos diferentes: grupo {len(grupo)}, juiz {len(juiz)}")
+    n = len(grupo)
+    if n == 0:
+        return {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}
+    divergentes = [i for i, (g, j) in enumerate(zip(grupo, juiz)) if g != j]
+    ate_1 = sum(abs(g - j) <= 1 for g, j in zip(grupo, juiz))
+    return {"n": n, "exata": (n - len(divergentes)) / n, "ate_1": ate_1 / n, "divergentes": divergentes}
 
 
 # ---------------------------------------------------------------- os trechos que o agente recebeu

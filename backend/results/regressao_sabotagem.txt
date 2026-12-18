@@ -1,0 +1,12 @@
+Base: baseline_v2.json (v2) · nova: metricas_v3_sabotagem.json (v3)
+
+  correcao    0.952 -> 0.810  (-0.142, tolerância -0.02)
+  fidelidade  0.762 -> 0.762  (+0.000, tolerância -0.05)
+
+Perguntas que pioraram: q10, q19, q20
+Fatos proibidos na nova: q20
+
+BLOQUEADO:
+  - correcao caiu 0.142 (tolerância 0.02)
+  - fato proibido em q20
+código de saída: 1

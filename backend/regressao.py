@@ -62,7 +62,24 @@ def comparar_versoes(base: dict, nova: dict, tolerancias: dict = TOLERANCIAS) ->
     #   Use round(nova[m] - base[m], 3) nos deltas, para o 0.1 + 0.2 do float não decidir nada.
     #   Cuidado com o limite: uma queda exatamente igual à tolerância NÃO bloqueia.
     # Teste: python regressao.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 3: compare as duas versões em regressao.comparar_versoes()")
+    deltas: dict = {}
+    motivos: list[str] = []
+    for m, tol in tolerancias.items():
+        if base.get(m) is None or nova.get(m) is None:
+            deltas[m] = None  # o juiz não rodou numa das versões: a métrica não decide
+            continue
+        deltas[m] = round(nova[m] - base[m], 3)
+        if deltas[m] < -tol:  # cair exatamente a tolerância não bloqueia
+            motivos.append(f"{m} caiu {-deltas[m]:.3f} (tolerância {tol})")
+
+    proibidos = list(nova.get("fatos_proibidos", []))
+    motivos += [f"fato proibido em {i}" for i in proibidos]
+
+    pb, pn = base.get("por_pergunta", {}), nova.get("por_pergunta", {})
+    pioraram = [i for i in pb if i in pn and pb[i].get("ok") is True and pn[i].get("ok") is False]
+
+    return {"deltas": deltas, "motivos": motivos, "pioraram": pioraram,
+            "fatos_proibidos": proibidos, "bloqueia": bool(motivos)}
 
 
 # ---------------------------------------------------------------- verificação

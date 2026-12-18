@@ -68,7 +68,24 @@ def rrf(listas: dict[str, list[dict]], k_rrf: int = K_RRF) -> list[dict]:
     #      "origem" que o BM25 põe (o trecho agora vem das duas) e ordene do maior para o menor score.
     #   Cada chave aparece UMA vez na saída, mesmo que o trecho esteja nas duas listas.
     # Teste: python kb_hibrido.py teste
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 2: funda as listas pelo RRF em kb_hibrido.rrf()")
+    scores: dict[tuple, float] = {}
+    posicoes: dict[tuple, dict] = {}
+    trechos: dict[tuple, dict] = {}
+    for nome, lista in listas.items():
+        for posicao, t in enumerate(lista, start=1):
+            c = chave(t)
+            scores[c] = scores.get(c, 0.0) + 1 / (k_rrf + posicao)
+            posicoes.setdefault(c, dict.fromkeys(listas))[nome] = posicao
+            # Um exemplar por trecho; o do Qdrant ("vetor") tem preferência porque traz o payload indexado.
+            if c not in trechos or nome == "vetor":
+                trechos[c] = t
+
+    fundida = []
+    for c, s in scores.items():
+        t = {**trechos[c], "score": s, "score_rrf": s, "posicoes": posicoes[c]}
+        t.pop("origem", None)
+        fundida.append(t)
+    return sorted(fundida, key=lambda t: t["score"], reverse=True)
 
 
 def buscar(pergunta: str, k: int = K_PADRAO, colecao: str = config.QDRANT_COLECAO) -> list[dict]:

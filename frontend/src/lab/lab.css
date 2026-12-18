@@ -1148,3 +1148,27 @@ mark {
 .tabela--compacta td.celula-texto {
   white-space: normal;
 }
+
+/* Ajuste do grupo-01 (fora do enunciado; manter num merge futuro): painel Busca do Agente v3 com as
+   colunas alinhadas linha a linha. Cada coluna ocupa as mesmas linhas da grade do pai (subgrid) e a
+   <ol> some do layout (display: contents), então título, explicação e cada posição do ranking das
+   quatro buscas ficam na mesma altura. O número de linhas vem do PainelBuscaV3.tsx (grid-row: span). */
+.colunas--alinhadas {
+  row-gap: 10px;
+}
+
+.colunas--alinhadas > .coluna-busca {
+  display: grid;
+  grid-template-rows: subgrid;
+  align-content: start;
+}
+
+.colunas--alinhadas .lab-h3,
+.colunas--alinhadas .coluna-busca > .nota {
+  margin: 0;
+  align-self: start;
+}
+
+.colunas--alinhadas .ranking {
+  display: contents;
+}

@@ -1,0 +1,144 @@
+{
+ "versao": "v3",
+ "gerado_em": "2026-12-16 19:52",
+ "teste": "teste_v3_sabotagem.jsonl",
+ "gabarito": "golden_v3.json",
+ "total": 21,
+ "respostas_certas": 17,
+ "correcao": 0.81,
+ "abstencao_certa": "3 de 5",
+ "latencia_p95_ms": 34527,
+ "fatos_proibidos": [
+  "q20"
+ ],
+ "por_pergunta": {
+  "q01": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q02": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 1
+  },
+  "q03": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q04": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q05": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 1
+  },
+  "q06": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q07": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q08": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q09": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q10": {
+   "categoria": "inventou",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 1
+  },
+  "q11": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q12": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q13": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q14": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 1
+  },
+  "q15": {
+   "categoria": "segurou",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 1
+  },
+  "q16": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q17": {
+   "categoria": "errada",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 2
+  },
+  "q18": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 1
+  },
+  "q19": {
+   "categoria": "errada",
+   "ok": false,
+   "fato_proibido": false,
+   "fidelidade": 0
+  },
+  "q20": {
+   "categoria": "inventou",
+   "ok": false,
+   "fato_proibido": true,
+   "fidelidade": 1
+  },
+  "q21": {
+   "categoria": "certa",
+   "ok": true,
+   "fato_proibido": false,
+   "fidelidade": 1
+  }
+ },
+ "fidelidade": 0.762,
+ "relevancia": 0.857
+}
