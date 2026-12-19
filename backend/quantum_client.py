@@ -97,10 +97,13 @@ def _get(caminho: str, **params):
     return _tratar(resp)
 
 
-def _post(caminho: str, corpo: dict):
+def _post(caminho: str, corpo: dict, idempotency_key: str | None = None):
+    headers = _cabecalhos()
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
     try:
         resp = httpx.post(
-            f"{config.QUANTUM_API_URL}{caminho}", json=corpo, headers=_cabecalhos(), timeout=TIMEOUT_S
+            f"{config.QUANTUM_API_URL}{caminho}", json=corpo, headers=headers, timeout=TIMEOUT_S
         )
     except httpx.HTTPError:
         anotar("POST", caminho, "sem resposta")
@@ -125,6 +128,11 @@ def consultar_cliente(customer_id: str) -> dict:
 def contexto_cliente(customer_id: str) -> dict:
     """Resumo: total_orders, open_orders, open_support_cases, returns_last_12_months, lifetime_value."""
     return _get(f"/customers/{customer_id}/context")
+
+
+def contexto_recomendacao_cliente(customer_id: str) -> dict:
+    """Contexto de recomendação do cliente."""
+    return _get(f"/customers/{customer_id}/recommendation-context")
 
 
 def pedidos_do_cliente(customer_id: str, status: str | None = None, limite: int = 20) -> list[dict]:
@@ -179,13 +187,56 @@ def consultar_reembolso(refund_id: str) -> dict:
     return _get(f"/refunds/{refund_id}")
 
 
-def criar_reembolso(order_id: str, valor: float, motivo: str, approval_id: str | None = None) -> dict:
+def criar_reembolso(
+    order_id: str,
+    valor: float,
+    motivo: str,
+    approval_id: str | None = None,
+    idempotency_key: str | None = None,
+) -> dict:
     """Cria um reembolso. Devolve refund_id, status e amount.
 
     Atenção: escreve na API. Valores acima do limite automático exigem approval_id.
     """
     corpo = {"order_id": order_id, "amount": valor, "reason": motivo, "approval_id": approval_id}
-    return _post("/refunds", corpo)
+    return _post("/refunds", corpo, idempotency_key=idempotency_key)
+
+
+# ---------------------------------------------------------------- approvals / HITL
+
+
+def solicitar_aprovacao(
+    reference_id: str,
+    motivo: str,
+    valor: float = 0,
+    tipo: str = "goodwill",
+    solicitado_por: str = "coupon-tool",
+    idempotency_key: str | None = None,
+) -> dict:
+    """Abre uma aprovação humana para uma ação de risco.
+
+    O endpoint aceita Idempotency-Key; a tool de cupom usa uma chave UUID determinística
+    para não criar aprovações duplicadas em retries da mesma operação de negócio.
+    """
+    corpo = {
+        "type": tipo,
+        "reference_id": reference_id,
+        "reason": motivo,
+        "requested_by": solicitado_por,
+        "amount": round(float(valor), 2),
+    }
+    return _post("/approvals", corpo, idempotency_key=idempotency_key)
+
+
+def consultar_aprovacao(approval_id: str) -> dict:
+    return _get(f"/approvals/{approval_id}")
+
+
+def decidir_aprovacao(approval_id: str, decisao: str, comentario: str = "") -> dict:
+    return _post(
+        f"/approvals/{approval_id}/decision",
+        {"decision": decisao, "comment": comentario},
+    )
 
 
 # ---------------------------------------------------------------- knowledge base
@@ -197,6 +248,14 @@ def info_kb() -> dict:
 
 def documentos_kb(categoria: str | None = None) -> list[dict]:
     return _get("/kb/documents", categoria=categoria)
+
+
+def documento_kb(doc: str) -> dict:
+    return _get(f"/kb/documents/{doc}")
+
+
+def markdown_kb(doc: str):
+    return _get(f"/kb/documents/{doc}/markdown")
 
 
 def chunks_kb(doc: str | None = None, categoria: str | None = None) -> list[dict]:

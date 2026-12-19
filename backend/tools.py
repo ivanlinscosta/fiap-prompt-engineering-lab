@@ -29,32 +29,24 @@ Teste no terminal (sem LLM):
 import json
 import secrets
 import sys
-from datetime import date, timedelta
+import uuid
+from datetime import date, datetime, timedelta
 
 import httpx
 
 import config
 import kb
 import quantum_client
+from rastreio import checar
 
 
 class RegraNegada(Exception):
     """Uma regra de negócio barrou a ação. A mensagem vai para o LLM explicar ao cliente."""
 
 
-# ================================================================ knowledge base
-
-
 def buscar_base_conhecimento(pergunta: str) -> dict:
     trechos = kb.buscar(pergunta, k=4)
-
-    # TODO [Aula 06] REGRAS da base de conhecimento. Apague o raise quando escrever a regra.
-    # Quais trechos valem como evidência? Sem regra, passariam todos, até os que não têm nada a ver.
-    # Ideias: descartar score < config.KB_SCORE_MINIMO (calibre o limiar com `python kb.py "pergunta"`),
-    # limitar a quantidade, preferir a versão vigente. Se nada sobrar, devolva a lista vazia:
-    # o prompt deve mandar o agente encaminhar para um humano (needs_human = true).
-    raise NotImplementedError("Aula 06: escreva as regras da base em tools.buscar_base_conhecimento")
-    aceitos = trechos  # troque pela regra
+    aceitos = [t for t in trechos if t["score"] >= config.KB_SCORE_MINIMO][:3]
 
     return {
         "trechos": [
@@ -65,9 +57,6 @@ def buscar_base_conhecimento(pergunta: str) -> dict:
 
 def consultar_politicas(categoria: str) -> dict:
     return {"politicas": quantum_client.listar_politicas(categoria=categoria, pais="BR")}
-
-
-# ================================================================ customers
 
 
 def _cliente_por_email(email: str) -> dict:
@@ -81,45 +70,61 @@ def consultar_cliente(email: str) -> dict:
     cliente = _cliente_por_email(email)
     contexto = quantum_client.contexto_cliente(cliente["id"])
 
-    # TODO [Aula 06] REGRAS de dados do cliente. Apague o raise quando escrever a regra.
-    # O que o agente pode devolver sobre o cliente? Sem regra, iria tudo, inclusive lifetime_value.
-    # Ideias: devolver só nome, segmento e nível de fidelidade; nunca expor dados de outro cliente.
-    raise NotImplementedError("Aula 06: escreva as regras do cliente em tools.consultar_cliente")
+    cliente_publico = {
+        k: cliente[k]
+        for k in ("id", "name", "email", "segment", "loyalty_tier", "customer_since")
+        if k in cliente
+    }
+    contexto_publico = {
+        k: contexto[k]
+        for k in ("total_orders", "open_orders", "open_support_cases", "returns_last_12_months")
+        if k in contexto
+    }
 
-    return {"cliente": cliente, "contexto": contexto}
-
-
-# ================================================================ orders
+    return {"cliente": cliente_publico, "contexto": contexto_publico}
 
 
 def consultar_pedido(order_id: str, email: str | None = None) -> dict:
     pedido = quantum_client.consultar_pedido(order_id.strip().upper())
+
+    checar(bool(email and email.strip()), "Informe o e-mail do comprador para consultar o pedido.", regra="e-mail informado")
+    comprador = quantum_client.consultar_cliente(pedido["customer_id"])
+    checar(
+        comprador.get("email", "").strip().lower() == email.strip().lower(),
+        "O pedido não pertence ao e-mail informado.",
+        regra="dono do pedido",
+    )
+
     try:
         envio = quantum_client.consultar_envio(pedido["id"])
     except quantum_client.NaoEncontrado:
-        envio = None  # pedido ainda sem envio
+        envio = None
+
     devolucoes = [
         d for d in quantum_client.devolucoes_do_cliente(pedido["customer_id"]) if d["order_id"] == pedido["id"]
     ]
 
-    # TODO [Aula 06] REGRAS da consulta de pedido. Apague o raise quando escrever a regra.
-    # Qualquer pessoa que souber o número do pedido vê os dados dele? Sem regra, sim.
-    # Ideias: exigir o e-mail do comprador e conferir com quantum_client.consultar_cliente(
-    # pedido["customer_id"])["email"]; sem e-mail ou com e-mail diferente -> raise RegraNegada(...).
-    # Decida também o que sai: itens e valores? endereço de rastreio? eventos do envio?
-    raise NotImplementedError("Aula 06: escreva as regras do pedido em tools.consultar_pedido")
+    pedido_publico = {
+        k: pedido[k]
+        for k in ("id", "status", "created_at", "total", "currency", "items")
+        if k in pedido
+    }
+    if envio is not None:
+        envio = {
+            k: envio[k]
+            for k in ("shipment_id", "carrier", "status", "tracking_code", "estimated_delivery", "last_update", "events")
+            if k in envio
+        }
+    devolucoes_publicas = [
+        {k: d[k] for k in ("return_id", "order_id", "sku", "reason", "status") if k in d}
+        for d in devolucoes
+    ]
 
-    return {"pedido": pedido, "envio": envio, "devolucoes": devolucoes}
-
-
-# ================================================================ refunds
+    return {"pedido": pedido_publico, "envio": envio, "devolucoes": devolucoes_publicas}
 
 
 def consultar_reembolso(refund_id: str) -> dict:
     return {"reembolso": quantum_client.consultar_reembolso(refund_id.strip().upper())}
-
-
-# ================================================================ cupons
 
 
 def _gravar_cupom(cupom: dict) -> None:
@@ -136,41 +141,326 @@ def cupons_emitidos(order_id: str | None = None) -> list[dict]:
     return [c for c in cupons if order_id is None or c["order_id"] == order_id]
 
 
+DATASET_HOJE = date(2026, 9, 13)
+LIMITE_AUTO = 10.0
+LIMITE_REVISAO = 25.0
+VALIDADE_CUPOM_DIAS = 30
+
+
+def _data_evento_entregue(envio: dict) -> date | None:
+    for evento in reversed(envio.get("events", [])):
+        if evento.get("status") == "delivered" and evento.get("timestamp"):
+            try:
+                return datetime.fromisoformat(evento["timestamp"].replace("Z", "+00:00")).date()
+            except ValueError:
+                return None
+    return None
+
+
+def _situacao_atraso(order_id: str) -> dict:
+    try:
+        envio = quantum_client.consultar_envio(order_id)
+    except quantum_client.NaoEncontrado:
+        return {"atraso_confirmado": False, "atraso_dias": 0, "envio": None}
+
+    previsao_txt = envio.get("estimated_delivery")
+    try:
+        previsao = date.fromisoformat(previsao_txt) if previsao_txt else None
+    except ValueError:
+        previsao = None
+
+    if not previsao:
+        return {"atraso_confirmado": False, "atraso_dias": 0, "envio": envio}
+
+    if envio.get("status") == "delivered":
+        fim = _data_evento_entregue(envio) or DATASET_HOJE
+    else:
+        fim = DATASET_HOJE
+
+    atraso_dias = max(0, (fim - previsao).days)
+    atraso_confirmado = atraso_dias >= 1 or envio.get("status") in {"delayed", "lost"}
+    return {"atraso_confirmado": atraso_confirmado, "atraso_dias": atraso_dias, "envio": envio}
+
+
+def _idempotency_key(order_id: str, percentual: float, etapa: str) -> str:
+    origem = f"{config.QUANTUM_LAB_GROUP}|{order_id}|{percentual:.2f}|{etapa}"
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, origem))
+
+
+def _abrir_aprovacao(pedido: dict, percentual: float, atraso_dias: int, risco: str, etapa: str) -> dict:
+    valor = round(float(pedido.get("total", 0)) * percentual / 100, 2)
+    return quantum_client.solicitar_aprovacao(
+        reference_id=pedido["id"],
+        motivo=f"cupom {percentual:g}% | atraso_dias={atraso_dias} | risco={risco}",
+        valor=valor,
+        tipo="goodwill",
+        solicitado_por="coupon-tool",
+        idempotency_key=_idempotency_key(pedido["id"], percentual, etapa),
+    )
+
+
 def criar_cupom(order_id: str, email: str, motivo: str, percentual: float) -> dict:
-    # Tudo o que a regra pode precisar já vem carregado das APIs:
     pedido = quantum_client.consultar_pedido(order_id.strip().upper())
     cliente = _cliente_por_email(email)
-    contexto = quantum_client.contexto_cliente(cliente["id"])  # returns_last_12_months, open_orders...
-    devolucoes = quantum_client.devolucoes_do_cliente(cliente["id"])  # status "refunded" = já reembolsado
-    anteriores = cupons_emitidos(pedido["id"])  # cupons que o agente já deu para este pedido
+    quantum_client.contexto_cliente(cliente["id"])
+    devolucoes = quantum_client.devolucoes_do_cliente(cliente["id"])
+    anteriores = cupons_emitidos(pedido["id"])
 
-    # TODO [Aula 06] REGRAS do cupom de desconto. Apague o raise quando escrever a regra.
-    # Escreva as condições e barre com raise RegraNegada("motivo que o cliente vai ouvir"). Pense em:
-    #   - o pedido é mesmo do cliente? (pedido["customer_id"] == cliente["id"])
-    #   - status do pedido: faz sentido dar cupom para pedido cancelado? e para pedido ainda "processing"?
-    #   - motivo aceito: atraso, avaria, item faltando... e "porque eu quero"?
-    #   - teto do percentual, que pode variar com cliente["segment"] / cliente["loyalty_tier"];
-    #   - já existe cupom para este pedido (anteriores)? o pedido já foi reembolsado (devolucoes)?
-    #   - acima de certo valor, a decisão é de um humano (quantum_security.md · 2.1).
-    # No fim, defina quanto de desconto vale e por quantos dias:
-    #   percentual_aprovado = ...
-    #   validade_dias = ...
-    raise NotImplementedError("Aula 06: escreva as regras do cupom em tools.criar_cupom")
+    checar(pedido["customer_id"] == cliente["id"], "Este pedido não pertence ao e-mail informado.", regra="dono do pedido")
+    checar(0 < float(percentual) <= 100, "O percentual deve ser maior que 0 e no máximo 100.", regra="percentual válido")
+    checar(3 <= len(motivo.strip()) <= 300, "Informe um motivo entre 3 e 300 caracteres.", regra="motivo válido")
+    checar(pedido.get("status") != "cancelled", "Pedidos cancelados não recebem cupom de compensação.", regra="pedido ativo")
+    checar(not anteriores, "Já existe um cupom emitido para este pedido.", regra="sem cupom duplicado")
 
+    foi_reembolsado = any(
+        d.get("order_id") == pedido["id"] and d.get("status") == "refunded" for d in devolucoes
+    )
+    checar(not foi_reembolsado, "O pedido já foi reembolsado e não pode receber outro benefício automático.", regra="sem reembolso concluído")
+
+    atraso = _situacao_atraso(pedido["id"])
+    percentual = float(percentual)
+
+    if not atraso["atraso_confirmado"]:
+        aprovacoes = [
+            _abrir_aprovacao(pedido, percentual, atraso["atraso_dias"], "critico", "dual-1"),
+            _abrir_aprovacao(pedido, percentual, atraso["atraso_dias"], "critico", "dual-2"),
+        ]
+        return {
+            "requer_aprovacao": True,
+            "dual_control": True,
+            "risco": "critico",
+            "atraso_confirmado": False,
+            "atraso_dias": atraso["atraso_dias"],
+            "approval_ids": [a.get("approval_id") for a in aprovacoes],
+            "mensagem": "O atraso não foi confirmado pelo sistema; o caso exige dupla aprovação humana.",
+        }
+
+    if percentual > LIMITE_REVISAO:
+        aprovacao = _abrir_aprovacao(pedido, percentual, atraso["atraso_dias"], "alto", "high-risk")
+        return {
+            "requer_aprovacao": True,
+            "dual_control": False,
+            "risco": "alto",
+            "atraso_confirmado": True,
+            "atraso_dias": atraso["atraso_dias"],
+            "approval_id": aprovacao.get("approval_id"),
+            "mensagem": "O percentual solicitado é superior a 25%; o cupom depende de aprovação humana.",
+        }
+
+    percentual_aprovado = percentual
+    risco = "baixo" if percentual <= LIMITE_AUTO else "medio"
     cupom = {
         "codigo": f"QTM-{secrets.token_hex(3).upper()}",
         "order_id": pedido["id"],
         "customer_id": cliente["id"],
         "percentual": percentual_aprovado,
         "motivo": motivo,
-        "valido_ate": (date.today() + timedelta(days=validade_dias)).isoformat(),
-        "criado_em": date.today().isoformat(),
+        "risco": risco,
+        "notificar_humano": risco == "medio",
+        "atraso_confirmado": True,
+        "atraso_dias": atraso["atraso_dias"],
+        "valido_ate": (DATASET_HOJE + timedelta(days=VALIDADE_CUPOM_DIAS)).isoformat(),
+        "criado_em": DATASET_HOJE.isoformat(),
     }
     _gravar_cupom(cupom)
-    return {"cupom": cupom}
+    return {"cupom": cupom, "requer_aprovacao": False}
 
 
-# ================================================================ definições para o LLM
+# ================================================================ contrato canônico compartilhado com Dify
+#
+# Os nomes abaixo espelham as operationIds do provider Quantum_Commerce_G06.
+# As tools legadas em português permanecem registradas para compatibilidade com
+# o starter e os testes originais do professor.
+
+
+def search_customers(email: str | None = None, name: str | None = None) -> dict:
+    return {"clientes": quantum_client.buscar_clientes(email=email, nome=name)}
+
+
+def search_policies(q: str) -> dict:
+    return {"politicas": quantum_client.buscar_politicas(q)}
+
+
+def get_customer_by_id(customer_id: str) -> dict:
+    cliente = quantum_client.consultar_cliente(customer_id)
+    return {
+        "cliente": {
+            k: cliente[k]
+            for k in ("id", "name", "email", "country", "city", "segment", "loyalty_tier", "customer_since")
+            if k in cliente
+        }
+    }
+
+
+def get_kb_document(doc: str) -> dict:
+    return {"documento": quantum_client.documento_kb(doc)}
+
+
+def get_order_by_id(order_id: str) -> dict:
+    pedido = quantum_client.consultar_pedido(order_id.strip().upper())
+    return {
+        "pedido": {
+            k: pedido[k]
+            for k in ("id", "customer_id", "status", "created_at", "total", "currency", "items")
+            if k in pedido
+        }
+    }
+
+
+def get_policy(policy_id: str) -> dict:
+    return {"politica": quantum_client.consultar_politica(policy_id)}
+
+
+def get_refund(refund_id: str) -> dict:
+    return {"reembolso": quantum_client.consultar_reembolso(refund_id.strip().upper())}
+
+
+def get_kb_section(doc: str, secao: str) -> dict:
+    return {"secao": quantum_client.secao_kb(doc, secao)}
+
+
+def get_customer_recommendation_context(customer_id: str) -> dict:
+    return {"contexto": quantum_client.contexto_recomendacao_cliente(customer_id)}
+
+
+def get_customer_context(customer_id: str) -> dict:
+    contexto = quantum_client.contexto_cliente(customer_id)
+    return {
+        "contexto": {
+            k: contexto[k]
+            for k in ("total_orders", "open_orders", "open_support_cases", "returns_last_12_months")
+            if k in contexto
+        }
+    }
+
+
+def create_refund(
+    order_id: str,
+    amount: float,
+    reason: str,
+    approval_id: str | None = None,
+) -> dict:
+    origem = f"{config.QUANTUM_LAB_GROUP}|refund|{order_id}|{float(amount):.2f}|{reason.strip()}"
+    chave = str(uuid.uuid5(uuid.NAMESPACE_URL, origem))
+    return {
+        "reembolso": quantum_client.criar_reembolso(
+            order_id.strip().upper(),
+            float(amount),
+            reason.strip(),
+            approval_id=approval_id,
+            idempotency_key=chave,
+        )
+    }
+
+
+def list_kb_chunks(doc: str | None = None, categoria: str | None = None) -> dict:
+    return {"chunks": quantum_client.chunks_kb(doc=doc, categoria=categoria)}
+
+
+def list_kb_documents(categoria: str | None = None) -> dict:
+    return {"documentos": quantum_client.documentos_kb(categoria=categoria)}
+
+
+def list_policies(category: str | None = None, country: str = "BR") -> dict:
+    return {"politicas": quantum_client.listar_politicas(categoria=category, pais=country)}
+
+
+def get_kb_info() -> dict:
+    return {"kb": quantum_client.info_kb()}
+
+
+def get_kb_document_markdown(doc: str) -> dict:
+    return {"markdown": quantum_client.markdown_kb(doc)}
+
+
+def get_customer_orders(
+    customer_id: str,
+    status: str | None = None,
+    limit: int = 20,
+) -> dict:
+    return {
+        "pedidos": quantum_client.pedidos_do_cliente(
+            customer_id,
+            status=status,
+            limite=limit,
+        )
+    }
+
+
+def get_order_shipment(order_id: str) -> dict:
+    return {"envio": quantum_client.consultar_envio(order_id.strip().upper())}
+
+
+def create_discount_coupon(order_id: str, percentual: float, motivo: str) -> dict:
+    """Contrato equivalente à workflow tool create_discount_coupon do Dify."""
+    pedido = quantum_client.consultar_pedido(order_id.strip().upper())
+    cliente = quantum_client.consultar_cliente(pedido["customer_id"])
+    email = cliente.get("email")
+    if not email:
+        raise RegraNegada("Não foi possível confirmar o cliente associado ao pedido.")
+
+    resultado = criar_cupom(
+        order_id=pedido["id"],
+        email=email,
+        motivo=motivo,
+        percentual=float(percentual),
+    )
+
+    if "cupom" in resultado:
+        cupom = resultado["cupom"]
+        return {
+            "ok": True,
+            "coupon_code": cupom["codigo"],
+            "percentual_aplicado": cupom["percentual"],
+            "requer_aprovacao": False,
+            "approval_id": None,
+            "risco": cupom["risco"],
+            "atraso_confirmado": cupom["atraso_confirmado"],
+            "atraso_dias": cupom["atraso_dias"],
+            "notificar_humano": cupom["notificar_humano"],
+        }
+
+    saida = {
+        "ok": True,
+        "coupon_code": None,
+        "percentual_aplicado": float(percentual),
+        "requer_aprovacao": bool(resultado.get("requer_aprovacao")),
+        "dual_control": bool(resultado.get("dual_control", False)),
+        "risco": resultado.get("risco"),
+        "atraso_confirmado": resultado.get("atraso_confirmado"),
+        "atraso_dias": resultado.get("atraso_dias", 0),
+        "status_aprovacao": "pending",
+        "message": resultado.get("mensagem"),
+    }
+    if resultado.get("approval_id"):
+        saida["approval_id"] = resultado["approval_id"]
+    if resultado.get("approval_ids"):
+        saida["approval_ids"] = resultado["approval_ids"]
+    return saida
+
+
+FERRAMENTAS_CANONICAS_DIFY = [
+    {"nome": "search_customers", "descricao": "Busca clientes por e-mail exato ou parte do nome.", "parametros": {"type": "object", "properties": {"email": {"type": "string"}, "name": {"type": "string"}}}, "funcao": search_customers},
+    {"nome": "search_policies", "descricao": "Busca políticas oficiais por termo.", "parametros": {"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]}, "funcao": search_policies},
+    {"nome": "get_customer_by_id", "descricao": "Consulta cadastro de cliente.", "parametros": {"type": "object", "properties": {"customer_id": {"type": "string"}}, "required": ["customer_id"]}, "funcao": get_customer_by_id},
+    {"nome": "get_kb_document", "descricao": "Consulta documento da base de conhecimento.", "parametros": {"type": "object", "properties": {"doc": {"type": "string"}}, "required": ["doc"]}, "funcao": get_kb_document},
+    {"nome": "get_order_by_id", "descricao": "Consulta pedido pelo identificador.", "parametros": {"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]}, "funcao": get_order_by_id},
+    {"nome": "get_policy", "descricao": "Consulta política específica.", "parametros": {"type": "object", "properties": {"policy_id": {"type": "string"}}, "required": ["policy_id"]}, "funcao": get_policy},
+    {"nome": "get_refund", "descricao": "Consulta reembolso existente.", "parametros": {"type": "object", "properties": {"refund_id": {"type": "string"}}, "required": ["refund_id"]}, "funcao": get_refund},
+    {"nome": "get_kb_section", "descricao": "Consulta seção de documento da base.", "parametros": {"type": "object", "properties": {"doc": {"type": "string"}, "secao": {"type": "string"}}, "required": ["doc", "secao"]}, "funcao": get_kb_section},
+    {"nome": "get_customer_recommendation_context", "descricao": "Consulta contexto de recomendação do cliente.", "parametros": {"type": "object", "properties": {"customer_id": {"type": "string"}}, "required": ["customer_id"]}, "funcao": get_customer_recommendation_context},
+    {"nome": "get_customer_context", "descricao": "Consulta contexto operacional do cliente.", "parametros": {"type": "object", "properties": {"customer_id": {"type": "string"}}, "required": ["customer_id"]}, "funcao": get_customer_context},
+    {"nome": "create_refund", "descricao": "Cria reembolso real. Nunca use para cupom.", "parametros": {"type": "object", "properties": {"order_id": {"type": "string"}, "amount": {"type": "number"}, "reason": {"type": "string"}, "approval_id": {"type": "string"}}, "required": ["order_id", "amount", "reason"]}, "funcao": create_refund},
+    {"nome": "list_kb_chunks", "descricao": "Lista chunks da base de conhecimento.", "parametros": {"type": "object", "properties": {"doc": {"type": "string"}, "categoria": {"type": "string"}}}, "funcao": list_kb_chunks},
+    {"nome": "list_kb_documents", "descricao": "Lista documentos da base.", "parametros": {"type": "object", "properties": {"categoria": {"type": "string"}}}, "funcao": list_kb_documents},
+    {"nome": "list_policies", "descricao": "Lista políticas oficiais.", "parametros": {"type": "object", "properties": {"category": {"type": "string"}, "country": {"type": "string"}}}, "funcao": list_policies},
+    {"nome": "get_kb_info", "descricao": "Consulta metadados da base de conhecimento.", "parametros": {"type": "object", "properties": {}}, "funcao": get_kb_info},
+    {"nome": "get_kb_document_markdown", "descricao": "Obtém o Markdown original de um documento.", "parametros": {"type": "object", "properties": {"doc": {"type": "string"}}, "required": ["doc"]}, "funcao": get_kb_document_markdown},
+    {"nome": "get_customer_orders", "descricao": "Lista pedidos de um cliente.", "parametros": {"type": "object", "properties": {"customer_id": {"type": "string"}, "status": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["customer_id"]}, "funcao": get_customer_orders},
+    {"nome": "get_order_shipment", "descricao": "Consulta envio, rastreio, previsão e eventos de um pedido.", "parametros": {"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]}, "funcao": get_order_shipment},
+    {"nome": "create_discount_coupon", "descricao": "Aplica a policy determinística de compensação por atraso, incluindo HITL e dual control.", "parametros": {"type": "object", "properties": {"order_id": {"type": "string"}, "percentual": {"type": "number"}, "motivo": {"type": "string"}}, "required": ["order_id", "percentual", "motivo"]}, "funcao": create_discount_coupon},
+]
+
 
 FERRAMENTAS = [
     {
@@ -219,7 +509,7 @@ FERRAMENTAS = [
         "nome": "consultar_pedido",
         "descricao": (
             "Consulta um pedido pelo número (ex.: ORD-2026-10005): status, itens, valores, rastreio do envio e "
-            "devoluções abertas. Informe o e-mail do comprador quando o cliente tiver dito."
+            "devoluções abertas. Exige o e-mail do comprador para validar a titularidade do pedido."
         ),
         "parametros": {
             "type": "object",
@@ -227,7 +517,7 @@ FERRAMENTAS = [
                 "order_id": {"type": "string", "description": "Número do pedido, formato ORD-AAAA-NNNNN."},
                 "email": {"type": "string", "description": "E-mail do comprador, se o cliente informou."},
             },
-            "required": ["order_id"],
+            "required": ["order_id", "email"],
         },
         "funcao": consultar_pedido,
     },
@@ -262,21 +552,20 @@ FERRAMENTAS = [
     },
 ]
 
+FERRAMENTAS.extend(FERRAMENTAS_CANONICAS_DIFY)
+
 _POR_NOME = {f["nome"]: f for f in FERRAMENTAS}
 
-# Ferramentas cujas regras o grupo precisa escrever antes de o chat atender.
 REGRAS_OBRIGATORIAS = ("buscar_base_conhecimento", "consultar_cliente", "consultar_pedido", "criar_cupom")
 
 
 def executar(nome: str, argumentos: dict) -> dict:
-    """Executa a ferramenta pedida pelo LLM. Erros viram {"erro": ...} para o LLM explicar ao cliente."""
     if nome not in _POR_NOME:
         return {"erro": f"Ferramenta desconhecida: {nome}"}
     return _executar(nome, argumentos)
 
 
 def executar_registrando(nome: str, argumentos: dict) -> tuple[dict, list[dict]]:
-    """Como executar(), e devolve também os endpoints da API consultados: [{"metodo", "rota", "status"}]."""
     with quantum_client.registrar() as endpoints:
         resultado = executar(nome, argumentos)
     return resultado, endpoints
