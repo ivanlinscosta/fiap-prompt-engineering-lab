@@ -19,7 +19,7 @@ Ferramentas:
   consultar_pedido          -> orders (/orders/{id}, /orders/{id}/shipment) + devoluções do cliente
   consultar_reembolso       -> refunds (/refunds/{id})
   get_delivery_status       -> orders/logistics (/orders/{id}/shipment, /shipments/{id}) + cálculo do atraso
-  criar_cupom               -> customers + orders + devoluções + policy matrix + approvals -> data/cupons.json
+  criar_cupom               -> customers + orders + devoluções + trilha /interactions + policy matrix + approvals
   registrar_atendimento     -> interactions (POST /interactions)
 
 Grupo 05 · policy matrix do cupom (decidida pelo percentual e pelo atraso confirmado na API,
@@ -43,7 +43,6 @@ Teste no terminal (sem LLM):
 
 import json
 import re
-import secrets
 import sys
 from datetime import date, datetime, timedelta, timezone
 
@@ -262,6 +261,38 @@ def cupons_emitidos(order_id: str | None = None) -> list[dict]:
     return [c for c in cupons if order_id is None or c["order_id"] == order_id]
 
 
+def _num(valor: float) -> str:
+    """Número no mesmo formato que o JavaScript do n8n grava (8, 7.5, 639.84)."""
+    return f"{valor:.2f}".rstrip("0").rstrip(".")
+
+
+def _codigo_cupom(chave: str) -> str:
+    """Código determinístico (hash FNV-1a da Idempotency-Key): o n8n gera o mesmo código para a mesma operação."""
+    h = 2166136261
+    for ch in chave:
+        h ^= ord(ch)
+        h = (h * 16777619) & 0xFFFFFFFF
+    return "QTM-" + format(h, "08X")[-6:]
+
+
+def cupons_na_trilha(customer_id: str, order_id: str) -> list[dict]:
+    """Cupons já emitidos para o pedido, lidos da trilha /interactions do grupo (compartilhada com o n8n)."""
+    try:
+        interacoes = quantum_client.listar_interacoes(customer_id, 200)
+    except httpx.HTTPError:
+        return []
+    cupons = []
+    for i in interacoes:
+        resposta = str(i.get("response") or "")
+        if i.get("source") != "coupon-tool" or not resposta.startswith("CUPOM_EMITIDO|"):
+            continue
+        partes = resposta.split("|")
+        if len(partes) >= 5 and partes[2] == order_id:
+            cupons.append({"codigo": partes[1], "order_id": partes[2], "percentual": float(partes[3]),
+                           "valor_desconto": float(partes[4]), "origem": "trilha"})
+    return cupons
+
+
 def _classificar(percentual: float, atraso_confirmado: bool) -> str:
     """Risco pela policy matrix: só percentual e atraso confirmado pela API entram na conta."""
     if not atraso_confirmado:
@@ -326,7 +357,13 @@ def criar_cupom(order_id: str, email: str, motivo: str, percentual: float) -> di
     pedido = quantum_client.consultar_pedido(order_id)
     cliente = _cliente_por_email(email)
     devolucoes = quantum_client.devolucoes_do_cliente(cliente["id"])  # status "refunded" = já reembolsado
-    anteriores = cupons_emitidos(pedido["id"])  # cupons que o agente já deu para este pedido
+    # cupons já dados para este pedido: arquivo local + trilha /interactions (o n8n grava na mesma trilha)
+    anteriores = cupons_emitidos(pedido["id"])
+    codigos_locais = {c["codigo"] for c in anteriores}
+    for c in cupons_na_trilha(cliente["id"], pedido["id"]):
+        if c["codigo"] not in codigos_locais:
+            c["idempotency_key"] = _chave(pedido["id"], c["percentual"])
+            anteriores.append(c)
 
     # 2. ELEGIBILIDADE DO PEDIDO
     checar(pedido["customer_id"] == cliente["id"], "O e-mail informado não confere com o do comprador deste pedido.", regra="dono do pedido")
@@ -383,7 +420,7 @@ def criar_cupom(order_id: str, email: str, motivo: str, percentual: float) -> di
 
     # 5. EMITE (uma vez só, ligado ao pedido e à Idempotency-Key)
     cupom = {
-        "codigo": f"QTM-{secrets.token_hex(3).upper()}",
+        "codigo": _codigo_cupom(_chave(pedido["id"], percentual)),
         "order_id": pedido["id"],
         "customer_id": cliente["id"],
         "percentual": percentual,
@@ -399,8 +436,10 @@ def criar_cupom(order_id: str, email: str, motivo: str, percentual: float) -> di
 
     # Auditoria e supervisão: todo cupom fica registrado; de 10% a 25% o supervisor revisa depois.
     resumo = f"Cupom {cupom['codigo']} de {percentual:g}% (R$ {valor:.2f}) no pedido {pedido['id']}, risco {risco}."
+    # Registro no mesmo formato do n8n: é por ele que as duas implementações garantem um cupom por pedido.
+    registro = f"CUPOM_EMITIDO|{cupom['codigo']}|{pedido['id']}|{_num(percentual)}|{_num(valor)}|{risco}|{','.join(approval_ids)}"
     try:
-        quantum_client.registrar_interacao(cliente["id"], f"Pedido de cupom: {motivo[:200]}", resumo, canal="chat", origem="coupon-tool")
+        quantum_client.registrar_interacao(cliente["id"], f"Pedido de cupom: {motivo[:200]}", registro, canal="chat", origem="coupon-tool")
         if risco == "medio":
             quantum_client.registrar_interacao(
                 cliente["id"], "Aviso ao supervisor (revisão posterior)", resumo + " Revisar no fechamento.",

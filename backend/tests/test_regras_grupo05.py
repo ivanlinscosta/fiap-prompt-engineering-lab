@@ -59,8 +59,12 @@ class ApiFalsa:
         self.aprovacoes[aid].update(status=decisao, decision=decisao, comment=comentario)
 
     def registrar_interacao(self, customer_id, mensagem, resposta, canal="chat", origem="ai-agent"):
-        self.interacoes.append({"customer_id": customer_id, "canal": canal, "origem": origem, "resposta": resposta})
+        self.interacoes.append({"customer_id": customer_id, "canal": canal, "origem": origem, "resposta": resposta,
+                                "source": origem, "response": resposta})
         return {"interaction_id": f"INT-{len(self.interacoes)}"}
+
+    def listar_interacoes(self, customer_id=None, limite=20):
+        return [i for i in self.interacoes if customer_id is None or i["customer_id"] == customer_id][:limite]
 
 
 @pytest.fixture
@@ -75,6 +79,7 @@ def api(monkeypatch):
     monkeypatch.setattr(quantum_client, "criar_aprovacao", falsa.criar_aprovacao)
     monkeypatch.setattr(quantum_client, "consultar_aprovacao", lambda aid: falsa.aprovacoes[aid])
     monkeypatch.setattr(quantum_client, "registrar_interacao", falsa.registrar_interacao)
+    monkeypatch.setattr(quantum_client, "listar_interacoes", falsa.listar_interacoes)
     return falsa
 
 
@@ -243,3 +248,33 @@ def test_cliente_sai_sem_lifetime_value(api, monkeypatch):
     monkeypatch.setattr(quantum_client, "contexto_cliente", lambda customer_id: {"open_orders": 1, "lifetime_value": 9})
     r = tools.consultar_cliente("igor.santana@example.com")
     assert r["cliente"]["primeiro_nome"] == "Igor" and "lifetime_value" not in str(r)
+
+
+# ---------------------------------------------------------------- trilha compartilhada com o n8n
+
+
+def test_codigo_do_cupom_e_o_mesmo_do_n8n():
+    # valores conferidos no n8n (workflow v4) para as mesmas Idempotency-Keys
+    assert tools._codigo_cupom("grupo-05-cupom-ORD-2026-10023-8") == "QTM-1D6E32"
+    assert tools._codigo_cupom("grupo-05-cupom-ORD-2026-10030-30") == "QTM-6C52D1"
+
+
+def test_registro_na_trilha_no_formato_do_n8n(api):
+    r = _cupom(8)
+    assert r["ok"]
+    registro = [i["response"] for i in api.interacoes if i["source"] == "coupon-tool"][0]
+    assert registro.startswith(f"CUPOM_EMITIDO|{r['coupon_code']}|ORD-2026-10023|8|")
+
+
+def test_cupom_emitido_pelo_n8n_bloqueia_outro_percentual(api):
+    api.registrar_interacao(CLIENTE["id"], "Pedido de cupom", "CUPOM_EMITIDO|QTM-AAAAAA|ORD-2026-10023|5|376.99|baixo|",
+                            origem="coupon-tool")
+    r = _cupom(8)
+    assert "QTM-AAAAAA" in r["erro"] and "um cupom por pedido" in r["erro"]
+
+
+def test_cupom_emitido_pelo_n8n_e_reutilizado_no_mesmo_percentual(api):
+    api.registrar_interacao(CLIENTE["id"], "Pedido de cupom", "CUPOM_EMITIDO|QTM-1D6E32|ORD-2026-10023|8|603.19|baixo|",
+                            origem="coupon-tool")
+    r = _cupom(8)
+    assert r["ok"] and r.get("reutilizado") and r["coupon_code"] == "QTM-1D6E32"
