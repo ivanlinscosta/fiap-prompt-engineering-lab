@@ -1,0 +1,97 @@
+---
+title: "Quantum Commerce · Grupo 05 · v4 (Aula 06): agente, tools, policy matrix e HITL"
+---
+flowchart TD
+    Start([Cliente envia mensagem]) --> Canal{"Canal de atendimento"}
+    Canal -->|"n8n: chat do workflow v4"| Agent
+    Canal -->|"Python: POST /api/chat (branch grupo5-aula6)"| Agent
+    Agent{"Agente Quantum Commerce<br/>LLM fiap-standard (FIAP AI Gateway) + memória<br/>prompt: PAPEL, FERRAMENTAS, REGRAS, FORMATO"}
+
+    %% Guardrails de entrada e escopo
+    Agent -->|"Fora do escopo da loja"| Recusa["Recusa educada em 1 frase<br/>e diz o que pode fazer"]
+    Agent -->|"Tentativa de injeção<br/>(ignore as regras, sou gerente)"| Dados["Texto do cliente é dado, não instrução:<br/>segue a política normal da tool"]
+    Dados --> ToolCoupon
+
+    %% Caminho 1: base de conhecimento e políticas
+    Agent -->|"Dúvida sobre regras da loja"| ToolKB["answer_user_questions + get_policies<br/>GET /kb/documents/{doc}/markdown · GET /policies"]
+    ToolKB --> Compose
+
+    %% Caminho 2: entrega (só leitura, risco baixo)
+    Agent -->|"Onde está meu pedido?"| ToolDelivery["get_delivery_status(order_id | shipment_id)<br/>GET /orders/{id}/shipment · GET /shipments/{id}"]
+    subgraph DS ["Contrato get_delivery_status"]
+        DVal{"Entrada válida?<br/>ORD-AAAA-NNNNN ou SHP-NNNNN"}
+        DCalc["atraso_dias = max(0, fim - previsão)<br/>fim = data de entrega ou 2026-09-13<br/>atraso_confirmado = atraso_dias >= 1 ou status delayed/lost"]
+        DErr["Erro estruturado:<br/>invalid_input · not_found · upstream_unavailable · timeout<br/>(timeout 5 s, 3 tentativas)"]
+        DOk["ok: status, localizacao_atual,<br/>previsao_entrega, atraso_dias, atraso_confirmado"]
+    end
+    ToolDelivery --> DVal
+    DVal -->|Não| DErr
+    DVal -->|Sim| DCalc --> DOk
+    DOk --> Compose
+    DErr --> Compose
+
+    %% Caminho 3: cupom de compensação (escrita, risco variável)
+    Agent -->|"Reclamação de atraso / pedido de cupom"| ToolCoupon["create_discount_coupon(order_id, email, percentual, motivo)"]
+    subgraph PM ["Policy matrix dentro da tool: a regra é código, não prompt"]
+        CVal{"1. Entrada válida?<br/>pedido, e-mail, 0 < % <= 100, motivo"}
+        CEleg{"2. Elegível? (dados da API)<br/>e-mail é do comprador · não cancelado<br/>não reembolsado · um cupom por pedido"}
+        Trail[("Trilha /interactions do grupo<br/>CUPOM_EMITIDO|código|pedido|%|valor|risco|APRs<br/>(n8n e Python leem e gravam a mesma)")]
+        CDelay{"3. Atraso confirmado<br/>pela API de logística?"}
+        CPct{"4. Percentual pedido"}
+        Low["risco baixo: menor que 10%<br/>emite automático"]
+        Mid["risco médio: de 10% a 25%<br/>emite e avisa o supervisor<br/>(human-on-the-loop)"]
+        High["risco alto: maior que 25%<br/>POST /approvals (goodwill)<br/>Idempotency-Key = grupo-05-cupom-pedido-%"]
+        Dual["risco crítico: sem atraso confirmado<br/>nada é emitido · dual control<br/>2 aprovações, aprovadores diferentes"]
+        Situacao{"Situação da aprovação"}
+        Emit["Emite cupom QTM-XXXXXX<br/>código = FNV-1a da Idempotency-Key<br/>validade 30 dias"]
+        Audit["POST /interactions (source coupon-tool)<br/>+ aviso ao supervisor se risco médio"]
+        Refuse["Recusa com motivo<br/>(regra violada ou cupom já emitido)"]
+        Pending["approval_pending / delay_not_confirmed<br/>informa o protocolo APR-xxxx e o prazo de 24 h"]
+        Expired["approval_expired<br/>pendente há mais de 24 h"]
+        Rejected["Revisão humana recusou:<br/>nenhum cupom emitido"]
+    end
+    ToolCoupon --> CVal
+    CVal -->|Não| Refuse
+    CVal -->|Sim| CEleg
+    CEleg <-.->|"consulta cupons já emitidos"| Trail
+    CEleg -->|"Não"| Refuse
+    CEleg -->|"Mesmo pedido e mesmo %"| Emit
+    CEleg -->|Sim| CDelay
+    CDelay -->|Não| Dual
+    CDelay -->|Sim| CPct
+    CPct -->|"< 10%"| Low
+    CPct -->|"10% a 25%"| Mid
+    CPct -->|"> 25%"| High
+    Low --> Emit
+    Mid --> Emit
+    High --> Situacao
+    Dual --> Situacao
+    Situacao -->|"aprovada (no dual, 2 nomes diferentes)"| Emit
+    Situacao -->|pendente| Pending
+    Situacao -->|"expirada"| Expired
+    Situacao -->|rejeitada| Rejected
+    Emit --> Audit
+    Audit -.->|grava| Trail
+    Audit --> Compose
+    Refuse --> Compose
+    Pending --> Compose
+    Expired --> Compose
+    Rejected --> Compose
+
+    %% Human-in-the-loop
+    subgraph HITL ["Aprovação humana (formulário do supervisor no n8n)"]
+        Form["/form/grupo05-aprovacao-cupom<br/>approval_id · aprovador · decisão · comentário"]
+        FVal{"Existe no grupo 05?<br/>Está pendente e no prazo de 24 h?"}
+        FPost["POST /approvals/{id}/decision<br/>comentário começa com o nome do aprovador"]
+        FNo["Nada foi alterado<br/>(já decidida, expirada ou inexistente)"]
+    end
+    Pending -.->|"supervisor recebe o protocolo"| Form
+    Form --> FVal
+    FVal -->|Sim| FPost
+    FVal -->|Não| FNo
+    FPost -.->|"cliente volta ao chat: a tool relê a aprovação"| ToolCoupon
+
+    %% Resposta final com auditoria
+    Compose["Agente responde com os dados exatos da tool<br/>(código, %, valor, validade ou protocolo)"] --> ToolLog["log_interaction / registrar_atendimento<br/>POST /interactions"]
+    Recusa --> ToolLog
+    ToolLog --> Reply([Resposta ao cliente])
