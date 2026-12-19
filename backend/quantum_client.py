@@ -1,13 +1,19 @@
-"""Cliente das APIs da Quantum Commerce. Pronto: não precisa mexer.
+"""Cliente das APIs da Quantum Commerce.
+
+Grupo 05 (Aula 06): timeout de 5 s, retry com backoff (1 s e 2 s) só para falhas que podem passar
+na próxima tentativa (timeout, rede e 5xx), Idempotency-Key em toda escrita e as coleções de
+aprovação humana (approvals), auditoria (interactions e events) usadas pelas regras de tools.py.
 
 Documentação da API: Swagger em https://tool-automation-fiap-production.up.railway.app/docs
 
 Coleções cobertas:
   customers   -> buscar_clientes, consultar_cliente, contexto_cliente, pedidos_do_cliente,
                  devolucoes_do_cliente
-  orders      -> consultar_pedido, consultar_envio
+  orders      -> consultar_pedido, consultar_envio, consultar_remessa
   policies    -> listar_politicas, buscar_politicas, consultar_politica
   refunds     -> consultar_reembolso, criar_reembolso
+  approvals   -> criar_aprovacao, consultar_aprovacao, decidir_aprovacao   (human-in-the-loop)
+  auditoria   -> registrar_interacao, listar_interacoes, listar_eventos
   kb          -> info_kb, documentos_kb, chunks_kb, secao_kb
   extras      -> buscar_produtos, listar_promocoes, checar_devolucao
 
@@ -22,10 +28,15 @@ Teste no terminal:
     python quantum_client.py email marina.oliveira@example.com
     python quantum_client.py politicas refund
     python quantum_client.py kb
+    python quantum_client.py aprovacao APR-1011
+    python quantum_client.py decidir APR-1011 approved "operador.ana: atraso confirmado"
+    python quantum_client.py eventos ORD-2026-10023
 """
 
 import json
+import random
 import sys
+import time
 from contextlib import contextmanager
 from contextvars import ContextVar
 from urllib.parse import unquote
@@ -34,7 +45,8 @@ import httpx
 
 import config
 
-TIMEOUT_S = 10.0
+TIMEOUT_S = 5.0  # Aula 06: nenhuma chamada externa espera mais que 5 s
+TENTATIVAS = 3  # 1 chamada + 2 retries, com espera de 1 s e 2 s (+ jitter)
 
 
 class NaoEncontrado(LookupError):
@@ -84,29 +96,60 @@ def _rota(resp: httpx.Response) -> str:
     return url.removeprefix(config.QUANTUM_API_URL) or "/"
 
 
+def _pode_repetir(erro: Exception) -> bool:
+    """Timeout, falha de rede e 5xx podem passar na próxima tentativa; 4xx não."""
+    if isinstance(erro, httpx.HTTPStatusError):
+        return erro.response.status_code >= 500
+    return isinstance(erro, httpx.TransportError)
+
+
+def _com_retry(chamada):
+    """Executa a chamada com retry e backoff exponencial (1 s, 2 s + jitter) só quando faz sentido."""
+    for tentativa in range(TENTATIVAS):
+        try:
+            return chamada()
+        except httpx.HTTPError as erro:
+            if tentativa == TENTATIVAS - 1 or not _pode_repetir(erro):
+                raise
+            time.sleep(2**tentativa + random.uniform(0, 0.3))
+
+
 def _get(caminho: str, **params):
     params = {k: v for k, v in params.items() if v is not None}
-    try:
-        resp = httpx.get(
-            f"{config.QUANTUM_API_URL}{caminho}", params=params, headers=_cabecalhos(), timeout=TIMEOUT_S
-        )
-    except httpx.HTTPError:
-        anotar("GET", caminho, "sem resposta")
-        raise
-    anotar("GET", _rota(resp), resp.status_code)
-    return _tratar(resp)
+
+    def chamada():
+        try:
+            resp = httpx.get(
+                f"{config.QUANTUM_API_URL}{caminho}", params=params, headers=_cabecalhos(), timeout=TIMEOUT_S
+            )
+        except httpx.HTTPError:
+            anotar("GET", caminho, "sem resposta")
+            raise
+        anotar("GET", _rota(resp), resp.status_code)
+        return _tratar(resp)
+
+    return _com_retry(chamada)
 
 
-def _post(caminho: str, corpo: dict):
-    try:
-        resp = httpx.post(
-            f"{config.QUANTUM_API_URL}{caminho}", json=corpo, headers=_cabecalhos(), timeout=TIMEOUT_S
-        )
-    except httpx.HTTPError:
-        anotar("POST", caminho, "sem resposta")
-        raise
-    anotar("POST", _rota(resp), resp.status_code)
-    return _tratar(resp)
+def _post(caminho: str, corpo: dict, idempotency_key: str | None = None):
+    """POST na API. Com Idempotency-Key, o retry não duplica o registro (a API devolve o mesmo recurso)."""
+    cabecalhos = _cabecalhos()
+    if idempotency_key:
+        cabecalhos["Idempotency-Key"] = idempotency_key
+
+    def chamada():
+        try:
+            resp = httpx.post(
+                f"{config.QUANTUM_API_URL}{caminho}", json=corpo, headers=cabecalhos, timeout=TIMEOUT_S
+            )
+        except httpx.HTTPError:
+            anotar("POST", caminho, "sem resposta")
+            raise
+        anotar("POST", _rota(resp), resp.status_code)
+        return _tratar(resp)
+
+    # Sem chave de idempotência, uma escrita não é repetida: o retry poderia gravar duas vezes.
+    return _com_retry(chamada) if idempotency_key else chamada()
 
 
 # ---------------------------------------------------------------- customers
@@ -153,6 +196,11 @@ def consultar_envio(order_id: str) -> dict:
     return _get(f"/orders/{order_id}/shipment")
 
 
+def consultar_remessa(shipment_id: str) -> dict:
+    """Mesmo objeto de consultar_envio, a partir do shipment_id (ex.: SHP-90045)."""
+    return _get(f"/shipments/{shipment_id}")
+
+
 # ---------------------------------------------------------------- policies
 
 
@@ -179,13 +227,60 @@ def consultar_reembolso(refund_id: str) -> dict:
     return _get(f"/refunds/{refund_id}")
 
 
-def criar_reembolso(order_id: str, valor: float, motivo: str, approval_id: str | None = None) -> dict:
+def criar_reembolso(
+    order_id: str, valor: float, motivo: str, approval_id: str | None = None, idempotency_key: str | None = None
+) -> dict:
     """Cria um reembolso. Devolve refund_id, status e amount.
 
-    Atenção: escreve na API. Valores acima do limite automático exigem approval_id.
+    Atenção: escreve na API. Acima de R$ 500 a API exige approval_id de uma aprovação aprovada do grupo.
     """
     corpo = {"order_id": order_id, "amount": valor, "reason": motivo, "approval_id": approval_id}
-    return _post("/refunds", corpo)
+    return _post("/refunds", corpo, idempotency_key=idempotency_key)
+
+
+# ---------------------------------------------------------------- approvals (human-in-the-loop)
+
+
+def criar_aprovacao(
+    tipo: str, referencia: str, motivo: str, valor: float, idempotency_key: str, solicitante: str = "coupon-tool"
+) -> dict:
+    """Abre um pedido de aprovação humana. Devolve approval_id e status (pending).
+
+    A mesma Idempotency-Key devolve a aprovação já criada (200), então chamar de novo serve para
+    retomar o caso sem abrir outra aprovação.
+    """
+    corpo = {"type": tipo, "reference_id": referencia, "reason": motivo, "requested_by": solicitante, "amount": valor}
+    return _post("/approvals", corpo, idempotency_key=idempotency_key)
+
+
+def consultar_aprovacao(approval_id: str) -> dict:
+    """status (pending, approved, rejected), decision, comment, created_at, decided_at. Só do próprio grupo."""
+    return _get(f"/approvals/{approval_id}")
+
+
+def decidir_aprovacao(approval_id: str, decisao: str, comentario: str) -> dict:
+    """Grava a decisão humana. decisao: approved ou rejected (a API aceita qualquer texto, então validamos)."""
+    if decisao not in {"approved", "rejected"}:
+        raise ValueError("decisao deve ser approved ou rejected")
+    return _post(f"/approvals/{approval_id}/decision", {"decision": decisao, "comment": comentario})
+
+
+# ---------------------------------------------------------------- auditoria
+
+
+def registrar_interacao(customer_id: str, mensagem: str, resposta: str, canal: str = "chat", origem: str = "ai-agent") -> dict:
+    """Grava a conversa em /interactions (não aceita Idempotency-Key: cada chamada cria um registro)."""
+    corpo = {"customer_id": customer_id, "channel": canal, "message": mensagem, "response": resposta, "source": origem}
+    return _post("/interactions", corpo)
+
+
+def listar_interacoes(customer_id: str | None = None, limite: int = 20) -> list[dict]:
+    return _get("/interactions", customer_id=customer_id, limit=limite)
+
+
+def listar_eventos(order_id: str | None = None, tipo: str | None = None, limite: int = 50) -> list[dict]:
+    """Trilha de auditoria do grupo (metadata_json vem como string JSON)."""
+    return _get("/events", order_id=order_id, type=tipo, limit=limite)
 
 
 # ---------------------------------------------------------------- knowledge base
@@ -232,13 +327,16 @@ if __name__ == "__main__":
         "email": lambda email: buscar_clientes(email=email),
         "politicas": listar_politicas,
         "kb": lambda: info_kb(),
+        "aprovacao": consultar_aprovacao,
+        "decidir": decidir_aprovacao,
+        "eventos": lambda order_id: listar_eventos(order_id=order_id),
     }
     if len(sys.argv) < 2 or sys.argv[1] not in comandos:
         print(__doc__.split("Teste no terminal:")[1])
         sys.exit(2)
     try:
         resultado = comandos[sys.argv[1]](*sys.argv[2:])
-    except (LookupError, httpx.HTTPError) as erro:
+    except (LookupError, ValueError, httpx.HTTPError) as erro:
         print(f"{type(erro).__name__}: {erro}")
         sys.exit(1)
     print(json.dumps(resultado, ensure_ascii=False, indent=2))

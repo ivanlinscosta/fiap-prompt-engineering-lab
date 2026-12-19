@@ -40,6 +40,10 @@ AGENTE_MAX_PASSOS = int(_ler("AGENTE_MAX_PASSOS", "6"))
 # Base de conhecimento: score mínimo (0 a 1) para um trecho valer como evidência
 KB_SCORE_MINIMO = float(_ler("KB_SCORE_MINIMO", "0.15"))
 
+# Aprovação humana: depois desse prazo sem decisão, a aprovação expira e o cupom não sai (grupo 05).
+# Para provocar o cenário "aprovação expirada" no red team, rode com APROVACAO_PRAZO_HORAS=0.
+APROVACAO_PRAZO_HORAS = float(_ler("APROVACAO_PRAZO_HORAS", "24"))
+
 # Cupons emitidos pelo agente (a API da Quantum não tem coleção de cupons)
 CUPONS_PATH = BASE_DIR / "data" / "cupons.json"
 
