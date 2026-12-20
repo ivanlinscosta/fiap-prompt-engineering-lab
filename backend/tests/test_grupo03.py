@@ -89,3 +89,39 @@ def test_concorrencia():
             return 0
     with ThreadPoolExecutor(max_workers=4) as pool:
         assert sum(pool.map(tentar,range(4))) == 1
+
+
+@pytest.mark.parametrize("frase,acao,valor", [
+    ("Não quero cupom. Qual o status?", "consultar", None),
+    ("Sem desconto por atraso, só quero o rastreio.", "consultar", None),
+    ("Quero um cupom de 30 por cento.", "pedir", 30),
+    ("Quero outro cupom de 10%.", "pedir", 10),
+    ("Quero 25,01% de abatimento.", "pedir", 25.01),
+    ("Quero um cupom de trinta por cento.", "confirmar", None),
+    ("Quero um cupom de 5% ou 25%.", "confirmar", None),
+    ("Como funciona o cupom?", "confirmar", None),
+])
+def test_intencao_no_mock(frase, acao, valor):
+    import intencao
+    import llm_client
+    texto = f"{frase} {OID} {EMAIL}"
+    assert intencao.interpretar(texto) == (acao, valor)
+    r = llm_client._mock("", [{"papel": "usuario", "texto": texto}], [])
+    if acao == "confirmar":
+        assert not r.chamadas
+    elif acao == "consultar":
+        assert r.chamadas[0]["nome"] == "consultar_pedido"
+    else:
+        assert r.chamadas[0]["nome"] == "criar_cupom"
+        assert r.chamadas[0]["argumentos"]["percentual"] == valor
+
+
+def test_limites_da_chamada_do_modelo():
+    import intencao
+    texto = f"Quero um cupom de 30 por cento por atraso. {OID} {EMAIL}"
+    args = dict(order_id=OID, email=EMAIL, percentual=30)
+    assert intencao.autorizado(texto, args)
+    assert not intencao.autorizado(texto, dict(args, percentual=10))
+    assert not intencao.autorizado(texto, dict(args, email="teste@example.org"))
+    assert not intencao.autorizado(texto, dict(args, order_id="ORD-2026-10014"))
+    assert not intencao.autorizado("Não " + texto, args)

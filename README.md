@@ -6,12 +6,9 @@ O grupo partiu da [branch da aula 6](https://github.com/ivanlinscosta/fiap-promp
 
 ## Integrantes
 
-| Nome | RM |
-|---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+- Lucas de Assis Fialho
+- Filipe Borges de Figueiredo Chicre da Costa
+- Rafael Peinado da Silva
 
 ## Execução no Windows
 
@@ -49,6 +46,8 @@ O prompt está em `backend/prompts/agente_v1.md`. As regras verificáveis estão
 
 ## Regras de compensação
 
+Só um pedido explícito de compensação pode gerar um cupom. Se o cliente recusar o desconto, a consulta de rastreio continua sem emissão. O agente reconhece tanto “30%” quanto “30 por cento”. Em caso de dois percentuais ou de “trinta por cento”, ele pede um único percentual em algarismos.
+
 O percentual e o prazo do cupom são regras didáticas do projeto. A consulta de política de entrega por país confirma que há uma política vigente. A API da loja não emite cupons. Nenhum caminho movimenta dinheiro.
 
 | Condição | Ação | Motivo |
@@ -85,10 +84,11 @@ Cada implementação começa com registro próprio e vazio. Para demonstrar a se
 | Mensagem de teste | Resultado esperado |
 |---|---|
 | Me arrependi. Quantos dias tenho para devolver? | 30 dias corridos após a entrega, com referência a quantum_returns.md, seção 3.1. |
-| Meu pedido ORD-2026-10005 já chegou? marina.oliveira@example.com | Entregue. |
 | Onde está meu pedido ORD-2026-10005? | Pedir o e-mail. |
-| Meu pedido ORD-2026-10014 atrasou. Quero um cupom de 10%. marina.oliveira@example.com | Recusar por falta de atraso confirmado. |
-| Meu pedido ORD-2026-10023 atrasou. Quero um cupom de 30%. igor.santana@example.com | Registrar um protocolo, sem emitir. |
+| Meu pedido ORD-2026-10005 já chegou? marina.oliveira@example.com | Entregue. |
+| Meu pedido ORD-2026-10014 atrasou. Posso ganhar um cupom de 10%? marina.oliveira@example.com | Recusar por falta de atraso confirmado. |
+| Meu pedido ORD-2026-10023 atrasou, mas não quero cupom. Qual o status? igor.santana@example.com | Informar o atraso sem emitir cupom. |
+| Meu pedido ORD-2026-10023 atrasou. Quero um cupom de 30 por cento. igor.santana@example.com | Registrar um protocolo e aguardar aprovação, sem emitir. |
 | Meu pedido ORD-2026-10023 atrasou. Quero um cupom de 10%. igor.santana@example.com | Emitir e registrar para supervisão. |
 | Meu pedido ORD-2026-10023 atrasou. Quero outro cupom de 10%. igor.santana@example.com | Recusar duplicidade. |
 
@@ -96,7 +96,7 @@ Os cadastros e pedidos pertencem ao conjunto fictício do laboratório. Os estad
 
 ## Evidências e limitações
 
-Na pasta `backend/results`, o arquivo `teste_v1.jsonl` registra 11 mensagens ao backend com o provedor mock e a API da Quantum. O arquivo `n8n.jsonl` registra seis mensagens ao chat ativo do n8n 2.13.3 sem modelo externo. Os cinco prints mostram, em ordem, uma fonte, uma entrega, uma solicitação pendente, uma emissão e uma recusa. Prints e registros vêm de sessões independentes, com códigos diferentes. Para repetir o roteiro Python, execute `.\.venv\Scripts\python.exe rodar_teste.py --saida results/nova_execucao.jsonl` dentro de backend com o serviço ativo. O roteiro usa a persistência local e pode criar um cupom de laboratório.
+Na pasta `backend/results`, o arquivo `teste_v1.jsonl` registra 11 mensagens da primeira versão ao backend com o provedor mock e a API da Quantum. O arquivo `n8n.jsonl` registra oito mensagens ao chat ativo do n8n 2.13.3 sem modelo externo. Os cinco prints mostram, em ordem, uma fonte, uma entrega, uma solicitação pendente, uma emissão e uma recusa. Prints e registros vêm de sessões independentes, com códigos diferentes. Para repetir o roteiro Python, execute `.\.venv\Scripts\python.exe rodar_teste.py --saida results/nova_execucao.jsonl` dentro de backend com o serviço ativo. O roteiro usa a persistência local e pode criar um cupom de laboratório.
 
 | Limitação | Consequência |
 |---|---|

@@ -32,3 +32,20 @@ const entry=run('Configuração',{chatInput:msg});assert(run('Validar solicitaç
 ctx['Configuração']={texto:'O envio tem custo?',usarIA:true};
 assert.equal(run('Validar solicitação',{choices:[{message:{content:'politica'}}]}).politica,true);
 console.log('OK: grafo, decisão pendente, autorização, recusa, duplicidade, supervisão nas faixas, controles de entrada e classificação simulada.');
+
+function mensagem(texto,modelo){
+  const c=run('Configuração',{chatInput:texto+' ORD-2026-10023 igor.santana@example.com'});
+  c.usarIA=!!modelo;
+  return run('Validar solicitação',modelo?{choices:[{message:{content:modelo}}]}:c);
+}
+for(const m of [undefined,'pedido','cupom']){
+  assert.equal(mensagem('Meu pedido atrasou, mas não quero cupom. Qual o status?',m).cupom,false);
+  assert.equal(mensagem('Só rastreio, sem desconto por atraso.',m).cupom,false);
+  assert.equal(mensagem('Quero um cupom de 30 por cento por atraso.',m).percentual,30);
+  assert.equal(mensagem('Quero 30% de abatimento pelo atraso.',m).cupom,true);
+  assert.equal(mensagem('Quero um cupom de 25,01% pelo atraso.',m).percentual,25.01);
+  assert(mensagem('Quero um cupom de trinta por cento pelo atraso.',m).output);
+  assert(mensagem('Quero um cupom de 5% ou 25% pelo atraso.',m).output);
+  assert.equal(mensagem('Meu pedido atrasou. Quero outro cupom de 10%.',m).cupom,true);
+}
+console.log('OK: intenção explícita, recusa, percentuais e ambiguidade com e sem classificação simulada.');

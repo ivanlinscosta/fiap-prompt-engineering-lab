@@ -23,6 +23,7 @@ from pydantic import ValidationError
 
 import config
 import llm_client
+import intencao
 import rastreio
 import tools
 from schemas import Chamada, ChatRequest, ChatResponse, Etapa, Fonte
@@ -219,7 +220,11 @@ def responder(req: ChatRequest) -> ChatResponse:
         )
         for c in r.chamadas:
             inicio = time.perf_counter()
-            resultado, endpoints, regras = rastreio.executar_registrando(c["nome"], c["argumentos"])
+            if c["nome"] == "criar_cupom" and not intencao.autorizado(req.message, c["argumentos"]):
+                resultado = {"erro": "Confirme na mesma mensagem o pedido, e-mail e percentual desejado para o cupom."}
+                endpoints, regras = [], []
+            else:
+                resultado, endpoints, regras = rastreio.executar_registrando(c["nome"], c["argumentos"])
             ok = "erro" not in resultado
             logger.info("passo %d · %s(%s) -> %s", passo, c["nome"], c["argumentos"], "ok" if ok else "erro")
             chamada = Chamada(

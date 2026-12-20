@@ -22,6 +22,7 @@ import uuid
 from dataclasses import dataclass, field
 
 import httpx
+import intencao
 
 import config
 
@@ -187,7 +188,7 @@ def _gemini(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Res
 
 _PEDIDO = re.compile(r"ORD-\d{4}-\d{5}", re.IGNORECASE)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-_CUPOM = re.compile(r"cupom|desconto|compensa", re.IGNORECASE)
+
 
 
 def _mock(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Resposta:
@@ -197,11 +198,13 @@ def _mock(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Respo
         pedido, email = _PEDIDO.search(texto), _EMAIL.search(texto)
         if email:
             email = [email[0].rstrip(".")]
-        pct = re.search(r"(-?\d+(?:[.,]\d+)?)\s*%", texto)
-        if _CUPOM.search(texto) and not (pedido and email):
+        acao, percentual = intencao.interpretar(texto)
+        if acao == "confirmar":
+            return Resposta(texto=json.dumps({"answer":"[mock] Para confirmar o cupom, envie o pedido, o e-mail e apenas um percentual em algarismos.", "intent":"cupom"}))
+        if acao == "pedir" and not (pedido and email):
             return Resposta(texto=json.dumps({"answer":"[mock] Para verificar um cupom, preciso do número do pedido e do e-mail do comprador.", "intent":"cupom"}))
-        if pedido and email and _CUPOM.search(texto):
-            nome, args = "criar_cupom", {"order_id": pedido[0], "email": email[0], "motivo": texto, "percentual": float(pct[1].replace(",", ".")) if pct else 10}
+        if pedido and email and acao == "pedir":
+            nome, args = "criar_cupom", {"order_id": pedido[0], "email": email[0], "motivo": texto, "percentual": percentual}
         elif pedido:
             nome, args = "consultar_pedido", {"order_id": pedido[0], **({"email": email[0]} if email else {})}
         else:
