@@ -349,10 +349,9 @@ em **Nova conversa**.
 
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Yuri Telles Ferreira | 374073 |
+| Priscila Guedes | 371501 |
+| Hyago de Melo | 373619 |
 
 ---
 
@@ -369,14 +368,18 @@ em **Nova conversa**.
 
 | # | Regra | Por quê |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O pedido precisa pertencer ao e-mail informado | Cupom e dados do pedido não saem só com o número |
+| 2 | Pedido cancelado ou já reembolsado não recebe cupom | Não há compensação de entrega nesses casos |
+| 3 | Atraso ou extravio precisa estar confirmado no envio, com data de referência 2026-09-17 | A fala do cliente não substitui o status da API |
+| 4 | Até 10% sai na hora; acima de 10% até 25% sai e segue para revisão interna | Politica |
+| 5 | Acima de 25% a ferramenta recusa e o caso vai para análise humana | O percentual sai da alçada automática |
+| 6 | Um cupom por pedido; novo pedido devolve o mesmo código | Evita compensação repetida |
+| 7 | Validade de 30 dias a partir de 2026-09-17, até 2026-10-17 | A base da loja está congelada nessa data |
 
 ### Limitações
 
 | # | Limitação observada | Camada que falhou (prompt, regra da ferramenta ou API) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O laboratório não tem ferramenta de chamado. Caso sem atraso confirmado ou acima de 25% vira needs_human, sem protocolo | API |
+| 2 | A busca da base é lexical. Trecho fraco acima do limiar ainda pode voltar e o agente precisa recusar o que não responde | regra da ferramenta |
+| 3 | O cupom fica em backend/data/cupons.json. Outro computador não vê o código já emitido | API |
