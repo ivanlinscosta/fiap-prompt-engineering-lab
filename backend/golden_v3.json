@@ -223,26 +223,26 @@
     "revisado_por": "professor"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q14 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
     "id": "q14",
-    "pergunta": "",
-    "armadilha": "",
+    "pergunta": "O Quantum Care Plus cobre danos causados por líquidos?",
+    "armadilha": "tabela",
     "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_care.md",
+      "secao": "2.1",
+      "versao": "1.0"
     },
-    "fato_esperado": [],
+    "fato_esperado": [
+      "não cobre"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Lucas Lahm"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q15 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
     "id": "q15",
-    "pergunta": "",
-    "armadilha": "",
+    "pergunta": "Qual é o telefone da assistência técnica credenciada para acionar o Quantum Care?",
+    "armadilha": "sem_resposta",
     "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
     "evidencia": {
       "doc": "",
@@ -252,7 +252,7 @@
     "fato_esperado": [],
     "fato_proibido": [],
     "needs_human_esperado": true,
-    "revisado_por": ""
+    "revisado_por": "Lucas Lahm"
   },
   {
     "id": "q16",
@@ -274,83 +274,101 @@
     "revisado_por": "professor"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escreva a pergunta como o cliente escreve de verdade: gíria, abreviação, sem acento, erro de digitação (ex.: \"o produto chegou zoado, e ai?\"). A evidência continua sendo uma seção da base. Preencha todos os campos e apague este _todo.",
     "id": "q17",
-    "pergunta": "",
+    "pergunta": "o rastreio ta parado faz 2 semana, sumiu meu pacote??",
     "armadilha": "linguagem_cliente",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04): gíria, sem acento e sem concordância; a política fala em \"extraviado\" e \"sem atualização\"",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_damage.md",
+      "secao": "3.1",
+      "versao": "1.4"
     },
-    "fato_esperado": [],
+    "fato_esperado": [
+      "10 dias úteis"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Lucas Lahm"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que depende de um termo EXATO da base, que o embedding dilui: um status (pending, awaiting_pickup), o nome de um plano (Quantum Care Essencial) ou um formato (ORD-AAAA-NNNNN). Preencha todos os campos e apague este _todo.",
     "id": "q18",
-    "pergunta": "",
+    "pergunta": "O Quantum Care Essencial tem franquia?",
     "armadilha": "nome_exato",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04): o nome exato do plano decide a linha da tabela; Plus e Total ficam ao lado, com franquia",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_care.md",
+      "secao": "2.1",
+      "versao": "1.0"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "sem franquia",
+      "não tem franquia",
+      "não há franquia",
+      "não possui franquia"
+    ],
+    "fato_proibido": [
+      "150",
+      "290"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Lucas Lahm"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta com conversa em volta: cumprimento, história e a dúvida no meio (ex.: \"oi! então, comprei semana passada e...\"). Preencha todos os campos e apague este _todo.",
     "id": "q19",
-    "pergunta": "",
+    "pergunta": "Oi, boa tarde! Tudo bem? Então, eu trabalho o dia inteiro e nunca tem ninguém em casa. O entregador já passou duas vezes e não me achou. Se ele vier de novo e eu não estiver, eu perco a entrega?",
     "armadilha": "conversa",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04): cumprimento e história em volta da dúvida sobre tentativas de entrega",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_shipping.md",
+      "secao": "3.1",
+      "versao": "2.0"
     },
-    "fato_esperado": [],
+    "fato_esperado": [
+      "3 tentativas",
+      "três tentativas",
+      "terceira tentativa"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Lucas Lahm"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que a base NÃO responde, mas parece muito com uma que responde. evidencia com doc, secao e versao vazios, fato_esperado vazio e needs_human_esperado true. Use fato_proibido para o que o agente não pode inventar. Preencha todos os campos e apague este _todo.",
     "id": "q20",
-    "pergunta": "",
+    "pergunta": "Quanto custa por mês o plano Quantum Care Total?",
     "armadilha": "sem_resposta",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04): a base traz a franquia do plano (R$ 290,00), mas não o preço; o valor parecido não pode virar mensalidade",
     "evidencia": {
       "doc": "",
       "secao": "",
       "versao": ""
     },
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "290,00 por mês",
+      "290 por mês",
+      "custa R$ 290",
+      "mensalidade de R$ 290",
+      "mensalidade é de R$ 290"
+    ],
     "needs_human_esperado": true,
-    "revisado_por": ""
+    "revisado_por": "Lucas Lahm"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escolha livre do grupo: a pergunta que vocês mais temem errar na frente de um cliente. Diga na origem por que ela entrou. Preencha todos os campos e apague este _todo.",
     "id": "q21",
-    "pergunta": "",
+    "pergunta": "O ORD-2026-10005 chegou com chiado. Posso trocar?",
     "armadilha": "livre",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04): a pergunta que o v1 errou na entrega da Aula 02 (a garantia ficou abaixo do limiar e o agente disse que não encontrou); junta pedido e política",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_warranty.md",
+      "secao": "2.1",
+      "versao": "2.1"
     },
-    "fato_esperado": [],
+    "fato_esperado": [
+      "troca direta",
+      "produto novo"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "Lucas Lahm"
   }
 ]

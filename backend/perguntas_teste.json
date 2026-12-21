@@ -4,13 +4,49 @@
     "doc_esperado": "quantum_returns.md",
     "secao_esperada": "3.1"
   },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" },
-  { "pergunta": "", "doc_esperado": "", "secao_esperada": "" }
+  {
+    "pergunta": "Quais condições o produto precisa cumprir para eu devolver?",
+    "doc_esperado": "quantum_returns.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Depois que a Quantum recebe e confere a devolução, em quanto tempo processa o reembolso?",
+    "doc_esperado": "quantum_returns.md",
+    "secao_esperada": "5.1"
+  },
+  {
+    "pergunta": "Qual é o prazo de entrega nas capitais?",
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "1.1"
+  },
+  {
+    "pergunta": "O que significa o status 'em trânsito' no rastreamento?",
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "2.2"
+  },
+  {
+    "pergunta": "Meu produto chegou quebrado pelo transporte. Posso pedir troca ou reembolso e em quanto tempo devo avisar?",
+    "doc_esperado": "quantum_damage.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Se o rastreamento ficar sem atualização por mais de 10 dias úteis, quando o pedido é considerado extraviado e quais são minhas opções?",
+    "doc_esperado": "quantum_damage.md",
+    "secao_esperada": "3.1"
+  },
+  {
+    "pergunta": "Meu produto começou a apresentar defeito 20 dias depois da entrega. Tenho direito à troca direta?",
+    "doc_esperado": "quantum_warranty.md",
+    "secao_esperada": "2.1"
+  },
+  {
+    "pergunta": "Onde consigo baixar a nota fiscal eletrônica da compra?",
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.2"
+  },
+  {
+    "pergunta": "A Quantum pode pedir minha senha ou o código de segurança do cartão pelo atendimento?",
+    "doc_esperado": "quantum_security.md",
+    "secao_esperada": "1.1"
+  }
 ]

@@ -14,7 +14,7 @@ Com K_RRF = 60, o 1º lugar vale 1/61 = 0,0164 e o 10º vale 1/70 = 0,0143: esta
 pesa mais do que ser o 1º de uma só.
 
     chave(trecho)                 -> identidade do trecho nas duas listas (completo)
-    rrf(listas, k_rrf)            -> a fusão, sem duplicatas (TODO)
+    rrf(listas, k_rrf)            -> a fusão, sem duplicatas
     buscar(pergunta, k=20)        -> BM25 + Qdrant com filtro de vigência + rrf (completo)
 
 CLI:
@@ -59,16 +59,23 @@ def rrf(listas: dict[str, list[dict]], k_rrf: int = K_RRF) -> list[dict]:
 
     Os scores originais não entram na conta: só a posição.
     """
-    # TODO [Aula 04 · Lab 1 · Parte 2] Escreva a fusão:
-    #   1. percorra cada lista com enumerate(lista, start=1) e acumule, por chave(t),
-    #      1 / (k_rrf + posicao) num dicionário de scores;
-    #   2. guarde também, por chave(t), a posição em cada lista (as que faltarem ficam None) e um
-    #      exemplar do trecho. Prefira o da lista "vetor" (o payload do Qdrant), se houver;
-    #   3. monte a lista final com {**trecho, "score": s, "score_rrf": s, "posicoes": {...}}, tire o
-    #      "origem" que o BM25 põe (o trecho agora vem das duas) e ordene do maior para o menor score.
-    #   Cada chave aparece UMA vez na saída, mesmo que o trecho esteja nas duas listas.
-    # Teste: python kb_hibrido.py teste
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 2: funda as listas pelo RRF em kb_hibrido.rrf()")
+    scores: dict[tuple, float] = {}
+    posicoes: dict[tuple, dict[str, int | None]] = {}
+    exemplar: dict[tuple, dict] = {}
+    for nome, lista in listas.items():
+        for posicao, trecho in enumerate(lista, start=1):
+            ch = chave(trecho)
+            scores[ch] = scores.get(ch, 0.0) + 1 / (k_rrf + posicao)
+            posicoes.setdefault(ch, dict.fromkeys(listas))[nome] = posicao
+            # O payload do Qdrant é a fonte preferida do trecho; o do BM25 só entra se faltar.
+            if ch not in exemplar or nome == "vetor":
+                exemplar[ch] = trecho
+
+    fundida = []
+    for ch, score in scores.items():
+        trecho = {campo: valor for campo, valor in exemplar[ch].items() if campo != "origem"}
+        fundida.append({**trecho, "score": score, "score_rrf": score, "posicoes": posicoes[ch]})
+    return sorted(fundida, key=lambda t: t["score"], reverse=True)
 
 
 def buscar(pergunta: str, k: int = K_PADRAO, colecao: str = config.QDRANT_COLECAO) -> list[dict]:

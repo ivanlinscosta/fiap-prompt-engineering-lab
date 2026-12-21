@@ -16,7 +16,7 @@ KB_BACKEND=hibrido, esse score é o do reranker, então o KB_LIMIAR da Aula 03 (
 cosseno) deixa passar quase tudo. Recalibre: python calibrar.py --score rerank (Lab 1 · Parte 4).
 
     modelo()                         -> o cross-encoder, carregado só na primeira chamada (completo)
-    reordenar(pergunta, candidatos)  -> candidatos com o score do reranker, em nova ordem (TODO)
+    reordenar(pergunta, candidatos)  -> candidatos com o score do reranker, em nova ordem
 
 CLI:
     python reranker.py "o rastreio tá parado há 12 dias úteis"
@@ -57,17 +57,16 @@ def reordenar(pergunta: str, candidatos: list[dict]) -> list[dict]:
 
     Lista vazia devolve lista vazia, sem carregar o modelo.
     """
-    # TODO [Aula 04 · Lab 1 · Parte 3] Reordene com o cross-encoder:
-    #   1. sem candidatos, devolva [] (não carregue o modelo à toa);
-    #   2. monte os pares [(pergunta, c["texto"]) for c in candidatos]: o texto do chunk já traz o
-    #      caminho de títulos (doc › seção), que ajuda o modelo a saber de que plano ou política ele fala;
-    #   3. scores = modelo().predict(pares): um número por par, na mesma ordem (logits, sem escala);
-    #   4. para cada candidato, um novo dicionário com "score_busca" (o score antigo), "score" e
-    #      "score_rerank" (o novo, convertido com float());
-    #   5. ordene do maior para o menor "score" e devolva.
-    # Teste: python reranker.py "o rastreio tá parado há 12 dias úteis". O quantum_damage.md · 3.1,
-    # 3º na busca híbrida, sobe para o 1º lugar.
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 3: reordene os candidatos com o cross-encoder em reranker.reordenar()")
+    if not candidatos:
+        return []
+    # O texto do chunk já traz o caminho de títulos (doc › seção), que dá contexto ao modelo.
+    pares = [(pergunta, c["texto"]) for c in candidatos]
+    scores = modelo().predict(pares)  # um logit por par, na mesma ordem dos candidatos
+    novos = [
+        {**c, "score_busca": c.get("score"), "score": float(score), "score_rerank": float(score)}
+        for c, score in zip(candidatos, scores)
+    ]
+    return sorted(novos, key=lambda c: c["score"], reverse=True)
 
 
 def _cli() -> int:

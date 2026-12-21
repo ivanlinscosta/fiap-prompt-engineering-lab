@@ -23,7 +23,9 @@ Importe numpy e sentence_transformers DENTRO das funções, para o backend subir
 
 import argparse
 import json
+import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import config
@@ -44,10 +46,26 @@ def trechos(pasta: Path | str = config.DATASET_DIR) -> list[dict]:
             "texto": "...conteúdo da seção...",
         }
     """
-    # TODO [Lab 2 · Parte 1] Percorra sorted(Path(pasta).glob("quantum_*.md")) e quebre o texto
-    # nas linhas que começam com "## ". Versão e vigência estão no cabeçalho ("- Versão: 3.2").
-    # Confira o resultado com GET /api/v1/kb/chunks: devem sair 42 trechos com os mesmos doc e secao.
-    raise NotImplementedError("Lab 2 · Parte 1: implemente trechos(pasta) em kb.py")
+    resultado = []
+    for arquivo in sorted(Path(pasta).glob("quantum_*.md")):
+        cabecalho, *secoes = re.split(r"^## ", arquivo.read_text(encoding="utf-8"), flags=re.MULTILINE)
+        meta = dict(re.findall(r"^-\s*([^:]+):\s*(.+)$", cabecalho, flags=re.MULTILINE))
+        for bloco in secoes:
+            titulo, _, corpo = bloco.partition("\n")
+            numero, _, nome = titulo.strip().partition(" ")
+            texto = " ".join(corpo.split())
+            if texto:
+                resultado.append(
+                    {
+                        "doc": arquivo.name,
+                        "secao": numero,
+                        "titulo": nome.strip(),
+                        "versao": meta.get("Versão", ""),
+                        "vigencia": meta.get("Vigência", ""),
+                        "texto": texto,
+                    }
+                )
+    return resultado
 
 
 def indexar() -> None:
@@ -57,10 +75,21 @@ def indexar() -> None:
         kb_index/vetores.npy  -> matriz (n_trechos, dim) com embeddings normalizados
         kb_index/meta.json    -> lista de trechos na mesma ordem das linhas da matriz
     """
-    # TODO [Lab 2 · Parte 1] SentenceTransformer(config.EMBEDDING_MODEL).encode(
-    # ["passage: " + t["texto"] for t in ts], normalize_embeddings=True). Grave com np.save
-    # e json.dump(ensure_ascii=False). Crie a pasta com config.KB_INDEX_DIR.mkdir(exist_ok=True).
-    raise NotImplementedError("Lab 2 · Parte 1: implemente indexar() em kb.py")
+    import numpy as np
+
+    ts = trechos()
+    if not ts:
+        raise FileNotFoundError(f"Nenhum quantum_*.md em {config.DATASET_DIR}. Rode: python baixar_kb.py")
+    vetores = _modelo().encode(
+        [f"passage: {t['titulo']}. {t['texto']}" for t in ts], normalize_embeddings=True
+    )
+    config.KB_INDEX_DIR.mkdir(exist_ok=True)
+    np.save(VETORES_PATH, vetores)
+    META_PATH.write_text(
+        json.dumps({"modelo": config.EMBEDDING_MODEL, "trechos": ts}, ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+    _indice.cache_clear()
 
 
 def buscar(pergunta: str, k: int = 3) -> list[dict]:
@@ -69,10 +98,29 @@ def buscar(pergunta: str, k: int = 3) -> list[dict]:
     Cada item é o dicionário de meta.json acrescido de "score" (float, cosseno de 0 a 1):
         {"doc": "...", "secao": "...", "versao": "...", "vigencia": "...", "texto": "...", "score": 0.84}
     """
-    # TODO [Lab 2 · Parte 1] Carregue vetores.npy e meta.json (de preferência uma vez só, em cache),
-    # gere o embedding de "query: " + pergunta com normalize_embeddings=True e calcule
-    # vetores @ q. Use np.argsort(-scores)[:k] e converta o score com float().
-    raise NotImplementedError("Lab 2 · Parte 1: implemente buscar(pergunta, k) em kb.py")
+    import numpy as np
+
+    vetores, meta = _indice()
+    q = _modelo().encode("query: " + pergunta, normalize_embeddings=True)
+    scores = vetores @ q
+    return [{**meta[i], "score": float(scores[i])} for i in np.argsort(-scores)[:k]]
+
+
+@lru_cache(maxsize=1)
+def _modelo():
+    from sentence_transformers import SentenceTransformer
+
+    return SentenceTransformer(config.EMBEDDING_MODEL)
+
+
+@lru_cache(maxsize=1)
+def _indice():
+    import numpy as np
+
+    meta = json.loads(META_PATH.read_text(encoding="utf-8"))
+    if meta["modelo"] != config.EMBEDDING_MODEL:
+        raise RuntimeError(f"Índice gerado com {meta['modelo']}. Rode: python kb.py indexar")
+    return np.load(VETORES_PATH), meta["trechos"]
 
 
 def _cli() -> int:

@@ -25,6 +25,7 @@ import argparse
 import inspect
 import json
 import random
+import re
 import statistics
 import sys
 from functools import lru_cache
@@ -43,6 +44,8 @@ NOTAS = (0, 1, 2)
 # Temperatura do juiz: entre 0 e 0,2. A mesma resposta precisa receber a mesma nota em toda execução;
 # com temperatura alta, a nota varia e a regressão bloqueia (ou libera) por sorte.
 TEMPERATURA = 0.0
+
+_CERCA_JSON = re.compile(r"\A```(?:json)?\s*(.*?)\s*```\Z", re.IGNORECASE | re.DOTALL)
 
 CONCORDANCIA_MINIMA = 0.8  # abaixo disso, ajuste a rubrica antes de usar o juiz na regressão
 
@@ -83,15 +86,32 @@ def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
     Lança ValueError se o LLM não devolver um JSON no formato da seção # FORMATO do prompt, ou se
     alguma nota não for 0, 1 ou 2: uma nota inválida não pode virar média.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Julgue a resposta:
-    #   1. monte o bloco de trechos, um por linha, ex.: '<doc id="quantum_care.md" secao="2.1">texto</doc>'
-    #      (sem trechos, use "(nenhum trecho: o agente não recebeu evidência)");
-    #   2. prompt = modelo_do_prompt().format(pergunta=..., trechos=..., resposta=...);
-    #   3. saida = chamar_llm(prompt). Se vier cercada por ```json ... ```, tire as cercas antes do json.loads;
-    #   4. para cada critério de CRITERIOS, leia dados[criterio]["nota"] e dados[criterio]["justificativa"];
-    #      confira que a nota está em NOTAS (senão, ValueError) e devolva o dicionário do exemplo acima.
-    # Teste: python juiz.py calibrar --amostra 10 (com as notas do grupo preenchidas).
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: julgue a resposta com o LLM em juiz.julgar()")
+    if trechos:
+        bloco = "\n".join(f'<doc id="{t["doc"]}" secao="{t["secao"]}">{t.get("texto", "")}</doc>' for t in trechos)
+    else:
+        bloco = "(nenhum trecho: o agente não recebeu evidência)"
+    prompt = modelo_do_prompt().format(pergunta=pergunta, trechos=bloco, resposta=resposta)
+    saida = chamar_llm(prompt).strip()
+    cercado = _CERCA_JSON.fullmatch(saida)
+    if cercado:
+        saida = cercado.group(1).strip()
+    try:
+        dados = json.loads(saida)
+    except json.JSONDecodeError as erro:
+        raise ValueError(f"O juiz não devolveu um JSON válido: {saida[:200]!r}") from erro
+
+    resultado = {}
+    for criterio in CRITERIOS:
+        item = dados.get(criterio) if isinstance(dados, dict) else None
+        if not isinstance(item, dict):
+            raise ValueError(f"O juiz não devolveu o critério {criterio!r} no formato da seção # FORMATO.")
+        nota = item.get("nota")
+        # bool é subclasse de int em Python: true/false não podem passar por nota 1/0.
+        if isinstance(nota, bool) or nota not in NOTAS:
+            raise ValueError(f"nota inválida do juiz em {criterio}: {nota!r} (use 0, 1 ou 2)")
+        resultado[criterio] = int(nota)
+        resultado[f"justificativa_{criterio}"] = str(item.get("justificativa", ""))
+    return resultado
 
 
 def concordancia(grupo: list[int], juiz: list[int]) -> dict:
@@ -104,10 +124,14 @@ def concordancia(grupo: list[int], juiz: list[int]) -> dict:
     - divergentes: os índices (0, 1, 2...) em que as notas são diferentes, para o grupo ler e ajustar a rubrica.
     Listas de tamanhos diferentes lançam ValueError.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Calcule as três medidas acima.
-    #   Listas vazias: {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}.
-    # Teste: python juiz.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: calcule a concordância entre grupo e juiz em juiz.concordancia()")
+    if len(grupo) != len(juiz):
+        raise ValueError(f"As listas têm tamanhos diferentes: {len(grupo)} notas do grupo e {len(juiz)} do juiz.")
+    n = len(grupo)
+    if n == 0:
+        return {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}
+    divergentes = [i for i, (g, j) in enumerate(zip(grupo, juiz)) if g != j]
+    proximas = sum(abs(g - j) <= 1 for g, j in zip(grupo, juiz))
+    return {"n": n, "exata": (n - len(divergentes)) / n, "ate_1": proximas / n, "divergentes": divergentes}
 
 
 # ---------------------------------------------------------------- os trechos que o agente recebeu

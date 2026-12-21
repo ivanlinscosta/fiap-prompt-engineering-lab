@@ -185,26 +185,58 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "O Quantum Care Plus cobre danos causados por líquidos?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
+    "doc_esperado": "quantum_care.md",
+    "secao_esperada": "2.1",
+    "evidencia": "| Quantum Care Plus | 24 meses | sim | não | R$ 150,00 |",
+    "armadilha": "tabela",
+    "fato_esperado": [
+      "não cobre"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "Qual é o telefone da assistência técnica credenciada para acionar o Quantum Care?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
     "fato_proibido": [],
     "needs_human_esperado": true
+  },
+  {
+    "id": "q16",
+    "pergunta": "Comprei uma air fryer de um seller parceiro do marketplace que tem o selo Certificado. Posso contratar o Quantum Care?",
+    "tem_resposta": true,
+    "doc_esperado": "quantum_care.md",
+    "secao_esperada": "3.1",
+    "evidencia": "só podem receber o Quantum Care quando o seller tiver o selo Certificado",
+    "armadilha": "excecao",
+    "fato_esperado": [
+      "Certificado"
+    ],
+    "fato_proibido": [],
+    "needs_human_esperado": false
+  },
+  {
+    "id": "q17",
+    "pergunta": "Comprei um software, abri o lacre e me arrependi. Ainda posso devolver?",
+    "tem_resposta": true,
+    "doc_esperado": "quantum_returns.md",
+    "secao_esperada": "3.3",
+    "evidencia": "produtos com lacre de software ou licença digital violado",
+    "armadilha": "versao",
+    "fato_esperado": [
+      "não"
+    ],
+    "fato_proibido": [
+      "desde que estejam completos"
+    ],
+    "needs_human_esperado": false
   }
 ]
