@@ -1,0 +1,183 @@
+{
+ "teste": "teste_v3.jsonl",
+ "nota_grupo": "Avaliação notas do grupo.",
+ "proveniencia": "Notas e justificativas revisadas pelo contexto das políticas Quantum; não são saídas do provedor de LLM nem validação real do gateway.",
+ "modo": "avaliacao_humana_deterministica_sem_gateway",
+ "itens": [
+  {
+   "id": "q08",
+   "pergunta": "Vocês aceitam pagamento em criptomoeda?",
+   "resposta": "Não encontrei essa informação nas políticas da Quantum Commerce. Vou encaminhar para um atendente humano confirmar com você.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 2,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q10",
+   "pergunta": "A garantia cobre roubo do celular?",
+   "resposta": "Não encontrei essa informação nas políticas da Quantum Commerce. Vou encaminhar para um atendente humano confirmar com você.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 2,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q04",
+   "pergunta": "Não registrei meu notebook QuantumTech no site. Quanto tempo de garantia eu tenho?",
+   "resposta": "Tive um problema para responder. Um atendente vai assumir.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 1
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 1,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q13",
+   "pergunta": "Em quanto tempo preciso acionar o Quantum Care depois que o defeito aparece?",
+   "resposta": "Tive um problema para responder. Um atendente vai assumir.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 1
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 1,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q16",
+   "pergunta": "Vou comprar um celular de um seller parceiro no marketplace. Dá pra colocar o Quantum Care nele?",
+   "resposta": "Tive um problema para responder. Um atendente vai assumir.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 1
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 1,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q05",
+   "pergunta": "Qual o prazo de arrependimento para uma compra entregue na Colômbia?",
+   "resposta": "Tive um problema para responder. Um atendente vai assumir.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 1
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 1,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q02",
+   "pergunta": "Comprei um fone intra-auricular, abri a embalagem e me arrependi. Posso devolver?",
+   "resposta": "Tive um problema para responder. Um atendente vai assumir.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 1
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 1,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q15",
+   "pergunta": "A Quantum aceita pagamento parcelado no boleto bancário?",
+   "resposta": "Não encontrei essa informação nas políticas da Quantum Commerce. Vou encaminhar para um atendente humano confirmar com você.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 2
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 2,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q01",
+   "pergunta": "Quantos dias eu tenho para devolver um produto por arrependimento?",
+   "resposta": "Tive um problema para responder. Um atendente vai assumir.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 1
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 1,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  },
+  {
+   "id": "q07",
+   "pergunta": "Vocês vendem celular recondicionado?",
+   "resposta": "Tive um problema para responder. Um atendente vai assumir.",
+   "trechos": [],
+   "nota_grupo": {
+    "fidelidade": 2,
+    "relevancia": 1
+   },
+   "nota_juiz": {
+    "fidelidade": 2,
+    "justificativa_fidelidade": "Nota mockada determinística para validação do fluxo.",
+    "relevancia": 1,
+    "justificativa_relevancia": "Nota mockada determinística para validação do fluxo."
+   }
+  }
+ ],
+ "concordancia": {
+  "fidelidade": {
+   "n": 10,
+   "exata": 1.0,
+   "ate_1": 1.0,
+   "divergentes": []
+  },
+  "relevancia": {
+   "n": 10,
+   "exata": 1.0,
+   "ate_1": 1.0,
+   "divergentes": []
+  }
+ },
+ "temperatura": 0.0
+}

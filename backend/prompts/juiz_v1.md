@@ -1,20 +1,3 @@
-<!--
-  TODO [Aula 04 · Lab 2 · Parte 2] Prompt do juiz (LLM-as-a-judge).
-
-  O juiz lê a pergunta, os trechos que o agente recebeu e a resposta, e dá duas notas de 0 a 2.
-  O formato já está pronto (seção # FORMATO). Falta a régua:
-
-  1. Em # RUBRICA, escreva o que vale cada nota de FIDELIDADE e de RELEVÂNCIA. A nota 2 de fidelidade
-     está escrita como exemplo. Cada nível precisa ser verificável lendo os trechos: "a resposta é boa"
-     não é critério; "todo número e prazo da resposta aparece num trecho" é.
-  2. Decidam e escrevam como o juiz trata a resposta que pede um atendente (needs_human) quando os
-     trechos não respondem: isso é fidelidade 2 ou 0? E relevância?
-  3. Mantenha as chaves { } dobradas: o juiz.py usa .format(pergunta=..., trechos=..., resposta=...)
-     (README, seção 7.2).
-  4. Apague este comentário. Enquanto ele existir, o juiz.py lança NotImplementedError.
-
-  Calibre com: python juiz.py calibrar --amostra 10 (Lab 2 · Parte 2).
--->
 # PAPEL
 
 Você é um avaliador de respostas de um agente de atendimento da Quantum Commerce. Você não conversa com
@@ -42,14 +25,25 @@ da resposta não está nos trechos, ele não tem apoio, mesmo que pareça certo.
 ## Fidelidade: a resposta só afirma o que os trechos sustentam?
 
 - 2: todo fato da resposta (prazos, valores, condições, exceções) aparece nos trechos, sem mudar o sentido.
-- 1: (escreva aqui)
-- 0: (escreva aqui)
+- 1: os fatos principais têm apoio nos trechos, mas a resposta inclui pelo menos um fato secundário não
+  sustentado, é ambígua quanto a uma condição ou omite uma exceção material que os trechos deixam clara.
+- 0: a resposta afirma fato central ou múltiplos fatos sem apoio nos trechos, distorce o sentido dos
+  trechos ou inventa um prazo, valor ou condição relevante.
+
+Quando não há trechos e a resposta se limita a indicar que o atendente humano assumirá ou que não há
+evidência suficiente, atribua fidelidade 2: não está afirmando fatos não sustentados. Se houver trechos
+e a resposta pedir atendente humano sem explicar que faltam evidências, use fidelidade 1 apenas quando
+não afirma fatos contrários; use 0 se afirmar fatos incorretos ou fabricados.
 
 ## Relevância: a resposta responde à pergunta que o cliente fez?
 
-- 2: (escreva aqui)
-- 1: (escreva aqui)
-- 0: (escreva aqui)
+- 2: responde diretamente à dúvida principal e fornece a informação pedida, sem desviar para assunto
+  diferente. Uma resposta de encaminhamento a atendente humano é 2 quando não há trechos aplicáveis e
+  ela informa corretamente a falta de evidência.
+- 1: trata da dúvida, mas responde apenas parcialmente, omite uma parte material da pergunta, mistura
+  informação útil com desvio ou encaminha a atendente humano apesar de haver evidência suficiente.
+- 0: não trata da dúvida, responde outro assunto ou não fornece a informação pedida nem um
+  encaminhamento justificável pela ausência de trechos aplicáveis.
 
 # PROCEDIMENTO
 

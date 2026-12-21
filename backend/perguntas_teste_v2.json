@@ -185,24 +185,27 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "Onde encontro a nota fiscal eletrônica da compra?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
+    "doc_esperado": "quantum_faq.md",
+    "secao_esperada": "1.2",
+    "evidencia": "A nota fiscal eletrônica é enviada por e-mail no momento do despacho",
+    "armadilha": "do_grupo",
+    "fato_esperado": [
+      "por e-mail",
+      "Meus pedidos"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "A Quantum aceita pagamento parcelado no boleto bancário?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
     "fato_proibido": [],
     "needs_human_esperado": true

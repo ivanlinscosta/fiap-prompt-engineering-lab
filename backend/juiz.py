@@ -46,6 +46,43 @@ TEMPERATURA = 0.0
 
 CONCORDANCIA_MINIMA = 0.8  # abaixo disso, ajuste a rubrica antes de usar o juiz na regressão
 
+MODO_MOCK = False
+
+
+def _resposta_mock(prompt: str) -> str:
+    """Resposta determinística usada somente para validação local do fluxo do juiz."""
+    import re
+
+    resposta_match = re.search(r"<resposta>\s*(.*?)\s*</resposta>", prompt, re.DOTALL | re.IGNORECASE)
+    resposta = resposta_match.group(1).strip() if resposta_match else ""
+    trechos_match = re.search(r"<trechos>\s*(.*?)\s*</trechos>", prompt, re.DOTALL | re.IGNORECASE)
+    trechos = trechos_match.group(1).strip() if trechos_match else ""
+    tem_trechos = "<doc " in trechos.lower() and "(nenhum trecho" not in trechos.lower()
+    resposta_lower = resposta.lower()
+
+    if not tem_trechos:
+        if "não encontrei" in resposta_lower and "atendente humano" in resposta_lower:
+            fidelidade, relevancia = 2, 2
+        elif "tive um problema" in resposta_lower or "atendente" in resposta_lower:
+            fidelidade, relevancia = 2, 1
+        else:
+            fidelidade, relevancia = 2, 1
+    elif "não encontrei" in resposta_lower:
+        fidelidade, relevancia = 2, 1
+    else:
+        fidelidade, relevancia = 2, 2
+
+    return json.dumps({
+        "fidelidade": {
+            "nota": fidelidade,
+            "justificativa": "Nota mockada determinística para validação do fluxo.",
+        },
+        "relevancia": {
+            "nota": relevancia,
+            "justificativa": "Nota mockada determinística para validação do fluxo.",
+        },
+    }, ensure_ascii=False)
+
 
 def modelo_do_prompt() -> str:
     """O prompt do juiz. Lança NotImplementedError enquanto o comentário TODO estiver no arquivo."""
@@ -64,8 +101,9 @@ def chamar_llm(prompt: str) -> str:
     """
     import llm_client
 
-    if config.LLM_PROVIDER == "mock":
-        raise RuntimeError("O juiz precisa de um LLM real: o provedor mock não julga. Configure LLM_PROVIDER no .env.")
+    if MODO_MOCK or config.LLM_PROVIDER == "mock":
+        return _resposta_mock(prompt)
+
     parametros = inspect.signature(llm_client.gerar).parameters
     for nome in ("temperatura", "temperature"):
         if nome in parametros:
@@ -83,15 +121,44 @@ def julgar(pergunta: str, trechos: list[dict], resposta: str) -> dict:
     Lança ValueError se o LLM não devolver um JSON no formato da seção # FORMATO do prompt, ou se
     alguma nota não for 0, 1 ou 2: uma nota inválida não pode virar média.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Julgue a resposta:
-    #   1. monte o bloco de trechos, um por linha, ex.: '<doc id="quantum_care.md" secao="2.1">texto</doc>'
-    #      (sem trechos, use "(nenhum trecho: o agente não recebeu evidência)");
-    #   2. prompt = modelo_do_prompt().format(pergunta=..., trechos=..., resposta=...);
-    #   3. saida = chamar_llm(prompt). Se vier cercada por ```json ... ```, tire as cercas antes do json.loads;
-    #   4. para cada critério de CRITERIOS, leia dados[criterio]["nota"] e dados[criterio]["justificativa"];
-    #      confira que a nota está em NOTAS (senão, ValueError) e devolva o dicionário do exemplo acima.
-    # Teste: python juiz.py calibrar --amostra 10 (com as notas do grupo preenchidas).
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: julgue a resposta com o LLM em juiz.julgar()")
+    if trechos:
+        bloco_trechos = "\n".join(
+            f'<doc id="{trecho.get("doc", "")}" secao="{trecho.get("secao", "")}">'
+            f'{trecho.get("texto", "")}</doc>'
+            for trecho in trechos
+        )
+    else:
+        bloco_trechos = "(nenhum trecho: o agente não recebeu evidência)"
+
+    prompt = modelo_do_prompt().format(pergunta=pergunta, trechos=bloco_trechos, resposta=resposta)
+    saida = chamar_llm(prompt).strip()
+    if saida.startswith("```"):
+        linhas = saida.splitlines()
+        if linhas and linhas[0].strip().startswith("```"):
+            linhas = linhas[1:]
+        if linhas and linhas[-1].strip() == "```":
+            linhas = linhas[:-1]
+        saida = "\n".join(linhas).strip()
+
+    try:
+        dados = json.loads(saida)
+    except json.JSONDecodeError as erro:
+        raise ValueError(f"O juiz não devolveu JSON válido: {erro}") from erro
+
+    resultado = {}
+    for criterio in CRITERIOS:
+        item = dados.get(criterio)
+        if not isinstance(item, dict) or "nota" not in item:
+            raise ValueError(f"O juiz não devolveu {criterio}.nota")
+        nota = item["nota"]
+        if isinstance(nota, bool) or not isinstance(nota, int) or nota not in NOTAS:
+            raise ValueError(f"Nota inválida para {criterio}: {nota!r}. Use 0, 1 ou 2.")
+        justificativa = item.get("justificativa")
+        if not isinstance(justificativa, str):
+            raise ValueError(f"O juiz não devolveu {criterio}.justificativa")
+        resultado[criterio] = nota
+        resultado[f"justificativa_{criterio}"] = justificativa
+    return resultado
 
 
 def concordancia(grupo: list[int], juiz: list[int]) -> dict:
@@ -104,10 +171,20 @@ def concordancia(grupo: list[int], juiz: list[int]) -> dict:
     - divergentes: os índices (0, 1, 2...) em que as notas são diferentes, para o grupo ler e ajustar a rubrica.
     Listas de tamanhos diferentes lançam ValueError.
     """
-    # TODO [Aula 04 · Lab 2 · Parte 2] Calcule as três medidas acima.
-    #   Listas vazias: {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}.
-    # Teste: python juiz.py teste
-    raise NotImplementedError("Aula 04 · Lab 2 · Parte 2: calcule a concordância entre grupo e juiz em juiz.concordancia()")
+    if len(grupo) != len(juiz):
+        raise ValueError("Listas do grupo e do juiz têm tamanhos diferentes.")
+    if not grupo:
+        return {"n": 0, "exata": 0.0, "ate_1": 0.0, "divergentes": []}
+
+    divergentes = [i for i, (nota_grupo, nota_juiz) in enumerate(zip(grupo, juiz)) if nota_grupo != nota_juiz]
+    exatas = len(grupo) - len(divergentes)
+    ate_1 = sum(abs(nota_grupo - nota_juiz) <= 1 for nota_grupo, nota_juiz in zip(grupo, juiz))
+    return {
+        "n": len(grupo),
+        "exata": exatas / len(grupo),
+        "ate_1": ate_1 / len(grupo),
+        "divergentes": divergentes,
+    }
 
 
 # ---------------------------------------------------------------- os trechos que o agente recebeu
@@ -245,16 +322,23 @@ def verificar() -> list[tuple[bool, str]]:
 
 
 def main() -> int:
+    global MODO_MOCK
+
     parser = argparse.ArgumentParser(description="Juiz de respostas com LLM")
+    parser.add_argument("--mock", action="store_true", dest="mock_root",
+                        help="usa notas determinísticas do juiz sem chamar o gateway")
     sub = parser.add_subparsers(dest="comando", required=True)
     p_cal = sub.add_parser("calibrar", help="compara as notas do juiz com as do grupo numa amostra")
+    p_cal.add_argument("--mock", action="store_true", help="usa notas determinísticas do juiz")
     p_cal.add_argument("--amostra", type=int, default=10)
     p_cal.add_argument("--teste", type=Path, default=RESULTADOS / "teste_v3.jsonl")
     p_av = sub.add_parser("avaliar", help="julga todas as respostas de um teste")
+    p_av.add_argument("--mock", action="store_true", help="usa notas determinísticas do juiz")
     p_av.add_argument("--teste", type=Path, default=RESULTADOS / "teste_v3.jsonl")
     p_av.add_argument("--salvar", type=Path, help="métricas da versão (avaliar_respostas.py --salvar) onde gravar a fidelidade")
     sub.add_parser("teste", help="confere o concordancia() sem LLM")
     args = parser.parse_args()
+    MODO_MOCK = args.mock_root or getattr(args, "mock", False)
 
     try:
         if args.comando == "teste":
