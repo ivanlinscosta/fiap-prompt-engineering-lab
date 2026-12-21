@@ -1,0 +1,52 @@
+---
+title: Quantum Commerce • Atendimento e cupons por atraso
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 16px
+    primaryColor: "#E9F1FB"
+    primaryTextColor: "#122445"
+    primaryBorderColor: "#487292"
+    lineColor: "#526C85"
+    edgeLabelBackground: "#FFFFFF"
+  flowchart:
+    curve: basis
+    nodeSpacing: 30
+    rankSpacing: 38
+    htmlLabels: false
+---
+flowchart TD
+    A(["Mensagem do cliente"]) --> B{"Qual é a intenção?"}
+    B -->|Dúvida geral| C["Buscar trechos da base"]
+    C --> D{"Há evidência?"}
+    D -->|Sim| E(["Responder com documento e seção"])
+    D -->|Não| F(["Indicar atendimento humano"])
+    B -->|Pedido ou cupom| G["Conferir e-mail e número do pedido"]
+    G --> H{"O cadastro e o pedido conferem?"}
+    H -->|Não| I(["Pedir correção sem expor dados"])
+    H -->|Sim| J["Consultar o rastreio"]
+    J --> K{"O cliente pediu compensação?"}
+    K -->|Não| L(["Informar o status e a previsão disponível"])
+    K -->|Sim| M["Validar atraso, política vigente e devoluções"]
+    M --> N{"Elegível e sem cupom anterior?"}
+    N -->|Não| O(["Explicar por que não houve emissão"])
+    N -->|Sim| P{"Qual é o percentual?"}
+    P -->|Zero, negativo ou acima de 30%| O
+    P -->|Acima de 25% até 30%| Q["Registrar protocolo para análise humana"]
+    Q --> R{"Parecer na nova consulta"}
+    R -->|Pendente| S(["Informar protocolo sem emitir"])
+    R -->|Recusado| T(["Comunicar a recusa"])
+    R -->|Aprovado| U["Emitir e registrar um cupom por pedido"]
+    P -->|De 10% a 25%| V["Marcar para supervisão posterior"]
+    V --> U
+    P -->|Positivo e abaixo de 10%| U
+    U --> W(["Informar código, percentual e validade de 30 dias"])
+    classDef start fill:#142949,color:#FFFFFF,stroke:#142949
+    classDef ok fill:#D1F6EC,color:#064B42,stroke:#179079
+    classDef review fill:#FFF2D2,color:#633B08,stroke:#CF932C
+    classDef deny fill:#FDE7E6,color:#872739,stroke:#C6626C
+    class A,B start
+    class E,L,W,U ok
+    class Q,R,S,V,F review
+    class I,O,T deny

@@ -22,6 +22,7 @@ import uuid
 from dataclasses import dataclass, field
 
 import httpx
+import intencao
 
 import config
 
@@ -187,7 +188,7 @@ def _gemini(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Res
 
 _PEDIDO = re.compile(r"ORD-\d{4}-\d{5}", re.IGNORECASE)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-_CUPOM = re.compile(r"cupom|desconto|compensa", re.IGNORECASE)
+
 
 
 def _mock(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Resposta:
@@ -195,8 +196,15 @@ def _mock(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Respo
     if ultima["papel"] == "usuario":
         texto = ultima["texto"]
         pedido, email = _PEDIDO.search(texto), _EMAIL.search(texto)
-        if pedido and email and _CUPOM.search(texto):
-            nome, args = "criar_cupom", {"order_id": pedido[0], "email": email[0], "motivo": texto[:80], "percentual": 10}
+        if email:
+            email = [email[0].rstrip(".")]
+        acao, percentual = intencao.interpretar(texto)
+        if acao == "confirmar":
+            return Resposta(texto=json.dumps({"answer":"[mock] Para confirmar o cupom, envie o pedido, o e-mail e apenas um percentual em algarismos.", "intent":"cupom"}))
+        if acao == "pedir" and not (pedido and email):
+            return Resposta(texto=json.dumps({"answer":"[mock] Para verificar um cupom, preciso do número do pedido e do e-mail do comprador.", "intent":"cupom"}))
+        if pedido and email and acao == "pedir":
+            nome, args = "criar_cupom", {"order_id": pedido[0], "email": email[0], "motivo": texto, "percentual": percentual}
         elif pedido:
             nome, args = "consultar_pedido", {"order_id": pedido[0], **({"email": email[0]} if email else {})}
         else:
@@ -208,11 +216,13 @@ def _mock(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Respo
     final = {"answer": "", "sources": [], "needs_human": False, "intent": "desconhecida"}
     if "erro" in resultado:
         final.update(answer=f"[mock] {resultado['erro']}", needs_human=True)
+    elif resultado.get("status") == "pendente":
+        final.update(answer=f"[mock] {resultado['mensagem']} Protocolo {resultado['protocolo']}.", needs_human=True, intent="cupom")
     elif "trechos" in resultado:
         if resultado["trechos"]:
             t = resultado["trechos"][0]
             final.update(
-                answer=f"[mock] Pelo trecho {t['doc']} · {t['secao']}: {t['texto'][:200]}",
+                answer=f"[mock] Pelo trecho {t['doc']} · {t['secao']}: {t['texto']}",
                 sources=[{"doc": t["doc"], "secao": t["secao"], "score": t["score"]}],
                 intent="politica",
             )
@@ -220,10 +230,11 @@ def _mock(sistema: str, mensagens: list[dict], ferramentas: list[dict]) -> Respo
             final.update(answer="[mock] Não encontrei isso nas políticas.", needs_human=True, intent="politica")
     elif "pedido" in resultado:
         p = resultado["pedido"]
-        final.update(answer=f"[mock] O pedido {p['id']} está com status {p['status']}.", intent="pedido")
+        status = {"delivered": "entregue", "shipped": "enviado", "delayed": "atrasado", "in_transit": "em trânsito"}.get(p['status'], "registrado")
+        final.update(answer=f"[mock] O pedido {p['id']} está {status} ({p['status']}).", intent="pedido")
     elif "cupom" in resultado:
         c = resultado["cupom"]
-        final.update(answer=f"[mock] Cupom {c['codigo']} de {c['percentual']}% criado.", intent="cupom")
+        final.update(answer=f"[mock] Cupom {c['codigo']} de {c['percentual']}% criado. Válido até {c['valido_ate']}.", intent="cupom")
     else:
         final.update(answer=f"[mock] {json.dumps(resultado, ensure_ascii=False)[:200]}")
     return Resposta(texto=json.dumps(final, ensure_ascii=False))
