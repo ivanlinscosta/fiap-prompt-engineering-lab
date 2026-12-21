@@ -2115,32 +2115,45 @@ enquanto o comentário `TODO` estiver no `juiz_v1.md`, o `juiz.py` lança o erro
 
 **Prazo: até segunda-feira, 21 de dezembro de 2026, às 23h59.**
 
-- [ ] Tag `v3` no commit entregue (`git tag v3` e `git push origin aula04 --tags`)
-- [ ] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
-- [ ] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
-- [ ] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
-- [ ] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
-- [ ] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
-- [ ] `results/placar_v3.md` preenchido, com a decisão do grupo
-- [ ] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+- [ ] Tag `v3` no commit entregue (`git tag v3` e `git push origin aula04 --tags`) — pendente; o placar atual decide não substituir o v2
+- [x] [mock/local concluído] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
+- [x] [mock/local concluído] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
+- [x] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
+- [ ] **Pendente de entrega real:** juiz calibrado com LLM e notas humanas reais em `prompts/juiz_v1.md` e `results/juiz_calibracao.json` (meta: concordância 0,80 ou mais). Existe fechamento mockado/local, não válido como calibração real.
+- [ ] **Parcial:** `regressao.py` completo e saída v2 × v3; a estrutura e os testes locais estão cobertos, mas fidelidade real ainda não entrou no gate.
+- [x] [mock/local concluído] `results/placar_v3.md` preenchido, com a decisão do grupo
+- [x] [mock/local concluído] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+
+**Fechamento mockado/local desta entrega:** esta seção pode ser usada para validar formato, fluxo e documentação.
+Não substitui calibração humana/LLM real, fidelidade real v2 × v3, gateway funcional nem decisão de promover o v3.
 
 ### Resultados do v3
 
-- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê:
-- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê:
-- Concordância do juiz e o que mudou na rubrica para chegar nela:
-- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela:
+- **Execução mockada/local; não substitui calibração humana nem validação real do gateway/LLM.**
+- Busca escolhida: `hibrido_rerank`. Na comparação registrada, ele ficou com Hit@3 `0.92` e MRR `0.861`, contra `0.85`/`0.734` da híbrida e `0.92`/`0.805` do v2. O reranker ganhou em MRR e manteve Hit@3 do v2, mas a execução custa ~`1919.9 ms/pergunta` e não teve ganho equivalente nas respostas certas.
+- `KB_CANDIDATOS=20`, `KB_TOP_K=3` e `KB_LIMIAR=-0.019` (escala do reranker). O limiar foi a sugestão da calibração reranker registrada em `results/calibracao_rerank.json`; o reranker usa logits e pode produzir valores negativos.
+- Concordância mockada do juiz: fidelidade `1.00` e relevância `1.00` (n = 10). As notas de grupo usadas foram marcadas como não reais e as justificativas foram revisadas contra as políticas, não produzidas pelo gateway. Não houve mudança de rubrica registrada nesta execução. Essa concordância não atende como calibração real da entrega.
+- Saída registrada do `regressao.py`: **LIBERADO**. Correção: `0.238 -> 0.238` (`+0.000`, tolerância `0.02`); nenhuma pergunta piorada; nenhum fato proibido. Fidelidade não entrou no gate porque não foi medida com juiz real.
 
 Saída do `calibrar.py --score rerank`:
 
 ```
-(cole aqui)
+Coleção quantum_kb · status = vigente · KB_TOP_K=3 · KB_LIMIAR=0.854
+Score: reranker sobre 20 candidatos da busca híbrida.
+
+Hit@1: 18/20
+Hit@3: 19/20
+Hit@5: 19/20
+
+Faixas registradas: com resposta -3.918 a 10.669; sem resposta -3.448 a -0.517
+Limiar sugerido: -0.019
+Limiar escolhido no .env para a execução mockada/local: -0.019
 ```
 
 ### Limitações do v3
 
 | # | Limitação observada | Camada que falhou (busca, reranker, prompt ou avaliação) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O gateway/LLM real apresentou 404/429 e impediu calibração e avaliação reais do juiz. | avaliação |
+| 2 | O reranker ficou em ~1919.9 ms/pergunta na comparação registrada, muito acima das demais buscas. | reranker |
+| 3 | Os testes funcionais disponíveis tiveram muitas respostas de falha humana/gateway e não demonstram ganho real de resposta certa entre v2 e v3. | integração |

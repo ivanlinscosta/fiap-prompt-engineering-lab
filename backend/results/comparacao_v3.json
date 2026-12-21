@@ -1,0 +1,4130 @@
+{
+ "gerado_em": "2026-12-21 19:54",
+ "k": 3,
+ "candidatos": 20,
+ "colecao": "quantum_kb",
+ "resultados": [
+  {
+   "colecao": "v2",
+   "estrategia": "v2",
+   "filtro_vigente": true,
+   "chunks": 47,
+   "palavras_por_chunk": 61.9,
+   "hit3_evidencia": 0.923,
+   "mrr": 0.805,
+   "tokens_por_pergunta": 322,
+   "desatualizados_top3": 0,
+   "perguntas": [
+    {
+     "id": "q01",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 295,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.9239
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8989
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8977
+      }
+     ]
+    },
+    {
+     "id": "q02",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 295,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.3",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.898
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.871
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8689
+      }
+     ]
+    },
+    {
+     "id": "q03",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 272,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.9321
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8899
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8809
+      }
+     ]
+    },
+    {
+     "id": "q04",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 644,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.9183
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8885
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8793
+      }
+     ]
+    },
+    {
+     "id": "q05",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 292,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.9236
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8923
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8705
+      }
+     ]
+    },
+    {
+     "id": "q06",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 312,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.899
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8815
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8761
+      }
+     ]
+    },
+    {
+     "id": "q07",
+     "armadilha": "regra_curta",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 240,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.8809
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.3",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8474
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8357
+      }
+     ]
+    },
+    {
+     "id": "q08",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 183,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8513
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8329
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "1.3",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.8283
+      }
+     ]
+    },
+    {
+     "id": "q09",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 292,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.9045
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8848
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8619
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 299,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "3.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8894
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.859
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8522
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 648,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.914
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "1.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8724
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.868
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 578,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "1.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8983
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8962
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.8845
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 666,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.9264
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "1.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.906
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.9031
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 156,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.9313
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.8424
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8327
+      }
+     ]
+    },
+    {
+     "id": "q15",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 241,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8851
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8781
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.864
+      }
+     ]
+    },
+    {
+     "id": "g01",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 295,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.9086
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8872
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8863
+      }
+     ]
+    },
+    {
+     "id": "g02",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 254,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8793
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8666
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.853
+      }
+     ]
+    },
+    {
+     "id": "g03",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 296,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8861
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8806
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8798
+      }
+     ]
+    },
+    {
+     "id": "g04",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 238,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "2.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8977
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8948
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8504
+      }
+     ]
+    },
+    {
+     "id": "g05",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 292,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.889
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8885
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "3.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.868
+      }
+     ]
+    },
+    {
+     "id": "g06",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 259,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.8928
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.8741
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.858
+      }
+     ]
+    },
+    {
+     "id": "g08",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 254,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8652
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8544
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "1.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8493
+      }
+     ]
+    },
+    {
+     "id": "g09",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 231,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8633
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8329
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.8313
+      }
+     ]
+    },
+    {
+     "id": "g10",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 207,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.9078
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.8573
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8569
+      }
+     ]
+    },
+    {
+     "id": "r01",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 6,
+     "hit3": false,
+     "rr": 0.16666666666666666,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 225,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.2",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8805
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.877
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "1.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.8727
+      }
+     ]
+    },
+    {
+     "id": "r02",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 648,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.91
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "1.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8876
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8708
+      }
+     ]
+    },
+    {
+     "id": "r03",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 3,
+     "hit3": true,
+     "rr": 0.3333333333333333,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 250,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8522
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.8417
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8385
+      }
+     ]
+    },
+    {
+     "id": "r04",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 320,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.8591
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.8567
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8565
+      }
+     ]
+    },
+    {
+     "id": "r05",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 3,
+     "hit3": true,
+     "rr": 0.3333333333333333,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 241,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "1.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.8797
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.2",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8715
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8659
+      }
+     ]
+    },
+    {
+     "id": "r06",
+     "armadilha": "conversa",
+     "tem_resposta": true,
+     "posicao_evidencia": 10,
+     "hit3": false,
+     "rr": 0.1,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 250,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.8717
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.86
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.8573
+      }
+     ]
+    }
+   ],
+   "ms_por_pergunta": 45.9
+  },
+  {
+   "colecao": "bm25",
+   "estrategia": "bm25",
+   "filtro_vigente": true,
+   "chunks": 47,
+   "palavras_por_chunk": 61.9,
+   "hit3_evidencia": 0.731,
+   "mrr": 0.686,
+   "tokens_por_pergunta": 306,
+   "desatualizados_top3": 0,
+   "perguntas": [
+    {
+     "id": "q01",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 342,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 7.8767
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.4545
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 3.6836
+      }
+     ]
+    },
+    {
+     "id": "q02",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 7,
+     "hit3": false,
+     "rr": 0.14285714285714285,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 314,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 5.6432
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.5995
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.2",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 5.286
+      }
+     ]
+    },
+    {
+     "id": "q03",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 338,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 22.4783
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 8.667
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 7.8315
+      }
+     ]
+    },
+    {
+     "id": "q04",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 273,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 9.3989
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 5.2742
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 4.874
+      }
+     ]
+    },
+    {
+     "id": "q05",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 301,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 9.1823
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 8.3136
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 8.1145
+      }
+     ]
+    },
+    {
+     "id": "q06",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 404,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 10.2764
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 3.766
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 3.6914
+      }
+     ]
+    },
+    {
+     "id": "q07",
+     "armadilha": "regra_curta",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 37,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 9.6618
+      }
+     ]
+    },
+    {
+     "id": "q08",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 283,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 4.8309
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 3.2678
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.6603
+      }
+     ]
+    },
+    {
+     "id": "q09",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 302,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 9.8661
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 7.2213
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 7.0627
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 261,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 7.7899
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "3.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 5.2376
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 4.8036
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 475,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 15.5162
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 10.5121
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 8.6104
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 449,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 11.7093
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 7.2164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 7.0958
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 423,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 14.2668
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 10.3005
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.3",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 9.4496
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 182,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 23.9575
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 7.4092
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "2.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.5621
+      }
+     ]
+    },
+    {
+     "id": "q15",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 329,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "2.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.1894
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 4.5922
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 4.3858
+      }
+     ]
+    },
+    {
+     "id": "g01",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 338,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 3.9674
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.7011
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "1.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.6842
+      }
+     ]
+    },
+    {
+     "id": "g02",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 270,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 6.9318
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 6.5092
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "1.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 4.7201
+      }
+     ]
+    },
+    {
+     "id": "g03",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 256,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 7.482
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 5.6269
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.2552
+      }
+     ]
+    },
+    {
+     "id": "g04",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 284,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.6523
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "2.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 5.1412
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 4.9734
+      }
+     ]
+    },
+    {
+     "id": "g05",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 3,
+     "hit3": true,
+     "rr": 0.3333333333333333,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 297,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 7.1617
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 5.7626
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 5.685
+      }
+     ]
+    },
+    {
+     "id": "g06",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 7,
+     "hit3": false,
+     "rr": 0.14285714285714285,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 229,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 8.7009
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 8.6718
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 8.3238
+      }
+     ]
+    },
+    {
+     "id": "g08",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 312,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 5.8733
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 3.5161
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.3",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 3.5084
+      }
+     ]
+    },
+    {
+     "id": "g09",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 4,
+     "hit3": false,
+     "rr": 0.25,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 233,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 7.3163
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 6.3647
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.5",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 4.2834
+      }
+     ]
+    },
+    {
+     "id": "g10",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 300,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 13.9319
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 5.1147
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 4.3271
+      }
+     ]
+    },
+    {
+     "id": "r01",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 312,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 5.737
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 5.3453
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 2.6107
+      }
+     ]
+    },
+    {
+     "id": "r02",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 382,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 12.3471
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 6.9023
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "1.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 6.1056
+      }
+     ]
+    },
+    {
+     "id": "r03",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 421,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 5.3402
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 4.7334
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.8227
+      }
+     ]
+    },
+    {
+     "id": "r04",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 6,
+     "hit3": false,
+     "rr": 0.16666666666666666,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 218,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.7942
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 2.4547
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 2.2685
+      }
+     ]
+    },
+    {
+     "id": "r05",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 7,
+     "hit3": false,
+     "rr": 0.14285714285714285,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 239,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 5.1649
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.2",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 4.2101
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "1.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 4.1437
+      }
+     ]
+    },
+    {
+     "id": "r06",
+     "armadilha": "conversa",
+     "tem_resposta": true,
+     "posicao_evidencia": 6,
+     "hit3": false,
+     "rr": 0.16666666666666666,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 381,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 6.7676
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 3.3051
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 3.2297
+      }
+     ]
+    }
+   ],
+   "ms_por_pergunta": 0.4
+  },
+  {
+   "colecao": "hibrido",
+   "estrategia": "hibrido",
+   "filtro_vigente": true,
+   "chunks": 47,
+   "palavras_por_chunk": 61.9,
+   "hit3_evidencia": 0.846,
+   "mrr": 0.734,
+   "tokens_por_pergunta": 300,
+   "desatualizados_top3": 0,
+   "perguntas": [
+    {
+     "id": "q01",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 342,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q02",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 310,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.3",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q03",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 317,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q04",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 288,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q05",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 263,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q06",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 336,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q07",
+     "armadilha": "regra_curta",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 158,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.3",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q08",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 260,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q09",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 291,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 277,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "3.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "3.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 407,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 317,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "1.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 818,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 129,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "q15",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 244,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "2.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g01",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 342,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g02",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 246,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g03",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 247,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g04",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 240,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "2.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "2.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g05",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 4,
+     "hit3": false,
+     "rr": 0.25,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 265,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.4",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g06",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 196,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g08",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 4,
+     "hit3": false,
+     "rr": 0.25,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 316,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g09",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 251,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "g10",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 210,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "r01",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 3,
+     "hit3": true,
+     "rr": 0.3333333333333333,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 310,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.2",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "r02",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 407,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "r03",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 427,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "r04",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 279,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "r05",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 6,
+     "hit3": false,
+     "rr": 0.16666666666666666,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 232,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "1.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.2",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    },
+    {
+     "id": "r06",
+     "armadilha": "conversa",
+     "tem_resposta": true,
+     "posicao_evidencia": 11,
+     "hit3": false,
+     "rr": 0.09090909090909091,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 284,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "3.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 0.0164
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.0161
+      }
+     ]
+    }
+   ],
+   "ms_por_pergunta": 51.7
+  },
+  {
+   "colecao": "hibrido_rerank",
+   "estrategia": "hibrido_rerank",
+   "filtro_vigente": true,
+   "chunks": 47,
+   "palavras_por_chunk": 61.9,
+   "hit3_evidencia": 0.923,
+   "mrr": 0.861,
+   "tokens_por_pergunta": 359,
+   "desatualizados_top3": 0,
+   "perguntas": [
+    {
+     "id": "q01",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 333,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 7.4242
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 6.2542
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 4.5485
+      }
+     ]
+    },
+    {
+     "id": "q02",
+     "armadilha": "versao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 276,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.3",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.2718
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.3",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 1.861
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "2.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -4.2324
+      }
+     ]
+    },
+    {
+     "id": "q03",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 630,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 10.6693
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.3",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 10.3566
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 1.0987
+      }
+     ]
+    },
+    {
+     "id": "q04",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 274,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 8.3237
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 8.0531
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.7021
+      }
+     ]
+    },
+    {
+     "id": "q05",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 282,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.3453
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "6.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 5.3161
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -0.2239
+      }
+     ]
+    },
+    {
+     "id": "q06",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 304,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 4.1881
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 3.2438
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 0.1905
+      }
+     ]
+    },
+    {
+     "id": "q07",
+     "armadilha": "regra_curta",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 172,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 0.478
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.7",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": -0.0264
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": -3.017
+      }
+     ]
+    },
+    {
+     "id": "q08",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 190,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": -3.4485
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "1.3",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": -3.6037
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": -3.713
+      }
+     ]
+    },
+    {
+     "id": "q09",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 304,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -0.5167
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -1.1954
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "1.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": -1.2083
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 277,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "3.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": -1.8209
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "3.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": -2.6858
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": -3.732
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "armadilha": "tabela",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 691,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 4.3792
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 3.8813
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 2.0242
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "armadilha": "excecao",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 725,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 2.7679
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 0.8608
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "1.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": -0.2365
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "armadilha": "prazos_parecidos",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 818,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 10.5282
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 10.2918
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 3.5801
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 175,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 10.2955
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.2",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 9.7012
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": -4.5915
+      }
+     ]
+    },
+    {
+     "id": "q15",
+     "armadilha": "sem_resposta",
+     "tem_resposta": false,
+     "posicao_evidencia": null,
+     "hit3": false,
+     "rr": 0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 256,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": -1.0581
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "1.2",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": -1.1428
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -1.3071
+      }
+     ]
+    },
+    {
+     "id": "g01",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 333,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 3.3797
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.6032
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 1.3467
+      }
+     ]
+    },
+    {
+     "id": "g02",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 274,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 4.0056
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.4934
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": -0.5686
+      }
+     ]
+    },
+    {
+     "id": "g03",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 236,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.2362
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 2.0125
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "4.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": -2.1649
+      }
+     ]
+    },
+    {
+     "id": "g04",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 253,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 1.6108
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "2.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": 1.3818
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "5.2",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.7737
+      }
+     ]
+    },
+    {
+     "id": "g05",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 3,
+     "hit3": true,
+     "rr": 0.3333333333333333,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 318,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 3.509
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 3.4483
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": 3.1002
+      }
+     ]
+    },
+    {
+     "id": "g06",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 291,
+     "top3": [
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 1.2715
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": 0.4737
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": -1.8847
+      }
+     ]
+    },
+    {
+     "id": "g08",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 7,
+     "hit3": false,
+     "rr": 0.14285714285714285,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 659,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": -2.6532
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "2.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -3.0529
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": -3.1734
+      }
+     ]
+    },
+    {
+     "id": "g09",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 237,
+     "top3": [
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": -3.9176
+      },
+      {
+       "doc": "quantum_security.md",
+       "secao": "3.1",
+       "versao": "1.1",
+       "status": "vigente",
+       "score": -4.2093
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.1",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": -5.5298
+      }
+     ]
+    },
+    {
+     "id": "g10",
+     "armadilha": "do_grupo",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 283,
+     "top3": [
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 6.3915
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.1",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": 5.4235
+      },
+      {
+       "doc": "quantum_shipping.md",
+       "secao": "2.2",
+       "versao": "2.0",
+       "status": "vigente",
+       "score": -0.7943
+      }
+     ]
+    },
+    {
+     "id": "r01",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 14,
+     "hit3": false,
+     "rr": 0.07142857142857142,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 268,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 1.9476
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.2",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 1.7033
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": 1.4095
+      }
+     ]
+    },
+    {
+     "id": "r02",
+     "armadilha": "nome_exato",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 691,
+     "top3": [
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 4.8075
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "2.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 4.4025
+      },
+      {
+       "doc": "quantum_care.md",
+       "secao": "3.1",
+       "versao": "1.0",
+       "status": "vigente",
+       "score": 2.3497
+      }
+     ]
+    },
+    {
+     "id": "r03",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 3,
+     "hit3": true,
+     "rr": 0.3333333333333333,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 324,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "1.2",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": -4.7222
+      },
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": -5.9015
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": -6.1795
+      }
+     ]
+    },
+    {
+     "id": "r04",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 312,
+     "top3": [
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": 0.2699
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "4.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -0.4724
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.1",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -0.6107
+      }
+     ]
+    },
+    {
+     "id": "r05",
+     "armadilha": "giria",
+     "tem_resposta": true,
+     "posicao_evidencia": 1,
+     "hit3": true,
+     "rr": 1.0,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 286,
+     "top3": [
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": -0.8873
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "3.1",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": -1.6411
+      },
+      {
+       "doc": "quantum_damage.md",
+       "secao": "2.3",
+       "versao": "1.4",
+       "status": "vigente",
+       "score": -4.0773
+      }
+     ]
+    },
+    {
+     "id": "r06",
+     "armadilha": "conversa",
+     "tem_resposta": true,
+     "posicao_evidencia": 2,
+     "hit3": true,
+     "rr": 0.5,
+     "substituido_em": null,
+     "desatualizados_top3": 0,
+     "tokens_contexto": 284,
+     "top3": [
+      {
+       "doc": "quantum_warranty.md",
+       "secao": "2.1",
+       "versao": "2.1",
+       "status": "vigente",
+       "score": -6.3659
+      },
+      {
+       "doc": "quantum_returns.md",
+       "secao": "3.3",
+       "versao": "3.2",
+       "status": "vigente",
+       "score": -6.9633
+      },
+      {
+       "doc": "quantum_faq.md",
+       "secao": "1.6",
+       "versao": "4.0",
+       "status": "vigente",
+       "score": -7.1948
+      }
+     ]
+    }
+   ],
+   "ms_por_pergunta": 3954.0
+  }
+ ]
+}
