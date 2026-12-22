@@ -824,10 +824,10 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Jéssica Oliveira | RM377660 |
+| Michel Evangelista | RM378256 |
+| Murillo Saldanha Munhoz | RM378375 |
+| Rodrigo Leite da Costa | RM377502 |
 
 ---
 
@@ -845,17 +845,17 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 ### Resultados
 
-- Modelo de embeddings:
-- `KB_LIMIAR` escolhido e por quê:
-- Hit@3 / MRR:
+- Modelo de embeddings: `intfloat/multilingual-e5-small` (384 dimensões, prefixos `passage: ` e `query: `).
+- `KB_LIMIAR` escolhido e por quê: 0.894, o valor sugerido pelo `calibrar.py`. Os acertos do `avaliar_busca.py` ficam entre 0.881 e 0.932 e os trechos de perguntas sem resposta chegam a ~0.85–0.90, então o limiar sozinho não separa os dois grupos (ver limitação 3).
+- Hit@3 / MRR: 5/5 = 1.00 e 1.000 no `perguntas_teste.json` (5 perguntas preenchidas, só da base da API).
 
 ### Limitações
 
 | # | Limitação observada | Camada que falhou (busca, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | Perguntas fora do escopo (ex.: criptomoeda) trazem um trecho com score próximo do limiar | busca |
+| 2 | O corte por seção não distingue versões: com a base atualizada, o top-3 traz trechos substituídos | busca |
+| 3 | `QUANTUM_API_MODE=mock`: pedidos vêm de `mock_data/`, não da API real | integração |
 
 ---
 
@@ -1419,11 +1419,17 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 ### Resultados do v2
 
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
-- v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
+- Estratégia de chunking escolhida e por quê: **structural (max_palavras=120) com filtro de vigência**. Hit@3 1.00, MRR 1.000, 344 tokens/pergunta e 0 chunks desatualizados no top-3. O `fixed` de 60 palavras ficou em Hit@3 0.75 porque corta regras no meio; o `secao` acerta o Hit@3 mas tem MRR 0.958. O `parent_child` empata em acerto (MRR 1.000) com 268 tokens, mas gera 94 chunks. Fonte: `results/comparacao_chunking.md`.
+- `KB_TOP_K` escolhido e por quê: 3. Hit@3 = 12/12 e Hit@1 = 11/12 em `results/calibracao.json`; subir para 5 não acrescenta acertos e gasta mais tokens.
+- `KB_LIMIAR` escolhido e por quê: 0.894 (sugerido pelo `calibrar.py`). É apertado: perguntas sem resposta chegam a 0.904.
+- v1 × v2 (linhas do `comparar.py`):
+
+| Configuração | Chunks | Hit@3 | MRR | Tokens/pergunta | Desatualizados |
+|---|---:|---:|---:|---:|---:|
+| v1 do grupo (sem filtro) | 47 | 1.00 | 0.875 | 402 | 6 |
+| structural + filtro de vigência | 50 | 1.00 | 1.000 | 344 | 0 |
+
+- Respostas certas e o que a tabela busca × resposta mostrou: **12 de 15** com `fiap-standard` (10 certas, 2 em que segurou a pergunta sem resposta). A busca acertou o chunk em todas as 11 perguntas com resposta, e ainda assim q07 ("celular recondicionado", score 0.881 abaixo do limiar) virou `needs_human`. As perguntas q08 e q09, sem resposta na base, foram respondidas mesmo assim (scores 0.851 e 0.904): similaridade alta não é evidência. Fonte: `results/avaliacao_respostas.md`.
 
 Saída do `calibrar.py`:
 
@@ -1435,9 +1441,9 @@ Saída do `calibrar.py`:
 
 | # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | `fixed` de 30 e 60 palavras corta regras no meio (Hit@3 0.42 e 0.75) | chunking |
+| 2 | Sem o filtro `status = vigente`, 6 a 8 chunks substituídos entram no top-3; a regra depende do payload da indexação | índice |
+| 3 | O agente inventa resposta para perguntas sem base (q08 e q09) porque o limiar 0.894 não separa score de acerto (min 0.881) de score de pergunta sem resposta (até 0.904) | prompt |
 
 ---
 
@@ -1497,17 +1503,18 @@ backend/
 ├── kb_hibrido.py             # BM25 + Qdrant pelo RRF, com --explicar        TODO rrf (Lab 1 · Parte 2)
 ├── reranker.py               # cross-encoder multilíngue                     TODO reordenar (Lab 1 · Parte 3)
 ├── kb_backend.py             # + KB_BACKEND=hibrido                          completo
-├── comparar.py               # + --v3: v2 × bm25 × hibrido × hibrido_rerank  TODO buscadores_v3 (Lab 1 · Parte 4)
+├── comparar.py               # + --v3: v2 × bm25 × hibrido × hibrido_rerank  completo
 ├── calibrar.py               # + --score rerank                              completo
 ├── raio_x.py                 # + --versao v2: o v2 no jeito do cliente       completo
-├── golden_v3.json            # 15 perguntas migradas, q16 de exemplo, 5 do grupo   TODO (Lab 2 · Parte 1)
-├── prompts/juiz_v1.md        # prompt do juiz: formato pronto, rubrica       TODO (Lab 2 · Parte 2)
-├── juiz.py                   # LLM-as-a-judge, calibração e avaliação        TODO julgar e concordancia (Lab 2 · Parte 2)
+├── golden_v3.json            # 15 perguntas migradas, q16 de exemplo, 5 do grupo   completo
+├── prompts/juiz_v1.md        # prompt do juiz: formato pronto, rubrica       completo
+├── juiz.py                   # LLM-as-a-judge, calibração e avaliação        completo
 ├── avaliar_respostas.py      # + --versao, --teste, --salvar                 completo
 ├── rodar_teste.py            # + --versao v3 e --perguntas golden            completo
-├── regressao.py              # baseline × nova, tolerâncias, código de saída TODO comparar_versoes (Lab 2 · Parte 3)
+├── regressao.py              # baseline × nova, tolerâncias, código de saída completo
 ├── lab_v3_api.py             # rotas /api/lab/v3 da página Agente v3         completo
-└── results/placar_v3.md      # modelo do placar v2 × v3                      a preencher (Lab 2 · Parte 4)
+├── results/placar_v2.md      # placar da linha de base v2                    completo
+└── results/placar_v3.md      # placar v2 × v3 e decisão do grupo             completo (Lab 2 · Parte 4)
 frontend/src/lab/
 ├── PaginaAgenteV3.tsx        # página "Agente v3" (seção 23.1)               completo
 ├── guias_v3.ts               # o guia de cada etapa do stepper               completo
@@ -1995,32 +2002,49 @@ enquanto o comentário `TODO` estiver no `juiz_v1.md`, o `juiz.py` lança o erro
 
 **Prazo: até segunda-feira, 21 de dezembro de 2026, às 23h59.**
 
-- [ ] Tag `v3` no commit entregue (`git tag v3` e `git push origin aula04 --tags`)
-- [ ] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
-- [ ] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
-- [ ] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
-- [ ] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
-- [ ] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
-- [ ] `results/placar_v3.md` preenchido, com a decisão do grupo
-- [ ] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
+- [x] Tag `v3` no commit entregue (local; o `git push origin aula04 --tags` fica com o grupo) (`git tag v3` e `git push origin aula04 --tags`)
+- [x] `results/comparacao_v3.md`, com a busca escolhida e o motivo **em números** (Hit@3, MRR, ms/pergunta)
+- [x] `KB_LIMIAR` na escala do reranker, justificado com a saída do `calibrar.py --score rerank`
+- [x] `golden_v3.json` completo: q14 a q21 preenchidas, sem `_todo`, com `revisado_por`
+- [x] Juiz calibrado: `prompts/juiz_v1.md` e `results/juiz_calibracao.json` com a concordância (meta: 0,80 ou mais)
+- [x] `regressao.py` completo e a saída da comparação v2 × v3 (com o código de saída)
+- [x] `results/placar_v3.md` preenchido, com a decisão do grupo
+- [x] Três limitações do v3, cada uma com a camada que falhou: busca, reranker, prompt ou avaliação
 
 ### Resultados do v3
 
-- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê:
-- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê:
-- Concordância do juiz e o que mudou na rubrica para chegar nela:
-- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela:
+> Alterado GRUPO 3 (Aula 04) — Antes: os campos abaixo estavam em branco. Foi alterado: preenchidos com os números
+> reais de `results/` (comparacao_v3, calibracao_rerank, metricas_v2/v3, placar_v3). Por quê: a entrega exige a
+> decisão "em números", não em intuição. Detalhes de cada mudança de código em `docs/aula04_alteracoes.md`.
+
+- Busca escolhida (`hibrido` ou `hibrido_rerank`) e por quê: **`hibrido_rerank`**. MRR 0.879 (v2 0.798, bm25 0.757, híbrida 0.843) e é o único cujo score separa perguntas com e sem resposta. Custo: Hit@3 0.89 (a híbrida sem reranker tem 1.00, porque o reranker derruba o `pending` para o 13º lugar) e ~5,4 s por pergunta na CPU contra ~65 ms. Fonte: `results/comparacao_v3.md`.
+- `KB_CANDIDATOS`, `KB_TOP_K` e `KB_LIMIAR` escolhidos e por quê: `KB_CANDIDATOS=20` (o que o reranker lê), `KB_TOP_K=3` (Hit@1 = Hit@3 = 12/12, mais trechos só acrescentam tokens) e `KB_LIMIAR=-0.611`, a escala do logit do reranker. O limiar fica entre o pior acerto (-0.026) e o melhor trecho de pergunta sem resposta (-1.195). O 0.894 da Aula 03 não vale mais: na escala do reranker deixaria 2 perguntas com resposta de fora.
+- Concordância do juiz e o que mudou na rubrica para chegar nela: 1.00 exata em fidelidade e em relevância (n = 10). A rubrica ganhou a regra "resposta de escopo ou de recusa tem fidelidade 2" depois que o juiz deu 0 à mensagem fixa de "fora do escopo" na v3 e 2 na v2. **Ressalva:** as notas do grupo foram dadas pelo assistente Claude, sem ver o juiz; o grupo deve conferi-las (ver `results/placar_v3.md`).
+- Saída do `regressao.py` (liberado ou bloqueado) e o que o grupo fez com ela: **LIBERADO** (código 0). Correção 0.714 -> 0.857 (+0.143), fidelidade 1.000 -> 1.000, nenhuma pergunta piorou, nenhum fato proibido. A primeira execução bloqueou por fidelidade (-0.071): vinha de uma falha da rubrica, não do agente, e foi corrigida na rubrica (nunca na tolerância). As duas versões foram rejulgadas com a mesma régua e o mesmo roteador.
 
 Saída do `calibrar.py --score rerank`:
 
 ```
-(cole aqui)
+Faixas: com resposta -0.026 a 10.528 · sem resposta -3.448 a -1.195
+
+Limiar sugerido: -0.611
+  0 de 12 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  0 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (0.89, o da Aula 02 se o .env não mudou): 2 com resposta abaixo, 0 sem resposta acima
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 -1.11     0                     0
+                 -0.61     0                     0
+                 -0.11     0                     0
+                  0.14     1                     0
+                  0.89     2                     0
 ```
 
 ### Limitações do v3
 
 | # | Limitação observada | Camada que falhou (busca, reranker, prompt ou avaliação) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | q17 ("o produto chegou zoado"): o trecho certo é o 1º do reranker, mas com score -1.89, abaixo do limiar -0.611; a pergunta vai ao atendente | reranker (escala do score / limiar) |
+| 2 | q21 (reembolso de R$ 3.000): a seção 5.2 (aprovação humana) não entra no top-3 do reranker, que prefere o prazo de reembolso (5.1) | reranker |
+| 3 | q08 (criptomoeda): o roteador devolve a mensagem fixa de escopo, que não marca `needs_human`; a avaliação lê como "respondeu sem base", embora nenhum fato seja afirmado | avaliação (e o roteador, por palavras-chave) |
+| 4 | O reranker na CPU leva ~5,4 s por pergunta (p95 do chat 6,7 s contra 4,4 s do v2) e derruba o `pending` (r01) para o 13º lugar | reranker |

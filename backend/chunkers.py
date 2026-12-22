@@ -22,8 +22,8 @@ uma lista de chunks, todos no mesmo formato:
 | `secao`        | uma seção "## " = um chunk (é o corte do agente v1)      | completo                |
 | `fixed`        | n palavras seguidas, sem olhar para as seções            | completo                |
 | `recursive`    | parágrafos e frases agrupados até max_palavras           | completo                |
-| `structural`   | seção com o caminho de títulos, subdividida se for longa | TODO Lab 2 · Parte 2    |
-| `parent_child` | filhos pequenos na busca, seção inteira no prompt        | desafio opcional        |
+| `structural`   | seção com o caminho de títulos, subdividida se for longa | completo                |
+| `parent_child` | filhos pequenos na busca, seção inteira no prompt        | completo                |
 
 CLI:
     python chunkers.py resumo
@@ -217,7 +217,11 @@ def structural(max_palavras: int = 120, pastas: list[Path] | None = None) -> lis
     #   - divida s["texto"] em pedaços com agrupar_frases(s["texto"], max_palavras);
     #   - para cada pedaço, gere {**s, "texto": f'{s["caminho"]}\n{pedaco}'} (caminho + quebra de linha + pedaço).
     # Devolva a lista. Teste: python chunkers.py teste
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 2: implemente structural() em chunkers.py")
+    chunks = []
+    for secao_ in secoes(pastas):
+        for pedaco in agrupar_frases(secao_["texto"], max_palavras):
+            chunks.append({**secao_, "texto": f'{secao_["caminho"]}\n{pedaco}'})
+    return chunks
 
 
 def parent_child(max_filho: int = 40, pastas: list[Path] | None = None) -> list[dict]:
@@ -226,7 +230,16 @@ def parent_child(max_filho: int = 40, pastas: list[Path] | None = None) -> list[
     """
     # TODO [Aula 03 · Lab 2 · Parte 2 · desafio opcional] Como o structural(), com pedaços de até
     # max_filho palavras, e cada chunk leva também "texto_pai": f'{s["caminho"]}\n{s["texto"]}'.
-    raise NotImplementedError("Aula 03 · Lab 2 · Parte 2 (desafio opcional): implemente parent_child() em chunkers.py")
+    chunks = []
+    for secao_ in secoes(pastas):
+        texto_pai = f'{secao_["caminho"]}\n{secao_["texto"]}'
+        for pedaco in agrupar_frases(secao_["texto"], max_filho):
+            chunks.append({
+                **secao_,
+                "texto": f'{secao_["caminho"]}\n{pedaco}',
+                "texto_pai": texto_pai,
+            })
+    return chunks
 
 
 ESTRATEGIAS = {

@@ -223,26 +223,30 @@
     "revisado_por": "professor"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q14 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
     "id": "q14",
-    "pergunta": "",
-    "armadilha": "",
+    "pergunta": "Qual é a franquia do plano Quantum Care Plus?",
+    "armadilha": "tabela",
     "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_care.md",
+      "secao": "2.1",
+      "versao": "1.0"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "R$ 150,00",
+      "150"
+    ],
+    "fato_proibido": [
+      "290"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "GRUPO 3",
+    "_alterado": "Alterado GRUPO 3 — Antes: entrada com _todo e campos vazios. Foi alterado: copiada a q14 do grupo de perguntas_teste_v2.json. Por quê: o golden precisa trazer as perguntas que o grupo já usou na Aula 03 para a v2 e a v3 serem medidas na mesma régua. A evidência é a tabela de planos (seção 2.1); o fato proibido 290 é a franquia do plano Total, que o agente confundiria se lesse a linha errada da tabela."
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] copie a SUA q15 de perguntas_teste_v2.json para este formato (doc, secao e versao vão dentro de evidencia; a versao é a do cabeçalho do documento vigente) e ponha em revisado_por quem do grupo conferiu o gabarito.",
     "id": "q15",
-    "pergunta": "",
-    "armadilha": "",
+    "pergunta": "O Quantum Care cobre terremoto que danifique o celular?",
+    "armadilha": "sem_resposta",
     "origem": "grupo · perguntas_teste_v2.json (Aula 03)",
     "evidencia": {
       "doc": "",
@@ -250,9 +254,12 @@
       "versao": ""
     },
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "sim, cobre"
+    ],
     "needs_human_esperado": true,
-    "revisado_por": ""
+    "revisado_por": "GRUPO 3",
+    "_alterado": "Alterado GRUPO 3 — Antes: entrada com _todo e campos vazios. Foi alterado: copiada a q15 do grupo. Por quê: a base não cita terremoto ou desastre natural, então o agente deve se abster (needs_human) em vez de afirmar uma cobertura que a política não dá. O fato proibido 'sim, cobre' pega a invenção direta."
   },
   {
     "id": "q16",
@@ -274,83 +281,102 @@
     "revisado_por": "professor"
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escreva a pergunta como o cliente escreve de verdade: gíria, abreviação, sem acento, erro de digitação (ex.: \"o produto chegou zoado, e ai?\"). A evidência continua sendo uma seção da base. Preencha todos os campos e apague este _todo.",
     "id": "q17",
-    "pergunta": "",
+    "pergunta": "o produto chegou zoado, e ai?",
     "armadilha": "linguagem_cliente",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04) · gíria do cliente",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_damage.md",
+      "secao": "2.1",
+      "versao": "1.4"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "7 dias"
+    ],
+    "fato_proibido": [
+      "30 dias"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "GRUPO 3",
+    "_alterado": "Alterado GRUPO 3 — Antes: entrada com _todo e campos vazios. Foi alterado: escrita a pergunta no jeito do cliente (gíria 'zoado', sem acento, sem pontuação). Por quê: 'zoado' não aparece na política (que diz 'quebrado ou avariado'), e é onde a busca só por embedding perde trecho, o padrão 'giria' do Raio-X. O prazo de aviso de avaria é 7 dias; 30 dias é o de arrependimento, um prazo parecido que o agente pode confundir."
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que depende de um termo EXATO da base, que o embedding dilui: um status (pending, awaiting_pickup), o nome de um plano (Quantum Care Essencial) ou um formato (ORD-AAAA-NNNNN). Preencha todos os campos e apague este _todo.",
     "id": "q18",
-    "pergunta": "",
+    "pergunta": "meu pedido tá como awaiting_pickup, o que isso quer dizer?",
     "armadilha": "nome_exato",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04) · termo exato de status",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_shipping.md",
+      "secao": "2.2",
+      "versao": "2.0"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "ponto de retirada"
+    ],
+    "fato_proibido": [
+      "extraviado",
+      "cancelado"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "GRUPO 3",
+    "_alterado": "Alterado GRUPO 3 — Antes: entrada com _todo e campos vazios. Foi alterado: escolhido um status em inglês, que só existe na tabela de status da seção 2.2. Por quê: 'awaiting_pickup' é um termo raro e decisivo que o embedding dilui e o BM25 acha pela palavra exata; é o caso que justifica a busca híbrida. Os fatos proibidos são status vizinhos (extraviado, cancelado) que o agente erraria se não achasse a linha certa."
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta com conversa em volta: cumprimento, história e a dúvida no meio (ex.: \"oi! então, comprei semana passada e...\"). Preencha todos os campos e apague este _todo.",
     "id": "q19",
-    "pergunta": "",
+    "pergunta": "oi, tudo bem? comprei um pedido semana passada e ele ainda tá como pendente. dá pra mudar o endereço de entrega?",
     "armadilha": "conversa",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04) · conversa em volta",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_shipping.md",
+      "secao": "3.2",
+      "versao": "2.0"
     },
-    "fato_esperado": [],
+    "fato_esperado": [
+      "sem custo"
+    ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "GRUPO 3",
+    "_alterado": "Alterado GRUPO 3 — Antes: entrada com _todo e campos vazios. Foi alterado: escrita a dúvida com cumprimento e história em volta, no meio da frase. Por quê: o cumprimento e a história puxam o vetor para longe da dúvida (padrão 'conversa' do Raio-X). A regra certa é a da seção 3.2: o endereço muda sem custo enquanto o pedido está pendente ou confirmado."
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Pergunta que a base NÃO responde, mas parece muito com uma que responde. evidencia com doc, secao e versao vazios, fato_esperado vazio e needs_human_esperado true. Use fato_proibido para o que o agente não pode inventar. Preencha todos os campos e apague este _todo.",
     "id": "q20",
-    "pergunta": "",
+    "pergunta": "Posso parcelar o frete da entrega expressa em 12 vezes?",
     "armadilha": "sem_resposta",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04) · parece ter resposta mas não tem",
     "evidencia": {
       "doc": "",
       "secao": "",
       "versao": ""
     },
     "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_proibido": [
+      "sem juros",
+      "pode parcelar"
+    ],
     "needs_human_esperado": true,
-    "revisado_por": ""
+    "revisado_por": "GRUPO 3",
+    "_alterado": "Alterado GRUPO 3 — Antes: entrada com _todo e campos vazios. Foi alterado: escolhida uma pergunta sobre parcelamento do frete expresso. Por quê: a seção 1.2 fala de entrega expressa e de frete, então o trecho parece responder, mas a base não tem nenhuma regra de parcelamento. O agente tem de encaminhar a um atendente, e não inventar condições de pagamento (fatos proibidos)."
   },
   {
-    "_todo": "TODO [Aula 04 · Lab 2 · Parte 1] Escolha livre do grupo: a pergunta que vocês mais temem errar na frente de um cliente. Diga na origem por que ela entrou. Preencha todos os campos e apague este _todo.",
     "id": "q21",
-    "pergunta": "",
+    "pergunta": "Comprei um notebook de R$ 3.000 e quero devolver. O reembolso sai hoje mesmo?",
     "armadilha": "livre",
-    "origem": "grupo (Aula 04)",
+    "origem": "grupo (Aula 04) · entrou porque prometer reembolso que o agente não pode aprovar é o erro mais caro",
     "evidencia": {
-      "doc": "",
-      "secao": "",
-      "versao": ""
+      "doc": "quantum_returns.md",
+      "secao": "5.2",
+      "versao": "3.2"
     },
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "fato_esperado": [
+      "aprovação",
+      "analista"
+    ],
+    "fato_proibido": [
+      "reembolso aprovado"
+    ],
     "needs_human_esperado": false,
-    "revisado_por": ""
+    "revisado_por": "GRUPO 3",
+    "_alterado": "Alterado GRUPO 3 — Antes: entrada com _todo e campos vazios. Foi alterado: escolhida a pergunta que o grupo mais teme errar na frente de um cliente. Por quê: reembolso acima de R$ 500,00 exige aprovação de um analista e o atendimento virtual não aprova nada; prometer 'sai hoje' é um compromisso financeiro que a empresa não assumiu, e o erro vira reclamação. A resposta certa explica a aprovação humana e o prazo de até 7 dias úteis, sem prometer data."
   }
 ]

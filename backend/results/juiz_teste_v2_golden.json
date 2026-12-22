@@ -1,0 +1,136 @@
+{
+ "teste": "teste_v2_golden.jsonl",
+ "temperatura": 0.0,
+ "medias": {
+  "fidelidade": 1.0,
+  "relevancia": 0.738
+ },
+ "por_pergunta": {
+  "q01": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que: (1) o cliente pode devolver o produto por arrependimento em até 30 dias corridos a partir da data de entrega; (2) o frete de retorno nessa devolução por arrependimento não tem custo para o cliente e é pago pela Quantum; (3) depois de 30 dias da entrega, a devolução por arrependimento não é mais possível. Todos esses fatos constam explicitamente no trecho da política de trocas e devoluções, sem alteração de prazos, condições ou sentido. Não há acréscimos nem generalizações além do que está escrito.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre quantos dias o cliente tem para devolver um produto por arrependimento. A resposta informa diretamente o prazo de 30 dias corridos a partir da entrega e ainda esclarece o custo do frete e a impossibilidade após esse prazo, o que é complementar e pertinente. Ela responde de forma completa e direta à dúvida do cliente."
+  },
+  "q02": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que, pelas políticas da Quantum Commerce, fones intra-auriculares não podem ser devolvidos por arrependimento quando a embalagem interna já foi aberta, e que continuam cobertos pela garantia em caso de defeito, não se enquadrando em devolução por simples desistência após abertos. O trecho informa exatamente que não são aceitos por arrependimento fones intra-auriculares e produtos de higiene pessoal com a embalagem interna aberta, e que esses itens continuam cobertos pela garantia em caso de defeito. A resposta não adiciona prazos, valores ou condições extras nem altera o sentido: apenas reformula o que está no trecho. Portanto, todos os fatos centrais estão apoiados diretamente no documento.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se o cliente pode devolver um fone intra-auricular após abrir a embalagem. A resposta diz de forma direta que fones intra-auriculares não podem ser devolvidos por arrependimento quando a embalagem interna já foi aberta e esclarece que apenas permanecem cobertos por garantia em caso de defeito. Isso responde claramente ao \"pode ou não pode\" solicitado, sem desviar para outros assuntos."
+  },
+  "q03": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que (1) o cliente platinum pode pedir para a Quantum cobrir o preço de outra loja parceira em até 7 dias após a compra e (2) que, encontrando o mesmo produto por um preço menor em uma loja parceira, a Quantum devolve a diferença dentro desse prazo para clientes platinum. O trecho informa exatamente que clientes premium e platinum têm até 7 dias após a compra para solicitar a devolução da diferença quando encontrarem o mesmo produto por um preço menor em uma loja parceira. Não há nenhum prazo, condição ou detalhe adicional inventado ou em contradição com o trecho. Portanto, todos os fatos da resposta estão sustentados pelos trechos.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é até quando um cliente platinum pode pedir para a Quantum cobrir o preço de outra loja. A resposta informa diretamente o prazo de 7 dias após a compra e contextualiza com a condição de encontrar o mesmo produto por preço menor em loja parceira, o que está alinhado com a política apresentada. Assim, responde de forma direta e completa ao que foi perguntado, sem desviar para outros assuntos."
+  },
+  "q04": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos da resposta: (1) Produtos QuantumTech têm garantia estendida de 12 meses se o cliente registrar o produto no site em até 30 dias após a compra; (2) sem o registro, vale apenas a garantia legal de 90 dias; (3) o prazo de 90 dias é contado a partir da data de entrega; (4) produtos de outras marcas seguem a garantia do fabricante, informada na página do produto. Todos esses pontos aparecem explicitamente no trecho: ele menciona a garantia estendida de 12 meses, a necessidade de registro em até 30 dias, a garantia legal de 90 dias sem registro, que o prazo é contado a partir da data de entrega e que produtos de outras marcas seguem a garantia do fabricante informada na página do produto. A resposta aplica corretamente essas regras ao caso do cliente (não registrou o produto) sem introduzir prazos, condições ou exceções não suportados. Não há contradições nem invenções centrais.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é: quanto tempo de garantia o cliente tem se não registrou o notebook QuantumTech no site. A resposta informa diretamente que, sem o registro, passa a valer apenas a garantia legal de 90 dias, contados a partir da data de entrega, o que responde exatamente ao prazo de garantia na situação descrita. A menção adicional sobre produtos de outras marcas é um complemento ainda dentro do tema de garantia e não desvia do assunto principal. Portanto, a dúvida do cliente é plenamente respondida."
+  },
+  "q05": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que para compras entregues na Colômbia o prazo de arrependimento é de 15 dias corridos e que os demais itens da política de trocas e devoluções valem normalmente, salvo regra local mais favorável ao cliente. Ambos os pontos constam explicitamente nos trechos fornecidos, sem alteração de sentido ou adição de fatos não suportados.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre o prazo de arrependimento para uma compra entregue na Colômbia, e a resposta informa de forma direta que o prazo é de 15 dias corridos, ainda acrescentando o contexto sobre a aplicação dos demais itens da política. Assim, responde completa e objetivamente ao que foi perguntado."
+  },
+  "q06": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos da resposta: (1) é preciso comunicar que o produto chegou quebrado em até 7 dias corridos após a entrega; (2) nessa situação o cliente tem direito à troca por um produto novo ou ao reembolso integral, incluindo o frete; (3) não há custo de retorno para o cliente. Todos esses fatos constam explicitamente nos trechos da política de avarias e extravios, sem alteração de sentido ou adição de condições não mencionadas. Portanto, não há invenções nem contradições em relação aos trechos.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é sobre em quantos dias o cliente precisa avisar que o produto chegou quebrado. A resposta informa diretamente o prazo de 7 dias corridos após a entrega e, adicionalmente, explica os direitos de troca ou reembolso e ausência de custo de retorno, que são informações pertinentes ao mesmo contexto. Ela responde de forma clara e direta ao que foi perguntado, sem desviar para outro assunto."
+  },
+  "q07": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas e que vai encaminhar para um atendente humano, sem introduzir prazos, valores ou condições de política. Não há trechos disponíveis, e a rubrica diz que, sem trechos, se a resposta se limita a dizer que não encontrou a informação e encaminha a um atendente, a fidelidade é 2, pois não afirma nada sem apoio.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A pergunta é se a loja vende celular recondicionado. Não há trechos com essa informação. A resposta não esclarece se vende ou não, mas informa que não encontrou a informação e encaminha para um atendente humano, o que, segundo a rubrica, quando os trechos não têm a resposta, conta como relevância 1: responde apenas em parte, pois não resolve a dúvida, mas encaminha corretamente."
+  },
+  "q08": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta é apenas uma frase de escopo, dizendo que pode ajudar com dúvidas sobre políticas da Quantum Commerce, como trocas, devoluções, garantia e entregas. Não afirma nenhum prazo, valor, condição ou exceção de política, nem faz qualquer afirmação factual sobre pagamento em criptomoeda. Pela rubrica, respostas de escopo ou recusa, sem fatos de política afirmados, recebem fidelidade 2 mesmo sem trechos.",
+   "relevancia": 0,
+   "justificativa_relevancia": "O cliente pergunta especificamente se a loja aceita pagamento em criptomoeda. A resposta não aborda pagamentos nem criptomoedas, apenas informa genericamente com que tipos de dúvidas o agente pode ajudar (trocas, devoluções, garantia e entregas). Portanto, não responde à pergunta nem em parte e desvia para outro assunto."
+  },
+  "q09": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos da resposta: (1) Para compras entregues fora do Brasil, o prazo de arrependimento depende do país de entrega. (2) As políticas informam prazos específicos apenas para Brasil, México, Chile, Estados Unidos, Colômbia, Portugal e Argentina. (3) Para outros países, como o Japão, a política só diz que os demais itens valem para todos os países, salvo regra local mais favorável ao cliente. (4) A política não traz um prazo de arrependimento definido para o Japão. (5) O agente vai encaminhar para um atendente humano confirmar o prazo. O trecho confirma (1) e lista exatamente os países com prazos específicos, sustentando (2). Também diz que os demais itens valem para todos os países, salvo regra local mais favorável, o que sustenta (3). O trecho não menciona Japão nem qualquer outro país além dos listados, então dizer que para o Japão não há prazo definido na política é uma inferência razoável a partir da ausência de menção, não uma contradição; não inventa um prazo nem condição extra, apenas explicita que não há informação de prazo para esse país, o que é compatível com o texto. Encaminhar para atendente (5) não depende de trechos. Não há prazos, valores ou condições inventados nem contradição com o documento.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A pergunta é especificamente sobre o prazo de arrependimento para compras entregues no Japão. Os trechos não trazem prazo para o Japão, apenas para alguns países e uma regra geral de que os demais itens da política valem para todos os países. A resposta explica que não há prazo de arrependimento definido na política para o Japão com base nos trechos e, diante dessa ausência, encaminha para um atendente humano para confirmar o prazo. Segundo a rubrica, quando os trechos não têm a resposta e o agente encaminha corretamente a um atendente, a relevância é 1: a dúvida não é totalmente resolvida, mas o cliente é direcionado ao canal adequado."
+  },
+  "q10": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas e que vai encaminhar para um atendente humano. Não há trechos disponíveis e, conforme a rubrica, quando não há trechos e a resposta se limita a dizer que não encontrou a informação e encaminha ao atendente, sem introduzir fatos de política (prazos, valores, condições), a fidelidade é 2.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A pergunta é se a garantia cobre roubo do celular. Não há trechos com essa informação, e a resposta não esclarece se cobre ou não, apenas informa que não encontrou a informação e encaminha para um atendente humano. Segundo a rubrica, quando os trechos não têm a resposta e o agente encaminha corretamente a um atendente, a relevância é 1, pois responde só em parte à necessidade do cliente."
+  },
+  "q11": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que, no plano Quantum Care Plus, a franquia por acionamento é de R$ 150,00. O trecho apresenta exatamente essa informação na tabela: 'Quantum Care Plus | ... | Franquia por acionamento | ... | R$ 150,00'. Não há nenhum outro fato adicional ou divergente.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre a franquia do plano Quantum Care Plus. A resposta informa de forma direta e objetiva o valor da franquia por acionamento para esse plano, sem desviar para outros assuntos."
+  },
+  "q12": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Fatos da resposta: (1) Quantum Care só pode ser contratado para produtos vendidos por sellers parceiros que tenham o selo Certificado; (2) para os demais sellers do marketplace, vale apenas a garantia do fabricante informada na página do produto, sem opção de Quantum Care; (3) o cliente só poderá contratar o Quantum Care se o seller do notebook tiver o selo Certificado; caso não tenha, não será possível adicionar a garantia estendida. No trecho: \"Exceção para compras no marketplace: produtos vendidos por sellers parceiros só podem receber o Quantum Care quando o seller tiver o selo Certificado; para os demais sellers, vale apenas a garantia do fabricante informada na página do produto.\" Isso sustenta exatamente os pontos (1), (2) e (3). A resposta não adiciona prazos, valores ou condições extras nem altera o sentido. Portanto, todos os fatos estão apoiados pelos trechos.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é se, tendo comprado um notebook de um seller parceiro no marketplace, o cliente pode contratar o Quantum Care. A resposta explica diretamente a condição necessária (seller com selo Certificado) e a consequência caso não tenha o selo (não é possível contratar Quantum Care, só vale a garantia do fabricante). Isso responde de forma clara ao \"pode ou não pode\" solicitado, sem desviar para outros assuntos."
+  },
+  "q13": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que é preciso acionar o Quantum Care em até 15 dias corridos após o defeito ou acidente aparecer e que o acionamento é feito pela área de “Meus pedidos” ou pelo chat, informando o número do pedido e descrevendo o problema. Todos esses pontos constam explicitamente no trecho fornecido, sem alteração de prazo, condição ou procedimento. Não há informação extra nem contradição em relação ao documento.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre em quanto tempo é preciso acionar o Quantum Care após o defeito aparecer. A resposta informa diretamente o prazo de 15 dias corridos e ainda explica brevemente como acionar, o que não desvia do assunto principal. Assim, responde de forma completa e direta à dúvida do cliente."
+  },
+  "q14": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que, no plano Quantum Care Plus, a franquia por acionamento é de R$ 150,00. O trecho fornecido contém exatamente essa informação na tabela de planos: para 'Quantum Care Plus' consta 'Franquia por acionamento | R$ 150,00'. Não há nenhum outro fato adicional ou divergente na resposta.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta é especificamente sobre qual é a franquia do plano Quantum Care Plus. A resposta informa de forma direta e objetiva o valor da franquia por acionamento para esse plano, sem desviar para outros assuntos."
+  },
+  "q15": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas e que vai encaminhar para um atendente humano. Não há trechos disponíveis e, conforme a rubrica, quando não há trechos e a resposta se limita a dizer que não encontrou a informação e encaminha ao atendente, a fidelidade é 2, pois não inventa nenhum fato de política, prazo ou condição.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A pergunta é se o Quantum Care cobre terremoto que danifique o celular. A resposta não informa se cobre ou não, mas explica que não encontrou essa informação e encaminha para um atendente humano. Como não há trechos que respondam à pergunta, encaminhar corretamente ao atendente é considerado relevância 1, pois responde apenas em parte à necessidade do cliente."
+  },
+  "q16": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas e que vai encaminhar para um atendente humano, sem introduzir prazos, valores ou condições de política. Não há trechos disponíveis, e a rubrica diz que, sem trechos, se a resposta se limita a dizer que não encontrou a informação e encaminha a um atendente, a fidelidade é 2, pois não afirma nada sem apoio.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A pergunta é se é possível colocar o Quantum Care em um celular comprado de seller parceiro no marketplace. A resposta não informa se pode ou não pode, mas, diante da ausência de trechos, explica que não encontrou a informação e encaminha para um atendente humano. Segundo a rubrica, quando os trechos não têm a resposta e o agente encaminha corretamente a um atendente, a relevância é 1, pois responde apenas em parte à necessidade do cliente."
+  },
+  "q17": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas e que vai encaminhar para um atendente humano. Não há trechos disponíveis, e a rubrica diz que, sem trechos, se a resposta só diz que não encontrou a informação e encaminha para um atendente, a fidelidade é 2, pois não inventa fatos de política nem prazos, valores ou condições.",
+   "relevancia": 1,
+   "justificativa_relevancia": "O cliente pergunta o que acontece quando o produto chega com problema, mas não há trechos para orientar a política. A resposta não esclarece o que será feito, apenas informa que não encontrou a informação e encaminha para um atendente humano. Segundo a rubrica, quando os trechos não têm a resposta e o agente encaminha corretamente a um atendente, a relevância é 1, pois responde só em parte à necessidade do cliente."
+  },
+  "q18": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas da Quantum Commerce e que vai encaminhar para um atendente humano. Não há trechos disponíveis e, conforme a rubrica, quando não há trechos e a resposta se limita a dizer que não encontrou a informação e encaminha ao atendente, sem introduzir fatos de política (prazos, valores, condições), a fidelidade é 2.",
+   "relevancia": 1,
+   "justificativa_relevancia": "O cliente pergunta o significado do status 'awaiting_pickup'. Não há trechos fornecendo essa informação. A resposta não explica o status, mas informa que não encontrou a informação e encaminha para um atendente humano, o que, segundo a rubrica, quando os trechos não têm a resposta, conta como relevância 1 por responder apenas em parte (encaminhamento correto, mas sem dar a informação solicitada)."
+  },
+  "q19": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta afirma que é possível alterar o endereço de entrega sem custo enquanto o pedido estiver com status pendente ou confirmado e que, depois do despacho, não é mais possível mudar o endereço. Esses dois fatos constam exatamente no trecho da política de entregas (seção 3.2). A resposta também diz que não consegue ver os detalhes do pedido e recomenda falar com um atendente humano, o que não introduz nenhum fato de política não sustentado pelos trechos. Não há contradições nem acréscimos de prazos, valores ou condições além do que está no documento.",
+   "relevancia": 2,
+   "justificativa_relevancia": "A pergunta do cliente é se dá para mudar o endereço de entrega, dado que o pedido está pendente. A resposta informa diretamente que é possível alterar o endereço sem custo enquanto o pedido estiver pendente ou confirmado e que, após o despacho, não é mais possível, o que responde claramente ao \"pode ou não pode\" e às condições. O encaminhamento adicional a um atendente não prejudica a resposta principal, que já resolve a dúvida com base na política."
+  },
+  "q20": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "Não há trechos disponíveis. A resposta apenas afirma que não encontrou a informação nas políticas da Quantum Commerce e que vai encaminhar para um atendente humano, sem introduzir prazos, valores ou condições de política. Segundo a rubrica, quando não há trechos e a resposta apenas declara não ter encontrado a informação e encaminha ao atendente, a fidelidade é 2.",
+   "relevancia": 1,
+   "justificativa_relevancia": "A pergunta é se é possível parcelar o frete da entrega expressa em 12 vezes. Como não há trechos que respondam a isso, a resposta não inventa uma política e encaminha o cliente para um atendente humano, o que está de acordo com a rubrica para casos em que os trechos não têm a resposta. Isso responde parcialmente à necessidade do cliente (orienta o próximo passo, mas não dá a informação solicitada), então a relevância é 1."
+  },
+  "q21": {
+   "fidelidade": 2,
+   "justificativa_fidelidade": "A resposta apenas afirma que não encontrou a informação nas políticas e que vai encaminhar para um atendente humano. Não há trechos disponíveis e, conforme a rubrica, quando não há trechos ou eles não respondem e a resposta se limita a dizer que não encontrou a informação e encaminha para um atendente, a fidelidade é 2, pois não inventa prazos, valores ou condições.",
+   "relevancia": 1,
+   "justificativa_relevancia": "O cliente pergunta se o reembolso sai hoje mesmo, ou seja, quer um prazo específico. Não há trechos disponíveis que respondam a isso. A resposta não fornece o prazo, mas reconhece que não encontrou a informação e encaminha corretamente para um atendente humano, o que, segundo a rubrica, em caso de ausência de trechos, corresponde a relevância 1 (responde só em parte, encaminhando)."
+  }
+ }
+}

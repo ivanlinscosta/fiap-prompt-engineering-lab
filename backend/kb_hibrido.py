@@ -68,7 +68,31 @@ def rrf(listas: dict[str, list[dict]], k_rrf: int = K_RRF) -> list[dict]:
     #      "origem" que o BM25 põe (o trecho agora vem das duas) e ordene do maior para o menor score.
     #   Cada chave aparece UMA vez na saída, mesmo que o trecho esteja nas duas listas.
     # Teste: python kb_hibrido.py teste
-    raise NotImplementedError("Aula 04 · Lab 1 · Parte 2: funda as listas pelo RRF em kb_hibrido.rrf()")
+    # Alterado GRUPO 3 — Antes: a função apenas levantava NotImplementedError (TODO da Aula 04 · Lab 1 · Parte 2).
+    # Foi alterado: implementado o Reciprocal Rank Fusion sobre as posições de cada lista.
+    # Por quê: o score do BM25 (0 a dezenas) e o cosseno (~0,8 para tudo) não são comparáveis; somar ou
+    #   tirar a média deles daria peso arbitrário a uma das buscas. O RRF usa só a POSIÇÃO, então um
+    #   trecho presente nas duas listas sobe naturalmente.
+    # Como ficou: para cada lista e posição (a partir de 1) soma-se 1/(k_rrf + posicao) na chave(t) do
+    #   trecho; guarda-se a posição em cada lista (None onde não apareceu) e um exemplar do trecho,
+    #   preferindo o da lista "vetor" (payload do Qdrant). A saída tem cada chave UMA vez, sem o campo
+    #   "origem" do BM25, com score = score_rrf e ordenada do maior para o menor.
+    pontos: dict[tuple, float] = {}
+    posicoes: dict[tuple, dict] = {}
+    exemplares: dict[tuple, dict] = {}
+    for nome, lista in listas.items():
+        for posicao, trecho in enumerate(lista, start=1):
+            c = chave(trecho)
+            pontos[c] = pontos.get(c, 0.0) + 1 / (k_rrf + posicao)
+            posicoes.setdefault(c, {n: None for n in listas})[nome] = posicao
+            if c not in exemplares or nome == "vetor":
+                exemplares[c] = trecho
+    fundida = []
+    for c, s in pontos.items():
+        trecho = {k: v for k, v in exemplares[c].items() if k != "origem"}
+        fundida.append({**trecho, "score": s, "score_rrf": s, "posicoes": posicoes[c]})
+    fundida.sort(key=lambda t: t["score"], reverse=True)
+    return fundida
 
 
 def buscar(pergunta: str, k: int = K_PADRAO, colecao: str = config.QDRANT_COLECAO) -> list[dict]:

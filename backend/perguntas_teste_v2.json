@@ -185,24 +185,29 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "Qual é a franquia do plano Quantum Care Plus?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "doc_esperado": "quantum_care.md",
+    "secao_esperada": "2.1",
+    "evidencia": "Quantum Care Plus | 24 meses | sim | não | R$ 150,00",
+    "armadilha": "tabela",
+    "fato_esperado": [
+      "R$ 150,00",
+      "150"
+    ],
+    "fato_proibido": [
+      "290"
+    ],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "O Quantum Care cobre terremoto que danifique o celular?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
     "fato_proibido": [],
     "needs_human_esperado": true

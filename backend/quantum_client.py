@@ -16,6 +16,8 @@ Teste no terminal:
     python quantum_client.py produto buds
 """
 
+# Alterado GRUPO 3 — implementadas as consultas reais à Quantum Commerce API; motivo: integrar pedidos, envios e produtos ao agente no modo real.
+
 import json
 import sys
 from pathlib import Path
@@ -83,23 +85,51 @@ def _cabecalhos() -> dict:
 
 
 def _consultar_pedido_real(numero: str) -> dict:
-    # TODO [Lab 1 · Parte 3] GET {config.QUANTUM_API_URL}/orders/{numero} com httpx,
-    # headers=_cabecalhos() e timeout=TIMEOUT_S. 404 -> raise PedidoNaoEncontrado;
-    # outros erros -> resp.raise_for_status(). Devolva resp.json().
-    raise NotImplementedError("Lab 1 · Parte 3: implemente _consultar_pedido_real em quantum_client.py")
+    # Alterado GRUPO 3 — Antes: esta função levantava NotImplementedError.
+    # Foi alterado: passou a fazer GET /orders/{numero}, enviar X-Lab-Group e tratar 404.
+    # Como ficou: retorna o pedido JSON real ou converte 404 em PedidoNaoEncontrado.
+    response = httpx.get(
+        f"{config.QUANTUM_API_URL}/orders/{numero}",
+        headers=_cabecalhos(),
+        timeout=TIMEOUT_S,
+    )
+    if response.status_code == 404:
+        raise PedidoNaoEncontrado(f"Pedido {numero} não encontrado")
+    response.raise_for_status()
+    return response.json()
 
 
 def _consultar_envio_real(numero: str) -> dict:
-    # TODO [Lab 1 · Parte 3] GET {config.QUANTUM_API_URL}/orders/{numero}/shipment.
-    # A API devolve 404 nos dois casos: leia resp.json()["detail"] para diferenciar
-    # "Order not found" (PedidoNaoEncontrado) de "Shipment not found" (EnvioNaoEncontrado).
-    raise NotImplementedError("Lab 1 · Parte 3: implemente _consultar_envio_real em quantum_client.py")
+    # Alterado GRUPO 3 — Antes: esta função não chamava a API.
+    # Foi alterado: faz GET /orders/{numero}/shipment e diferencia os detalhes 404.
+    # Como ficou: 404 "Order not found" vira PedidoNaoEncontrado; "Shipment not found" vira EnvioNaoEncontrado.
+    response = httpx.get(
+        f"{config.QUANTUM_API_URL}/orders/{numero}/shipment",
+        headers=_cabecalhos(),
+        timeout=TIMEOUT_S,
+    )
+    if response.status_code == 404:
+        detalhe = response.json().get("detail", "")
+        if detalhe == "Order not found":
+            raise PedidoNaoEncontrado(f"Pedido {numero} não encontrado")
+        raise EnvioNaoEncontrado(f"Pedido {numero} ainda não tem envio")
+    response.raise_for_status()
+    return response.json()
 
 
 def _buscar_produto_real(termo: str) -> list[dict]:
-    # TODO [Lab 1 · Parte 3] GET {config.QUANTUM_API_URL}/products/search com params={"q": termo},
-    # headers=_cabecalhos() e timeout=TIMEOUT_S. A API devolve a lista direto (sem paginação).
-    raise NotImplementedError("Lab 1 · Parte 3: implemente _buscar_produto_real em quantum_client.py")
+    # Alterado GRUPO 3 — Antes: esta função não buscava produtos na API real.
+    # Foi alterado: faz GET /products/search com q={termo} e X-Lab-Group.
+    # Como ficou: retorna a lista JSON de produtos encontrada pela API.
+    response = httpx.get(
+        f"{config.QUANTUM_API_URL}/products/search",
+        params={"q": termo},
+        headers=_cabecalhos(),
+        timeout=TIMEOUT_S,
+    )
+    response.raise_for_status()
+    resultado = response.json()
+    return resultado if isinstance(resultado, list) else []
 
 
 # ---------------------------------------------------------------- interface pública
