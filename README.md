@@ -824,10 +824,10 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Jéssica Oliveira | RM377660 |
+| Michel Evangelista | RM378256 |
+| Murillo Saldanha Munhoz | RM378375 |
+| Rodrigo Leite da Costa | RM377502 |
 
 ---
 
